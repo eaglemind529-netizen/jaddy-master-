@@ -26,6 +26,10 @@
             color: white;
             width: 100%;
         }
+        select option {
+            background-color: #0b0b0b;
+            color: #ffffff;
+        }
         input:focus, select:focus, textarea:focus { border-color: #ea580c !important; }
         
         .switch {
@@ -197,6 +201,28 @@
                                     <input type="number" id="installmentsCount" placeholder="N° Cuotas">
                                 </div>
                                 <input type="number" id="paymentDays" placeholder="Frecuencia (Ej: 7 días)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Condiciones y Precios por Tipo de Licencia -->
+                    <div id="licenseConditionsSection" class="mt-6 pt-6 border-t border-white/10 space-y-4 block w-full">
+                        <label class="text-[9px] font-bold text-orange-500 uppercase px-1 block">Condiciones de Uso y Precio por Licencia</label>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="space-y-3 bg-white/[0.03] p-4 rounded-2xl border border-white/10">
+                                <label for="licenciaBasica" class="text-[10px] font-black uppercase text-white block">Licencia No Exclusiva Básica</label>
+                                <input type="number" step="0.01" id="precioLicenciaBasica" name="precioLicenciaBasica" placeholder="Precio Básica ($)">
+                                <textarea id="licenciaBasica" name="licenciaBasica" placeholder="Condiciones de uso (Licencia No Exclusiva Básica)" rows="3" class="text-sm"></textarea>
+                            </div>
+                            <div class="space-y-3 bg-white/[0.03] p-4 rounded-2xl border border-white/10">
+                                <label for="licenciaEstandar" class="text-[10px] font-black uppercase text-white block">Licencia No Exclusiva Estándar</label>
+                                <input type="number" step="0.01" id="precioLicenciaEstandar" name="precioLicenciaEstandar" placeholder="Precio Estándar ($)">
+                                <textarea id="licenciaEstandar" name="licenciaEstandar" placeholder="Condiciones de uso (Licencia No Exclusiva Estándar)" rows="3" class="text-sm"></textarea>
+                            </div>
+                            <div class="space-y-3 bg-white/[0.03] p-4 rounded-2xl border border-white/10">
+                                <label for="licenciaPro" class="text-[10px] font-black uppercase text-white block">Licencia No Exclusiva Pro</label>
+                                <input type="number" step="0.01" id="precioLicenciaPro" name="precioLicenciaPro" placeholder="Precio Pro ($)">
+                                <textarea id="licenciaPro" name="licenciaPro" placeholder="Condiciones de uso (Licencia No Exclusiva Pro)" rows="3" class="text-sm"></textarea>
                             </div>
                         </div>
                     </div>
@@ -474,6 +500,12 @@
             document.getElementById('description').value = b.description || '';
             document.getElementById('saleType').value = b.saleType || 'contado';
             document.getElementById('price').value = b.price || '';
+            document.getElementById('precioLicenciaBasica').value = b.precioLicenciaBasica || '';
+            document.getElementById('precioLicenciaEstandar').value = b.precioLicenciaEstandar || '';
+            document.getElementById('precioLicenciaPro').value = b.precioLicenciaPro || '';
+            document.getElementById('licenciaBasica').value = b.licenciaBasica || '';
+            document.getElementById('licenciaEstandar').value = b.licenciaEstandar || '';
+            document.getElementById('licenciaPro').value = b.licenciaPro || '';
             document.getElementById('isVisible').checked = b.visible !== false;
             
             document.getElementById('formTitle').innerHTML = `Editando: ${b.title}`;
@@ -495,6 +527,13 @@
             uploadFormEl.onsubmit = async (e) => {
                 e.preventDefault();
                 const id = document.getElementById('editingId').value;
+                const precioBasica = document.getElementById('precioLicenciaBasica').value.trim();
+                const precioEstandar = document.getElementById('precioLicenciaEstandar').value.trim();
+                const precioPro = document.getElementById('precioLicenciaPro').value.trim();
+                const basica = document.getElementById('licenciaBasica').value.trim();
+                const estandar = document.getElementById('licenciaEstandar').value.trim();
+                const pro = document.getElementById('licenciaPro').value.trim();
+
                 const data = {
                     title: document.getElementById('title').value,
                     producer: document.getElementById('producer').value,
@@ -507,6 +546,27 @@
                     description: document.getElementById('description').value,
                     saleType: document.getElementById('saleType').value,
                     price: parseFloat(document.getElementById('price').value) || 0,
+                    precioLicenciaBasica: precioBasica,
+                    precioLicenciaEstandar: precioEstandar,
+                    precioLicenciaPro: precioPro,
+                    licenciaBasica: basica,
+                    licenciaEstandar: estandar,
+                    licenciaPro: pro,
+                    licensePrices: {
+                        basica: precioBasica,
+                        estandar: precioEstandar,
+                        pro: precioPro
+                    },
+                    licenses: {
+                        basica: basica,
+                        estandar: estandar,
+                        pro: pro,
+                        prices: {
+                            basica: precioBasica,
+                            estandar: precioEstandar,
+                            pro: precioPro
+                        }
+                    },
                     visible: document.getElementById('isVisible').checked,
                     updatedAt: serverTimestamp()
                 };
@@ -522,4 +582,3 @@
     </script>
 </body>
 </html>
-
