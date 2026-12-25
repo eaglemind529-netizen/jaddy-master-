@@ -361,7 +361,19 @@
                 <button onclick="closeModal('saleModal')" class="text-neutral-500 hover:text-white"><i data-lucide="x"></i></button>
             </div>
             <form id="saleForm" class="space-y-4">
-                <input type="text" id="beatName" placeholder="Nombre del Beat" class="w-full" required>
+                <!-- Selector de beats del marketplace -->
+                <div class="bg-[#080808] border border-[#222] rounded-2xl p-3 space-y-2.5">
+                    <div class="flex justify-between items-center">
+                        <label class="text-[9px] font-black uppercase tracking-widest text-orange-500">Beats del Marketplace</label>
+                        <span id="selectedBeatsCount" class="text-[9px] font-bold uppercase text-neutral-400">0 seleccionados</span>
+                    </div>
+                    <input type="text" id="beatSearchInput" placeholder="Buscar beat por título, BPM o género..." class="w-full" oninput="renderMarketplaceBeats()">
+                    <div id="marketplaceBeatsList" class="max-h-44 overflow-y-auto custom-scrollbar space-y-1.5 pr-1">
+                        <p class="text-[11px] text-neutral-500 text-center py-4">Cargando beats...</p>
+                    </div>
+                </div>
+
+                <input type="text" id="beatName" placeholder="Nombre del Beat (o se llena al elegir)" class="w-full" required>
                 <input type="text" id="customerName" placeholder="Nombre del Cliente" class="w-full" required>
                 <div class="grid grid-cols-2 gap-3">
                     <input type="number" id="saleAmount" placeholder="Monto Total ($)" class="w-full" required>
@@ -452,12 +464,96 @@
         let currentVipMode = 'vip'; 
         let vipData = [];
         let ventasData = [];
-        let otherIncomeData = []; 
+        let otherIncomeData = [];
+        let beatsCatalog = [];
+        let selectedBeatIds = new Set();
         let currentTimeFrame = 'day';
 
-        window.openModal = (id) => { document.getElementById(id).style.display = 'flex'; };
-        window.closeModal = (id) => { document.getElementById(id).style.display = 'none'; };
+        window.openModal = (id) => {
+            document.getElementById(id).style.display = 'flex';
+            if (id === 'saleModal') {
+                renderMarketplaceBeats();
+            }
+        };
+        window.closeModal = (id) => {
+            document.getElementById(id).style.display = 'none';
+            if (id === 'saleModal') {
+                selectedBeatIds.clear();
+                const search = document.getElementById('beatSearchInput');
+                if (search) search.value = '';
+                updateSelectedBeatsLabel();
+            }
+        };
         window.toggleCreditFields = (id, checked) => { document.getElementById(id).style.display = checked ? 'block' : 'none'; };
+
+        function getBeatTitle(beat) {
+            return beat.title || beat.name || beat.beatName || 'Beat sin título';
+        }
+
+        function updateSelectedBeatsLabel() {
+            const countEl = document.getElementById('selectedBeatsCount');
+            if (countEl) {
+                countEl.textContent = `${selectedBeatIds.size} seleccionados`;
+            }
+        }
+
+        window.toggleBeatSelection = (beatId) => {
+            if (selectedBeatIds.has(beatId)) {
+                selectedBeatIds.delete(beatId);
+            } else {
+                selectedBeatIds.add(beatId);
+            }
+            const chosen = beatsCatalog.filter(b => selectedBeatIds.has(b.id));
+            const beatNameInput = document.getElementById('beatName');
+            if (beatNameInput) {
+                if (chosen.length === 1) {
+                    beatNameInput.value = getBeatTitle(chosen[0]);
+                } else if (chosen.length > 1) {
+                    beatNameInput.value = `${chosen.map(getBeatTitle).join(', ')}`;
+                }
+            }
+            renderMarketplaceBeats();
+        };
+
+        window.renderMarketplaceBeats = () => {
+            const listEl = document.getElementById('marketplaceBeatsList');
+            if (!listEl) return;
+
+            const queryStr = (document.getElementById('beatSearchInput')?.value || '').trim().toLowerCase();
+            const filtered = beatsCatalog.filter(b => {
+                const title = getBeatTitle(b).toLowerCase();
+                const genre = String(b.genre || b.type || '').toLowerCase();
+                const bpm = String(b.bpm || '').toLowerCase();
+                return !queryStr || title.includes(queryStr) || genre.includes(queryStr) || bpm.includes(queryStr);
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<p class="text-[11px] text-neutral-500 text-center py-4">No se encontraron beats en el catálogo.</p>`;
+                updateSelectedBeatsLabel();
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(b => {
+                const checked = selectedBeatIds.has(b.id);
+                const title = getBeatTitle(b);
+                const meta = [b.genre, b.bpm ? `${b.bpm} BPM` : '', b.price ? `$${b.price}` : ''].filter(Boolean).join(' • ');
+                const status = b.sold ? 'VENDIDO' : 'ACTIVO';
+                return `
+                    <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl border ${checked ? 'border-orange-500 bg-orange-500/10' : 'border-[#1d1d1d] bg-[#111]'} cursor-pointer transition-all">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleBeatSelection('${b.id}')" class="w-4 h-4 accent-orange-500 shrink-0">
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold uppercase truncate">${title}</p>
+                                <p class="text-[9px] text-neutral-400 uppercase truncate">${meta || 'Marketplace'}</p>
+                            </div>
+                        </div>
+                        <span class="text-[8px] font-black uppercase px-2 py-0.5 rounded-full shrink-0 ${b.sold ? 'bg-red-500/15 text-red-400' : 'bg-emerald-500/15 text-emerald-400'}">${status}</span>
+                    </label>
+                `;
+            }).join('');
+
+            updateSelectedBeatsLabel();
+        };
 
         window.openVipView = (mode) => {
             currentVipMode = mode;
@@ -556,23 +652,24 @@
             e.target.reset(); closeModal('abonoVipModal');
         };
 
-        // CORRECCIÓN CLAVE: Las ventas a crédito ahora se guardan en su propia colección 'creditoClientes' 
-        // para NO mezclarse con la colección de Artistas VIP / Membresías.
         document.getElementById('saleForm').onsubmit = async (e) => {
             e.preventDefault();
             const isCredit = document.getElementById('isCreditSale').checked;
+            const licenseType = document.getElementById('licenseType').value;
+            const chosenBeats = beatsCatalog.filter(b => selectedBeatIds.has(b.id));
             const saleData = {
                 beatName: document.getElementById('beatName').value,
+                beatIds: chosenBeats.map(b => b.id),
+                selectedBeats: chosenBeats.map(b => ({ id: b.id, title: getBeatTitle(b) })),
                 customerName: document.getElementById('customerName').value,
                 amount: parseFloat(document.getElementById('saleAmount').value),
-                licenseType: document.getElementById('licenseType').value,
+                licenseType: licenseType,
                 hasRecording: document.getElementById('hasRecording').checked,
                 isCredit: isCredit,
                 createdAt: serverTimestamp()
             };
             if (isCredit) {
                 saleData.amountPaid = parseFloat(document.getElementById('amountPaidSale').value || 0);
-                // Separado estrictamente en 'creditoClientes' para evitar contaminación con VIPs
                 await addDoc(collection(db, "creditoClientes"), {
                     artistName: saleData.customerName,
                     projectName: `Venta: ${saleData.beatName}`,
@@ -585,10 +682,24 @@
                 });
             }
             await addDoc(collection(db, "ventas"), saleData);
-            e.target.reset(); closeModal('saleModal');
+
+            // Marcar beats seleccionados como vendidos en exclusivas o actualizar su estado
+            for (const b of chosenBeats) {
+                const beatRef = doc(db, "beats", b.id);
+                const updatePayload = { lastSoldAt: serverTimestamp(), lastLicense: licenseType };
+                if (licenseType === 'EXCLUSIVA') {
+                    updatePayload.sold = true;
+                    updatePayload.status = 'vendido';
+                }
+                await updateDoc(beatRef, updatePayload).catch(() => {});
+            }
+
+            e.target.reset();
+            selectedBeatIds.clear();
+            updateSelectedBeatsLabel();
+            closeModal('saleModal');
         };
 
-        // Formulario exclusivo para Producciones VIP / Artistas VIP
         document.getElementById('vipForm').onsubmit = async (e) => {
             e.preventDefault();
             const abonoInitVal = parseFloat(document.getElementById('abonoInitial').value);
@@ -674,7 +785,6 @@
             lucide.createIcons();
         }
 
-        // Escucha unificada para Artistas VIP y Créditos de Clientes manteniendo los datos totalmente independientes
         function setupDataListeners() {
             let vipList = [];
             let creditList = [];
@@ -785,7 +895,12 @@
             document.getElementById('totalRevenueDisplay').innerText = `$${total.toLocaleString()}`;
         }
 
-        onSnapshot(collection(db, "beats"), (snap) => { document.getElementById('catalogCount').innerText = `${snap.size} Activos`; });
+        onSnapshot(collection(db, "beats"), (snap) => {
+            beatsCatalog = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            const activeCount = beatsCatalog.filter(b => !b.sold).length;
+            document.getElementById('catalogCount').innerText = `${activeCount} Activos`;
+            renderMarketplaceBeats();
+        });
 
         window.onload = () => {
             lucide.createIcons();
@@ -800,4 +915,3 @@
     </script>
 </body>
 </html>
-
