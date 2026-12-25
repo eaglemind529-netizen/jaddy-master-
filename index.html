@@ -40,7 +40,7 @@
         }
     </style>
 </head>
-<body class="p-6 md:p-10">
+<body class="p-6 md:p-10 bg-[#020202] text-white">
 
     <!-- HEADER EMPRESARIAL -->
     <header class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
@@ -84,7 +84,7 @@
         <!-- SECCIÓN 2: PRODUCCIÓN Y VENTAS -->
         <section>
             <h2 class="dept-title text-xs font-black uppercase tracking-widest text-neutral-400 mb-6">Operaciones y Marketplace</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 
                 <!-- GESTOR DE LICENCIAS -->
                 <a href="gestor.html" class="card-module p-6 rounded-[2rem] group border-orange-500/40 shadow-[0_0_20px_rgba(234,88,12,0.05)]">
@@ -94,6 +94,16 @@
                     <h3 class="text-lg font-black italic uppercase mb-2">Gestor de Licencias</h3>
                     <p class="text-neutral-500 text-[10px] leading-relaxed mb-6">Activa, bloquea y administra los accesos de los comercios afiliados a Jaddy INC.</p>
                     <span class="text-orange-500 text-[10px] font-black uppercase tracking-widest flex items-center gap-2">Administrar Accesos <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
+                </a>
+
+                <!-- CONTROL DE ARTISTAS Y CÓDIGOS -->
+                <a href="artists-control.html" class="card-module p-6 rounded-[2rem] group border-amber-500/40 shadow-[0_0_20px_rgba(212,175,55,0.08)]">
+                    <div class="w-12 h-12 bg-amber-500/15 rounded-2xl flex items-center justify-center text-amber-400 mb-6 border border-amber-500/30">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-black italic uppercase mb-2">Control de Artistas</h3>
+                    <p class="text-neutral-500 text-[10px] leading-relaxed mb-6">Revisa registrados, bloquea o activa cuentas, cambia niveles y genera códigos mensuales.</p>
+                    <span class="text-amber-400 text-[10px] font-black uppercase tracking-widest flex items-center gap-2">Abrir Panel <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
                 </a>
 
                 <!-- MARKETPLACE ADMIN -->
@@ -172,4 +182,3 @@
     </script>
 </body>
 </html>
-
