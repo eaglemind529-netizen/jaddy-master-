@@ -1,1 +1,903 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jaddy Studio | Control de Artistas y Códigos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-obsidian: #050505;
+            --surface-dark: #0a0a0a;
+            --gold: #D4AF37;
+            --gold-soft: rgba(212, 175, 55, 0.25);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top, #141108 0%, #050505 55%, #030303 100%);
+            color: #f5f5f5;
+            min-height: 100vh;
+        }
+        .gold-card {
+            background: linear-gradient(155deg, rgba(212, 175, 55, 0.08) 0%, rgba(10, 10, 10, 0.96) 55%, #050505 100%);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+        }
+        .glass-input, .glass-select {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            color: #fff;
+        }
+        .glass-input:focus, .glass-select:focus {
+            outline: none;
+            border-color: #D4AF37;
+        }
+        .glass-select option {
+            background: #0a0a0a;
+            color: #fff;
+        }
+    </style>
+</head>
+<body class="pb-20">
+    <!-- Barra superior -->
+    <header class="sticky top-0 z-40 bg-[#050505]/90 backdrop-blur-xl border-b border-[#D4AF37]/25 px-4 py-4">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#D4AF37] text-black font-black flex items-center justify-center text-sm">
+                    JS
+                </div>
+                <div>
+                    <h1 class="text-base md:text-lg font-black uppercase tracking-tight text-[#fff2c6]">
+                        Jaddy Studio &bull; Control de Artistas
+                    </h1>
+                    <p class="text-[10px] uppercase tracking-[0.2em] text-[#D4AF37]/75">
+                        Auth, Perfiles, Códigos Mensuales y Reglas
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+                <a href="index.html" class="px-3.5 py-2 rounded-xl border border-[#D4AF37]/30 text-xs font-bold uppercase tracking-wider text-[#D4AF37] hover:bg-[#D4AF37]/10">
+                    Home
+                </a>
+                <a href="comunidad.html" class="px-3.5 py-2 rounded-xl border border-[#D4AF37]/30 text-xs font-bold uppercase tracking-wider text-[#D4AF37] hover:bg-[#D4AF37]/10">
+                    Comunidad
+                </a>
+                <a href="AdminBeats.html" class="px-3.5 py-2 rounded-xl border border-[#D4AF37]/30 text-xs font-bold uppercase tracking-wider text-[#D4AF37] hover:bg-[#D4AF37]/10">
+                    Admin Beats
+                </a>
+                <div id="authStatusBar" class="flex items-center gap-2"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 pt-8 space-y-8">
+        <!-- Banner de notificaciones (sin alert/confirm) -->
+        <div id="toastBanner" class="hidden rounded-2xl border px-4 py-3 text-xs font-bold flex items-center justify-between gap-4">
+            <span id="toastText"></span>
+            <button type="button" onclick="window.hideToast()" class="text-white/70 hover:text-white text-base leading-none">&times;</button>
+        </div>
+
+        <!-- 1. Registro / Login de Artistas -->
+        <section id="authSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 gold-card rounded-3xl p-6 space-y-5">
+                <div class="flex items-center justify-between border-b border-[#D4AF37]/20 pb-3">
+                    <div>
+                        <p class="text-[10px] font-black uppercase tracking-[0.22em] text-[#D4AF37]/70">Acceso de Artistas</p>
+                        <h2 class="text-xl font-black text-[#fff2c6]">Registro / Login</h2>
+                    </div>
+                    <div class="flex gap-1 bg-black/60 p-1 rounded-xl border border-[#D4AF37]/20">
+                        <button type="button" id="tabRegister" onclick="window.setAuthMode('register')" class="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-[#D4AF37] text-black">
+                            Registro
+                        </button>
+                        <button type="button" id="tabLogin" onclick="window.setAuthMode('login')" class="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase text-[#D4AF37]">
+                            Login
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Formulario Registro -->
+                <form id="registerForm" class="space-y-3">
+                    <input id="regStageName" type="text" required placeholder="Nombre artístico (Ej: Jhoel FJ)" class="glass-input w-full rounded-xl px-4 py-3 text-sm">
+                    <input id="regEmail" type="email" required placeholder="Correo electrónico" class="glass-input w-full rounded-xl px-4 py-3 text-sm">
+                    <input id="regPassword" type="password" required minlength="6" placeholder="Contraseña (mín. 6 caracteres)" class="glass-input w-full rounded-xl px-4 py-3 text-sm">
+                    <button type="submit" id="regSubmitBtn" class="w-full py-3.5 rounded-xl bg-[#D4AF37] text-black font-black text-xs uppercase tracking-widest hover:bg-[#e5c454] transition">
+                        Crear cuenta de artista
+                    </button>
+                </form>
+
+                <!-- Formulario Login -->
+                <form id="loginForm" class="hidden space-y-3">
+                    <input id="loginEmail" type="email" required placeholder="Correo electrónico" class="glass-input w-full rounded-xl px-4 py-3 text-sm">
+                    <input id="loginPassword" type="password" required placeholder="Contraseña" class="glass-input w-full rounded-xl px-4 py-3 text-sm">
+                    <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 rounded-xl bg-[#D4AF37] text-black font-black text-xs uppercase tracking-widest hover:bg-[#e5c454] transition">
+                        Iniciar sesión
+                    </button>
+                </form>
+
+                <p class="text-[11px] text-neutral-400 leading-relaxed">
+                    Al registrarte se crea <code class="text-[#D4AF37]">artists/{uid}</code> con
+                    <code class="text-[#D4AF37]">status: "active"</code> (uso normal inmediato, bloqueable cuando quieras),
+                    <code class="text-[#D4AF37]">tier: "community"</code>,
+                    <code class="text-[#D4AF37]">role: "artist"</code> y
+                    <code class="text-[#D4AF37]">codesRedeemed: 0</code>.
+                </p>
+            </div>
+
+            <!-- Perfil del Artista Autenticado & Bloqueo Real -->
+            <div class="lg:col-span-7 gold-card rounded-3xl p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4AF37]/20 pb-3">
+                    <div>
+                        <p class="text-[10px] font-black uppercase tracking-[0.22em] text-[#D4AF37]/70">Estado de Cuenta</p>
+                        <h2 class="text-xl font-black text-[#fff2c6]">Perfil Activo en Firestore</h2>
+                    </div>
+                    <span id="profileStatusBadge" class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-white/10 text-neutral-300 border border-white/15">
+                        Sin sesión
+                    </span>
+                </div>
+
+                <div id="profileEmptyState" class="rounded-2xl bg-black/50 border border-white/10 p-6 text-sm text-neutral-400">
+                    Inicia sesión o regístrate para ver tu perfil, canjear códigos mensuales y acceder a recursos según tu estado.
+                </div>
+
+                <div id="profileBlockedBanner" class="hidden rounded-2xl bg-red-950/60 border border-red-500/50 p-5 space-y-2">
+                    <p class="text-xs font-black uppercase tracking-widest text-red-300">Cuenta Bloqueada (status: "blocked")</p>
+                    <p class="text-sm text-red-100/90">
+                        Tu acceso a recursos restringidos y al canje de códigos promocionales está bloqueado tanto en la aplicación como en las reglas de Cloud Firestore. Contacta a administración.
+                    </p>
+                </div>
+
+                <div id="profileDetails" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="rounded-2xl bg-black/60 border border-[#D4AF37]/20 p-4">
+                        <p class="text-[10px] uppercase text-neutral-400">Artista</p>
+                        <p id="profName" class="text-sm font-black text-[#fff2c6] mt-1 truncate">—</p>
+                    </div>
+                    <div class="rounded-2xl bg-black/60 border border-[#D4AF37]/20 p-4">
+                        <p class="text-[10px] uppercase text-neutral-400">Nivel (Tier)</p>
+                        <p id="profTier" class="text-sm font-black uppercase text-[#D4AF37] mt-1">—</p>
+                    </div>
+                    <div class="rounded-2xl bg-black/60 border border-[#D4AF37]/20 p-4">
+                        <p class="text-[10px] uppercase text-neutral-400">Estado</p>
+                        <p id="profStatus" class="text-sm font-black uppercase mt-1">—</p>
+                    </div>
+                    <div class="rounded-2xl bg-black/60 border border-[#D4AF37]/20 p-4">
+                        <p class="text-[10px] uppercase text-neutral-400">Canjes</p>
+                        <p id="profRedeemed" class="text-sm font-black text-white mt-1">0</p>
+                    </div>
+                </div>
+
+                <!-- Canje atómico vía runTransaction -->
+                <div class="rounded-2xl bg-black/60 border border-[#D4AF37]/25 p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-black uppercase tracking-wider text-[#fff2c6]">Canjear Código Mensual (Atómico)</h3>
+                            <p class="text-xs text-neutral-400">Usa <code class="text-[#D4AF37]">runTransaction</code> sobre <code class="text-[#D4AF37]">promo_codes/{code}</code> y <code class="text-[#D4AF37]">artists/{uid}</code>.</p>
+                        </div>
+                    </div>
+
+                    <form id="redeemForm" class="flex flex-col sm:flex-row gap-3">
+                        <input id="redeemCodeInput" type="text" required placeholder="Ej: JADDY-202612-ABC123" class="glass-input flex-1 rounded-xl px-4 py-3 text-sm uppercase font-mono">
+                        <button type="submit" id="redeemBtn" class="px-6 py-3 rounded-xl bg-[#D4AF37] text-black font-black text-xs uppercase tracking-widest hover:bg-[#e5c454] transition disabled:opacity-40 disabled:cursor-not-allowed">
+                            Canjear código
+                        </button>
+                    </form>
+                    <div id="redeemResult" class="hidden rounded-xl border border-emerald-500/40 bg-emerald-950/40 p-4 text-xs text-emerald-200 space-y-1"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Recursos Restringidos (Prueba / Bajo Costo separados de Catálogo Estándar y Stems) -->
+        <section class="gold-card rounded-3xl p-6 space-y-5">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-[#D4AF37]/20 pb-4">
+                <div>
+                    <p class="text-[10px] font-black uppercase tracking-[0.22em] text-[#D4AF37]/70">Separación de Catálogos</p>
+                    <h2 class="text-xl font-black text-[#fff2c6]">Beats de Prueba / Bajo Costo (Canjeables)</h2>
+                    <p class="text-xs text-neutral-400">Separados del catálogo estándar y de las licencias exclusivas con stems.</p>
+                </div>
+                <span id="restrictedAccessLabel" class="text-xs font-bold uppercase tracking-wider text-neutral-400">
+                    Bloqueado hasta iniciar sesión
+                </span>
+            </div>
+
+            <div id="trialBeatsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- 3. Vista Admin Exclusiva (Eaglemind529@gmail.com / role === "admin") -->
+        <section id="adminSection" class="hidden space-y-6">
+            <div class="gold-card rounded-3xl p-6 space-y-6 border-2 border-[#D4AF37]/50">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#D4AF37]/25 pb-4">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-[#D4AF37]/20 text-[#fff2c6] text-[10px] font-black uppercase tracking-widest border border-[#D4AF37]/40">
+                            Vista Admin Exclusiva
+                        </span>
+                        <h2 class="text-2xl font-black text-[#fff2c6] mt-2">Gestión de Artistas y Códigos Mensuales</h2>
+                        <p class="text-xs text-neutral-400">Sincronización en vivo con <code class="text-[#D4AF37]">onSnapshot</code>.</p>
+                    </div>
+                </div>
+
+                <!-- Métricas -->
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                    <div class="rounded-2xl bg-black/70 border border-[#D4AF37]/25 p-4">
+                        <p class="text-[10px] uppercase text-neutral-400">Total Artistas</p>
+                        <p id="metricTotal" class="text-2xl font-black text-white mt-1">0</p>
+                    </div>
+                    <div class="rounded-2xl bg-black/70 border border-amber-500/30 p-4">
+                        <p class="text-[10px] uppercase text-amber-300">Pendientes</p>
+                        <p id="metricPending" class="text-2xl font-black text-amber-300 mt-1">0</p>
+                    </div>
+                    <div class="rounded-2xl bg-black/70 border border-emerald-500/30 p-4">
+                        <p class="text-[10px] uppercase text-emerald-300">Aprobados</p>
+                        <p id="metricApproved" class="text-2xl font-black text-emerald-300 mt-1">0</p>
+                    </div>
+                    <div class="rounded-2xl bg-black/70 border border-red-500/30 p-4">
+                        <p class="text-[10px] uppercase text-red-300">Bloqueados</p>
+                        <p id="metricBlocked" class="text-2xl font-black text-red-300 mt-1">0</p>
+                    </div>
+                    <div class="rounded-2xl bg-black/70 border border-[#D4AF37]/30 p-4">
+                        <p class="text-[10px] uppercase text-[#D4AF37]">Códigos Canjeados</p>
+                        <p id="metricRedeemed" class="text-2xl font-black text-[#fff2c6] mt-1">0</p>
+                    </div>
+                </div>
+
+                <!-- Generador de Códigos Mensuales de Un Solo Uso -->
+                <div class="rounded-2xl bg-black/65 border border-[#D4AF37]/30 p-5 space-y-4">
+                    <h3 class="text-sm font-black uppercase tracking-wider text-[#fff2c6]">
+                        Generador de Códigos Mensuales (maxUses: 1, usedCount: 0, status: "active")
+                    </h3>
+                    <form id="generateCodeForm" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                        <input id="codeMonth" type="month" required class="glass-input rounded-xl px-4 py-3 text-sm">
+                        <select id="codeBeatSelect" required class="glass-select rounded-xl px-4 py-3 text-sm">
+                            <option value="">Selecciona beat prueba / bajo costo</option>
+                        </select>
+                        <input id="codePrefix" type="text" value="JADDY" maxlength="10" placeholder="Prefijo" class="glass-input rounded-xl px-4 py-3 text-sm uppercase">
+                        <button type="submit" class="rounded-xl bg-[#D4AF37] text-black font-black text-xs uppercase tracking-widest hover:bg-[#e5c454] transition py-3">
+                            Generar código
+                        </button>
+                    </form>
+                    <div id="generatedCodeBox" class="hidden rounded-xl bg-[#D4AF37]/10 border border-[#D4AF37]/40 p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <p class="text-[10px] uppercase tracking-widest text-[#D4AF37]">Último código creado</p>
+                            <p id="generatedCodeValue" class="text-lg font-black font-mono text-[#fff2c6]"></p>
+                        </div>
+                        <button type="button" onclick="window.copyGeneratedCode()" class="px-4 py-2 rounded-xl bg-black border border-[#D4AF37]/40 text-xs font-bold uppercase text-[#D4AF37] hover:bg-[#D4AF37]/15">
+                            Copiar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabla de Artistas en Tiempo Real -->
+                <div class="overflow-x-auto rounded-2xl border border-[#D4AF37]/20 bg-black/60">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-white/5 text-[#D4AF37] uppercase tracking-wider">
+                            <tr>
+                                <th class="p-3.5">Artista / Correo</th>
+                                <th class="p-3.5">Rol</th>
+                                <th class="p-3.5">Estado</th>
+                                <th class="p-3.5">Nivel (Tier)</th>
+                                <th class="p-3.5">Canjes</th>
+                                <th class="p-3.5 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="artistsTableBody" class="divide-y divide-white/10"></tbody>
+                    </table>
+                </div>
+
+                <!-- Lista de Códigos Promocionales -->
+                <div class="overflow-x-auto rounded-2xl border border-[#D4AF37]/20 bg-black/60">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-white/5 text-[#D4AF37] uppercase tracking-wider">
+                            <tr>
+                                <th class="p-3.5">Código</th>
+                                <th class="p-3.5">Mes</th>
+                                <th class="p-3.5">Beat Vinculado</th>
+                                <th class="p-3.5">Uso</th>
+                                <th class="p-3.5">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="codesTableBody" class="divide-y divide-white/10"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import {
+            getAuth,
+            onAuthStateChanged,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            signOut,
+            setPersistence,
+            browserLocalPersistence
+        } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            getDoc,
+            updateDoc,
+            collection,
+            onSnapshot,
+            runTransaction,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+        // Credenciales de proyecto Jaddy Studio (despliegue manual)
+        const firebaseConfig = {
+            apiKey: "AIzaSyDIaAvpJZrJjQUKsh6KGD7gALJNskto8A8",
+            authDomain: "jaddy-estudio.firebaseapp.com",
+            projectId: "jaddy-estudio",
+            storageBucket: "jaddy-estudio.firebasestorage.app",
+            messagingSenderId: "968903268866",
+            appId: "1:968903268866:web:e2b6895e8acff18178e51b",
+            measurementId: "G-SBBXXDD3TV"
+        };
+
+        const ADMIN_EMAIL = "Eaglemind529@gmail.com";
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+        // Catálogo separado: solo beats de prueba / bajo costo para canje mensual
+        const TRIAL_BEATS = [
+            { id: "trial-barlovento-01", title: "Brisa Promo (Prueba)", tierRequired: "community", priceLabel: "$0 Promo / Bajo Costo", catalogType: "trial_low_cost" },
+            { id: "trial-oro-02", title: "Oro Negro Demo (Bajo Costo)", tierRequired: "community", priceLabel: "$5 Bajo Costo", catalogType: "trial_low_cost" },
+            { id: "trial-noche-03", title: "Noche Studio Pack (Prueba)", tierRequired: "vip", priceLabel: "$9 Bajo Costo", catalogType: "trial_low_cost" }
+        ];
+
+        let currentUser = null;
+        let currentProfile = null;
+        let unsubProfile = null;
+        let unsubArtists = null;
+        let unsubLegacyArtists = null;
+        let unsubCodes = null;
+        let artistsPrimary = [];
+        let artistsLegacy = [];
+        let artistsAuthFallback = [];
+        let lastGeneratedCode = "";
+
+        function escapeHtml(v) {
+            return String(v ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function showToast(msg, type = "ok") {
+            const banner = document.getElementById("toastBanner");
+            const text = document.getElementById("toastText");
+            if (!banner || !text) return;
+            text.textContent = msg;
+            banner.className = "rounded-2xl border px-4 py-3 text-xs font-bold flex items-center justify-between gap-4 " + (
+                type === "error"
+                    ? "bg-red-950/80 border-red-500/50 text-red-200"
+                    : "bg-[#D4AF37]/15 border-[#D4AF37]/50 text-[#fff2c6]"
+            );
+            banner.classList.remove("hidden");
+        }
+
+        window.hideToast = () => document.getElementById("toastBanner")?.classList.add("hidden");
+
+        window.setAuthMode = (mode) => {
+            const isReg = mode === "register";
+            document.getElementById("registerForm").classList.toggle("hidden", !isReg);
+            document.getElementById("loginForm").classList.toggle("hidden", isReg);
+            document.getElementById("tabRegister").className = isReg
+                ? "px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-[#D4AF37] text-black"
+                : "px-3 py-1.5 rounded-lg text-[10px] font-black uppercase text-[#D4AF37]";
+            document.getElementById("tabLogin").className = !isReg
+                ? "px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-[#D4AF37] text-black"
+                : "px-3 py-1.5 rounded-lg text-[10px] font-black uppercase text-[#D4AF37]";
+        };
+
+        window.logoutUser = async () => {
+            await signOut(auth);
+            showToast("Sesión cerrada.");
+        };
+
+        window.copyGeneratedCode = async () => {
+            if (!lastGeneratedCode) return;
+            try {
+                await navigator.clipboard.writeText(lastGeneratedCode);
+                showToast("Código copiado al portapapeles.");
+            } catch (_) {
+                showToast(`Código: ${lastGeneratedCode}`);
+            }
+        };
+
+        function initTrialBeatSelectors() {
+            const select = document.getElementById("codeBeatSelect");
+            if (select) {
+                select.innerHTML = '<option value="">Selecciona beat prueba / bajo costo</option>' +
+                    TRIAL_BEATS.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.title)} (${escapeHtml(b.id)})</option>`).join("");
+            }
+
+            const now = new Date();
+            const monthInput = document.getElementById("codeMonth");
+            if (monthInput && !monthInput.value) {
+                monthInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+            }
+
+            renderTrialBeats();
+        }
+
+        function renderTrialBeats() {
+            const grid = document.getElementById("trialBeatsGrid");
+            const label = document.getElementById("restrictedAccessLabel");
+            const isBlocked = currentProfile?.status === "blocked";
+            const isLogged = Boolean(currentUser && currentProfile);
+
+            if (label) {
+                if (!isLogged) label.textContent = "Bloqueado hasta iniciar sesión";
+                else if (isBlocked) label.textContent = "ACCESO DENEGADO (status: blocked)";
+                else label.textContent = `Activo • Nivel ${String(currentProfile.tier || "community").toUpperCase()}`;
+            }
+
+            grid.innerHTML = TRIAL_BEATS.map(beat => {
+                const canAccess = isLogged && !isBlocked;
+                return `
+                    <div class="rounded-2xl bg-black/65 border border-[#D4AF37]/25 p-5 flex flex-col justify-between gap-4 ${!canAccess ? "opacity-60" : ""}">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#f3d674] border border-[#D4AF37]/30">
+                                    ${escapeHtml(beat.priceLabel)}
+                                </span>
+                                <span class="text-[10px] font-mono text-neutral-400">${escapeHtml(beat.id)}</span>
+                            </div>
+                            <h3 class="text-base font-black text-[#fff2c6]">${escapeHtml(beat.title)}</h3>
+                            <p class="text-xs text-neutral-400">Nivel requerido: ${escapeHtml(beat.tierRequired.toUpperCase())}</p>
+                        </div>
+                        <button type="button" ${!canAccess ? "disabled" : ""} onclick="window.prefillCodeForBeat('${escapeHtml(beat.id)}')" class="w-full py-2.5 rounded-xl text-xs font-black uppercase tracking-wider ${canAccess ? "bg-[#D4AF37] text-black hover:bg-[#e5c454]" : "bg-white/10 text-neutral-500 cursor-not-allowed"}">
+                            ${!isLogged ? "Inicia sesión" : (isBlocked ? "Bloqueado" : "Usar en canje")}
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window.prefillCodeForBeat = (beatId) => {
+            const input = document.getElementById("redeemCodeInput");
+            if (input) {
+                input.focus();
+                showToast(`Ingresa tu código mensual asignado para ${beatId}.`);
+            }
+        };
+
+        // Registro estándar de artista -> artists/{uid} (acceso normal inmediato; bloqueable por admin)
+        document.getElementById("registerForm").onsubmit = async (e) => {
+            e.preventDefault();
+            const stageName = document.getElementById("regStageName").value.trim();
+            const email = document.getElementById("regEmail").value.trim();
+            const password = document.getElementById("regPassword").value;
+
+            try {
+                const cred = await createUserWithEmailAndPassword(auth, email, password);
+                const isAdminEmail = email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+                await setDoc(doc(db, "artists", cred.user.uid), {
+                    uid: cred.user.uid,
+                    email: cred.user.email,
+                    stageName: stageName || "Artista",
+                    status: "active",
+                    tier: isAdminEmail ? "signed" : "community",
+                    role: isAdminEmail ? "admin" : "artist",
+                    codesRedeemed: 0,
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                showToast("Cuenta creada y visible en el panel de artistas con acceso normal.");
+                e.target.reset();
+            } catch (err) {
+                console.error(err);
+                showToast(err.message || "Error al registrar artista.", "error");
+            }
+        };
+
+        // Login estándar
+        document.getElementById("loginForm").onsubmit = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById("loginEmail").value.trim();
+            const password = document.getElementById("loginPassword").value;
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                showToast("Sesión iniciada.");
+                e.target.reset();
+            } catch (err) {
+                console.error(err);
+                showToast(err.message || "Credenciales inválidas.", "error");
+            }
+        };
+
+        // Generador de códigos mensuales de un solo uso (Admin)
+        document.getElementById("generateCodeForm").onsubmit = async (e) => {
+            e.preventDefault();
+            if (!isCurrentUserAdmin()) {
+                showToast("Solo el administrador puede generar códigos.", "error");
+                return;
+            }
+
+            const month = document.getElementById("codeMonth").value;
+            const beatId = document.getElementById("codeBeatSelect").value;
+            const prefix = (document.getElementById("codePrefix").value || "JADDY").toUpperCase().replace(/[^A-Z0-9]/g, "");
+            const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+            const code = `${prefix}-${month.replace("-", "")}-${rand}`;
+
+            try {
+                await setDoc(doc(db, "promo_codes", code), {
+                    code,
+                    month,
+                    beatId,
+                    catalogType: "trial_low_cost",
+                    maxUses: 1,
+                    usedCount: 0,
+                    status: "active",
+                    redeemedBy: null,
+                    createdBy: currentUser.email,
+                    createdAt: serverTimestamp()
+                });
+
+                lastGeneratedCode = code;
+                document.getElementById("generatedCodeValue").textContent = code;
+                document.getElementById("generatedCodeBox").classList.remove("hidden");
+                showToast(`Código ${code} generado.`);
+            } catch (err) {
+                console.error(err);
+                showToast(err.message || "No se pudo generar el código.", "error");
+            }
+        };
+
+        // Canje atómico vía runTransaction
+        document.getElementById("redeemForm").onsubmit = async (e) => {
+            e.preventDefault();
+            if (!currentUser || !currentProfile) {
+                showToast("Debes iniciar sesión para canjear.", "error");
+                return;
+            }
+            if (currentProfile.status === "blocked") {
+                showToast("Tu cuenta está bloqueada (status: blocked). No puedes canjear.", "error");
+                return;
+            }
+
+            const code = document.getElementById("redeemCodeInput").value.trim().toUpperCase();
+            const codeRef = doc(db, "promo_codes", code);
+            const artistRef = doc(db, "artists", currentUser.uid);
+
+            try {
+                const txResult = await runTransaction(db, async (tx) => {
+                    const artistSnap = await tx.get(artistRef);
+                    if (!artistSnap.exists()) throw new Error("Perfil de artista no encontrado.");
+                    const artistData = artistSnap.data();
+                    if (artistData.status === "blocked") {
+                        throw new Error("Cuenta bloqueada. Canje denegado.");
+                    }
+
+                    const codeSnap = await tx.get(codeRef);
+                    if (!codeSnap.exists()) throw new Error("El código no existe.");
+                    const codeData = codeSnap.data();
+
+                    const maxUses = Number(codeData.maxUses ?? 1);
+                    const usedCount = Number(codeData.usedCount ?? 0);
+
+                    if (codeData.status !== "active" || usedCount >= maxUses) {
+                        throw new Error("El código ya fue canjeado o no está activo.");
+                    }
+
+                    const nextUsed = usedCount + 1;
+                    const nextRedeemed = Number(artistData.codesRedeemed ?? 0) + 1;
+
+                    tx.update(codeRef, {
+                        usedCount: nextUsed,
+                        status: nextUsed >= maxUses ? "redeemed" : "active",
+                        redeemedBy: currentUser.uid,
+                        redeemedByEmail: currentUser.email,
+                        redeemedAt: serverTimestamp()
+                    });
+
+                    tx.update(artistRef, {
+                        codesRedeemed: nextRedeemed,
+                        lastRedeemedCode: code,
+                        updatedAt: serverTimestamp()
+                    });
+
+                    return {
+                        code,
+                        beatId: codeData.beatId,
+                        month: codeData.month
+                    };
+                });
+
+                const resBox = document.getElementById("redeemResult");
+                resBox.innerHTML = `
+                    <p class="font-black uppercase">Canje exitoso (atómico)</p>
+                    <p>Código: <span class="font-mono">${escapeHtml(txResult.code)}</span> &bull; Mes: ${escapeHtml(txResult.month)} &bull; Beat: <span class="font-mono">${escapeHtml(txResult.beatId)}</span></p>
+                `;
+                resBox.classList.remove("hidden");
+                document.getElementById("redeemCodeInput").value = "";
+                showToast(`Código ${txResult.code} canjeado.`);
+            } catch (err) {
+                console.error(err);
+                showToast(err.message || "Error en el canje atómico.", "error");
+            }
+        };
+
+        function isCurrentUserAdmin() {
+            if (!currentUser) return false;
+            const emailMatch = (currentUser.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+            return emailMatch && currentProfile?.role === "admin";
+        }
+
+        // Acciones Admin sobre artists/{uid}
+        window.adminSetStatus = async (uid, status) => {
+            if (!isCurrentUserAdmin()) return;
+            try {
+                await updateDoc(doc(db, "artists", uid), {
+                    status,
+                    updatedAt: serverTimestamp()
+                });
+                showToast(`Estado actualizado a "${status}".`);
+            } catch (err) {
+                showToast(err.message || "Error al actualizar estado.", "error");
+            }
+        };
+
+        window.adminSetTier = async (uid, tier) => {
+            if (!isCurrentUserAdmin()) return;
+            try {
+                await updateDoc(doc(db, "artists", uid), {
+                    tier,
+                    updatedAt: serverTimestamp()
+                });
+                showToast(`Nivel actualizado a "${tier}".`);
+            } catch (err) {
+                showToast(err.message || "Error al actualizar nivel.", "error");
+            }
+        };
+
+        function renderProfileUI() {
+            const bar = document.getElementById("authStatusBar");
+            const badge = document.getElementById("profileStatusBadge");
+            const empty = document.getElementById("profileEmptyState");
+            const blockedBanner = document.getElementById("profileBlockedBanner");
+            const details = document.getElementById("profileDetails");
+            const redeemBtn = document.getElementById("redeemBtn");
+
+            if (!currentUser) {
+                bar.innerHTML = `<span class="text-xs text-neutral-400">No autenticado</span>`;
+                badge.textContent = "Sin sesión";
+                badge.className = "px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-white/10 text-neutral-300 border border-white/15";
+                empty.classList.remove("hidden");
+                blockedBanner.classList.add("hidden");
+                details.classList.add("hidden");
+                redeemBtn.disabled = true;
+                renderTrialBeats();
+                return;
+            }
+
+            bar.innerHTML = `
+                <span class="text-xs font-bold text-[#fff2c6] truncate max-w-[180px]">${escapeHtml(currentUser.email || "Usuario")}</span>
+                <button type="button" onclick="window.logoutUser()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-red-500/20 text-xs font-bold uppercase text-neutral-200 hover:text-red-200">
+                    Salir
+                </button>
+            `;
+
+            const status = currentProfile?.status || "active";
+            const isBlocked = status === "blocked";
+
+            empty.classList.add("hidden");
+            details.classList.remove("hidden");
+            blockedBanner.classList.toggle("hidden", !isBlocked);
+            redeemBtn.disabled = isBlocked;
+
+            badge.textContent = status.toUpperCase();
+            badge.className = isBlocked
+                ? "px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-red-500/20 text-red-300 border border-red-500/40"
+                : "px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+
+            document.getElementById("profName").textContent = currentProfile?.stageName || currentUser.email || "Artista";
+            document.getElementById("profTier").textContent = currentProfile?.tier || "community";
+            document.getElementById("profStatus").textContent = status;
+            document.getElementById("profStatus").className = `text-sm font-black uppercase mt-1 ${isBlocked ? "text-red-400" : "text-emerald-400"}`;
+            document.getElementById("profRedeemed").textContent = String(Number(currentProfile?.codesRedeemed ?? 0));
+
+            renderTrialBeats();
+        }
+
+        function renderArtistsAdminTable() {
+            const merged = new Map();
+            artistsLegacy.forEach((r) => {
+                merged.set(r.id, {
+                    id: r.id,
+                    email: r.email || "",
+                    stageName: r.artistName || r.fullName || r.stageName || "Artista",
+                    role: r.role || "artist",
+                    status: r.status || "active",
+                    tier: r.tier || "community",
+                    codesRedeemed: Number(r.codesRedeemed ?? 0),
+                    isLegacyOnly: true
+                });
+            });
+            artistsPrimary.forEach((r) => {
+                merged.set(r.id, {
+                    ...r,
+                    status: r.status || "active",
+                    tier: r.tier || "community",
+                    role: r.role || "artist",
+                    codesRedeemed: Number(r.codesRedeemed ?? 0),
+                    isLegacyOnly: false
+                });
+            });
+            artistsAuthFallback.forEach((r) => {
+                if (!merged.has(r.id)) {
+                    merged.set(r.id, {
+                        ...r,
+                        status: r.status || "active",
+                        tier: r.tier || "community",
+                        role: r.role || "artist",
+                        codesRedeemed: Number(r.codesRedeemed ?? 0),
+                        isLegacyOnly: true
+                    });
+                }
+            });
+
+            const rows = Array.from(merged.values());
+            let activeCount = 0, pending = 0, approved = 0, blocked = 0, redeemedSum = 0;
+
+            rows.forEach((r) => {
+                if (r.status === "pending") pending++;
+                else if (r.status === "approved") approved++;
+                else if (r.status === "blocked") blocked++;
+                else activeCount++;
+                redeemedSum += Number(r.codesRedeemed ?? 0);
+            });
+
+            document.getElementById("metricTotal").textContent = String(rows.length);
+            document.getElementById("metricPending").textContent = String(pending);
+            document.getElementById("metricApproved").textContent = String(approved + activeCount);
+            document.getElementById("metricBlocked").textContent = String(blocked);
+            document.getElementById("metricRedeemed").textContent = String(redeemedSum);
+
+            const tbody = document.getElementById("artistsTableBody");
+            tbody.innerHTML = rows.map((r) => `
+                <tr class="hover:bg-white/[0.03]">
+                    <td class="p-3.5">
+                        <p class="font-bold text-white">${escapeHtml(r.stageName || "Sin nombre")}</p>
+                        <p class="text-[11px] text-neutral-400">${escapeHtml(r.email || r.id)}</p>
+                    </td>
+                    <td class="p-3.5 uppercase font-bold text-[#D4AF37]">${escapeHtml(r.role || "artist")}</td>
+                    <td class="p-3.5">
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase ${
+                            r.status === "blocked" ? "bg-red-500/20 text-red-300" :
+                            (r.status === "approved" || r.status === "active") ? "bg-emerald-500/20 text-emerald-300" :
+                            "bg-amber-500/20 text-amber-300"
+                        }">${escapeHtml(r.status || "active")}</span>
+                    </td>
+                    <td class="p-3.5">
+                        <select onchange="window.adminSetTier('${escapeHtml(r.id)}', this.value)" class="glass-select rounded-lg px-2 py-1.5 text-xs">
+                            <option value="community" ${r.tier === "community" ? "selected" : ""}>community</option>
+                            <option value="vip" ${r.tier === "vip" ? "selected" : ""}>vip</option>
+                            <option value="signed" ${r.tier === "signed" ? "selected" : ""}>signed</option>
+                        </select>
+                    </td>
+                    <td class="p-3.5 font-mono text-white">${Number(r.codesRedeemed ?? 0)}</td>
+                    <td class="p-3.5 text-right space-x-1 whitespace-nowrap">
+                        <button type="button" onclick="window.adminSetStatus('${escapeHtml(r.id)}', 'active')" class="px-2.5 py-1 rounded-lg bg-emerald-600/30 border border-emerald-500/50 text-emerald-200 font-bold hover:bg-emerald-600/50">
+                            Activar
+                        </button>
+                        <button type="button" onclick="window.adminSetStatus('${escapeHtml(r.id)}', 'blocked')" class="px-2.5 py-1 rounded-lg bg-red-600/30 border border-red-500/50 text-red-200 font-bold hover:bg-red-600/50">
+                            Bloquear
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function attachAdminListeners() {
+            if (unsubArtists) unsubArtists();
+            if (unsubLegacyArtists) unsubLegacyArtists();
+            if (unsubCodes) unsubCodes();
+
+            document.getElementById("adminSection").classList.remove("hidden");
+
+            unsubArtists = onSnapshot(collection(db, "artists"), (snap) => {
+                artistsPrimary = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderArtistsAdminTable();
+            }, (err) => {
+                console.error(err);
+                showToast("Error leyendo artists en tiempo real.", "error");
+            });
+
+            unsubLegacyArtists = onSnapshot(collection(db, "artistas"), (snap) => {
+                artistsLegacy = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderArtistsAdminTable();
+            }, async () => {
+                // Respaldo con getDocs si el listener de artistas falla o está restringido
+                try {
+                    const fallbackSnap = await getDocs(collection(db, "artistas"));
+                    artistsAuthFallback = fallbackSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderArtistsAdminTable();
+                } catch (_) {}
+            });
+
+            unsubCodes = onSnapshot(collection(db, "promo_codes"), (snap) => {
+                const codes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                const tbody = document.getElementById("codesTableBody");
+                tbody.innerHTML = codes.map(c => `
+                    <tr class="hover:bg-white/[0.03]">
+                        <td class="p-3.5 font-mono font-bold text-[#fff2c6]">${escapeHtml(c.code || c.id)}</td>
+                        <td class="p-3.5 text-neutral-300">${escapeHtml(c.month || "—")}</td>
+                        <td class="p-3.5 font-mono text-neutral-300">${escapeHtml(c.beatId || "—")}</td>
+                        <td class="p-3.5 font-mono text-white">${Number(c.usedCount ?? 0)} / ${Number(c.maxUses ?? 1)}</td>
+                        <td class="p-3.5">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase ${
+                                c.status === "active" ? "bg-emerald-500/20 text-emerald-300" : "bg-white/10 text-neutral-400"
+                            }">${escapeHtml(c.status || "active")}</span>
+                        </td>
+                    </tr>
+                `).join("");
+            });
+        }
+
+        function detachAdminListeners() {
+            if (unsubArtists) { unsubArtists(); unsubArtists = null; }
+            if (unsubLegacyArtists) { unsubLegacyArtists(); unsubLegacyArtists = null; }
+            if (unsubCodes) { unsubCodes(); unsubCodes = null; }
+            document.getElementById("adminSection").classList.add("hidden");
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            currentProfile = null;
+            if (unsubProfile) { unsubProfile(); unsubProfile = null; }
+            detachAdminListeners();
+
+            if (!user) {
+                renderProfileUI();
+                return;
+            }
+
+            const profileRef = doc(db, "artists", user.uid);
+            const snap = await getDoc(profileRef);
+            const isAdminEmail = (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+            if (!snap.exists()) {
+                await setDoc(profileRef, {
+                    uid: user.uid,
+                    email: user.email,
+                    stageName: user.email?.split("@")[0] || "Artista",
+                    status: "active",
+                    tier: isAdminEmail ? "signed" : "community",
+                    role: isAdminEmail ? "admin" : "artist",
+                    codesRedeemed: 0,
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+            } else if (isAdminEmail && snap.data().role !== "admin") {
+                await updateDoc(profileRef, { role: "admin", status: "active", updatedAt: serverTimestamp() });
+            }
+
+            unsubProfile = onSnapshot(profileRef, (docSnap) => {
+                currentProfile = docSnap.exists() ? docSnap.data() : null;
+                renderProfileUI();
+
+                if (isCurrentUserAdmin()) {
+                    attachAdminListeners();
+                } else {
+                    detachAdminListeners();
+                }
+            });
+        });
+
+        initTrialBeatSelectors();
+        renderProfileUI();
+    </script>
+</body>
+</html>
