@@ -16,7 +16,7 @@
         }
         .animate-spin-slow { animation: spin 10s linear infinite; }
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        
+
         input, textarea, select {
             background: rgba(255, 255, 255, 0.03) !important;
             border: 1px solid rgba(255, 255, 255, 0.1) !important;
@@ -31,7 +31,7 @@
             color: #ffffff;
         }
         input:focus, select:focus, textarea:focus { border-color: #ea580c !important; }
-        
+
         .switch {
             position: relative;
             display: inline-block;
@@ -58,6 +58,13 @@
         }
         input:checked + .slider { background-color: #ea580c; }
         input:checked + .slider:before { transform: translateX(20px); }
+
+        #beatForm.active {
+            display: block !important;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
 <body>
@@ -71,12 +78,12 @@
                             <i data-lucide="disc" class="text-black animate-spin-slow w-6 h-6"></i>
                         </div>
                         <div>
-                            <h1 class="text-lg font-black italic tracking-tighter leading-none text-white uppercase text-orange-500">Jaddy Studio</h1>
+                            <h1 class="text-lg font-black italic tracking-tighter leading-none uppercase text-orange-500">Jaddy Studio</h1>
                             <p class="text-[7px] font-bold text-white uppercase tracking-[0.2em] mt-1">Admin Panel</p>
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- Barra de botones con scroll horizontal en móvil si es necesario -->
                 <div class="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 justify-start md:justify-end no-scrollbar">
                     <a href="artistas.html" class="flex items-center gap-2 px-3 py-2 bg-white/5 hover:bg-white/10 text-white rounded-lg font-black text-[9px] uppercase tracking-widest transition-all shrink-0">
@@ -85,10 +92,10 @@
                     <a href="portal_vip.html" class="flex items-center gap-2 px-3 py-2 bg-orange-500/10 hover:bg-orange-500/20 text-orange-500 rounded-lg font-black text-[9px] uppercase tracking-widest transition-all border border-orange-500/10 shrink-0">
                         <i data-lucide="star" class="w-3.5 h-3.5"></i> PORTAL VIP
                     </a>
-                    <button onclick="window.openMessageModal()" class="flex items-center gap-2 px-3 py-2 bg-purple-600/20 hover:bg-purple-600/30 text-purple-400 border border-purple-500/20 rounded-lg font-black text-[9px] uppercase tracking-widest transition-all shrink-0">
+                    <button type="button" onclick="window.openMessageModal()" class="flex items-center gap-2 px-3 py-2 bg-purple-600/20 hover:bg-purple-600/30 text-purple-400 border border-purple-500/20 rounded-lg font-black text-[9px] uppercase tracking-widest transition-all shrink-0">
                         <i data-lucide="send" class="w-3.5 h-3.5"></i> NOTIFICAR
                     </button>
-                    <button onclick="window.prepareCreate()" class="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg font-black text-[9px] uppercase tracking-widest shadow-lg active:scale-95 transition-all shrink-0">
+                    <button type="button" onclick="window.prepareCreate()" class="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg font-black text-[9px] uppercase tracking-widest shadow-lg active:scale-95 transition-all shrink-0">
                         <i data-lucide="plus" class="w-3.5 h-3.5"></i> AGREGAR BEAT
                     </button>
                 </div>
@@ -96,6 +103,12 @@
         </nav>
 
         <main class="max-w-5xl mx-auto p-4 pt-8 pb-40">
+            <!-- Banner de estado / retroalimentación sin alert() -->
+            <div id="statusToast" class="hidden mb-6 px-4 py-3 rounded-2xl border text-xs font-bold tracking-wide flex items-center justify-between gap-4">
+                <span id="statusToastText"></span>
+                <button type="button" onclick="window.hideToast()" class="text-white/70 hover:text-white">&times;</button>
+            </div>
+
             <!-- Modal de Mensajería y Notificaciones -->
             <section id="msgModal" class="hidden bg-[#0a0a0a] border border-purple-500/30 p-6 rounded-3xl shadow-2xl mb-8 relative overflow-hidden">
                 <div class="absolute top-0 right-0 w-32 h-32 bg-purple-600/10 rounded-full blur-2xl pointer-events-none"></div>
@@ -103,19 +116,19 @@
                     <h2 class="text-sm font-black uppercase italic tracking-tighter text-white flex items-center gap-2">
                         <i data-lucide="bell" class="text-purple-400 w-4 h-4"></i> Centro de Mensajería y Notificaciones
                     </h2>
-                    <button onclick="window.openMessageModal()" class="text-neutral-500 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    <button type="button" onclick="window.openMessageModal()" class="text-neutral-500 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
                 </div>
-                
+
                 <form id="msgForm" class="space-y-6">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div class="space-y-4">
                             <label class="text-[9px] font-bold text-purple-400 uppercase px-1">Destinatario</label>
                             <select id="msgTarget" onchange="window.toggleMsgTargetFields()" required>
-                                <option value="all_market">📢 Todo el Marketplace Público</option>
-                                <option value="all_vip">⭐ Todos los Artistas VIP</option>
-                                <option value="single_artist">👤 Artista VIP Específico</option>
+                                <option value="all_market">Todo el Marketplace Público</option>
+                                <option value="all_vip">Todos los Artistas VIP</option>
+                                <option value="single_artist">Artista VIP Específico</option>
                             </select>
-                            
+
                             <div id="msgArtistContainer" class="hidden">
                                 <label class="text-[9px] font-bold text-purple-400 uppercase px-1 mt-2 block">Seleccionar Artista</label>
                                 <select id="msgRecipientArtist">
@@ -138,18 +151,18 @@
                 </form>
             </section>
 
-            <!-- Formulario de Configuración de Pista (Restaurado y Funcional) -->
+            <!-- Formulario de Configuración de Pista -->
             <section id="beatForm" class="hidden bg-[#0a0a0a] border border-white/5 p-6 rounded-3xl shadow-2xl mb-8">
                 <div class="flex justify-between items-center mb-6 border-b border-white/5 pb-3">
                     <h2 id="formTitle" class="text-sm font-black uppercase italic tracking-tighter text-white flex items-center gap-2">
                         <i data-lucide="settings" class="text-orange-500 w-4 h-4"></i> Configurar Pista
                     </h2>
-                    <button onclick="window.toggleForm()" class="text-neutral-500 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    <button type="button" onclick="window.toggleForm()" class="text-neutral-500 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
                 </div>
-                
+
                 <form id="uploadForm" class="space-y-6">
                     <input type="hidden" id="editingId">
-                    
+
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         <div class="space-y-4">
                             <label class="text-[9px] font-bold text-orange-500 uppercase px-1">Información Básica</label>
@@ -165,8 +178,21 @@
                             </select>
                             <div id="artistContainer" class="hidden">
                                 <select id="assignedTo">
-                                    <option value="">Cargando artistas...</option>
+                                    <option value="">Seleccionar Artista</option>
                                 </select>
+                            </div>
+                            <div class="p-3 bg-amber-500/10 rounded-xl border border-amber-500/25 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-bold uppercase text-amber-300">Gratis / Especial en Comunidad</span>
+                                    <label class="switch">
+                                        <input type="checkbox" id="showInCommunityFree">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <input type="number" step="0.01" min="0" id="communityPrice" placeholder="Precio Comunidad ($ — 0 = Gratis)">
+                                <p class="text-[9px] text-amber-200/70 leading-snug">
+                                    Pon 0 para gratis o el precio especial para miembros. Se comparará contra el precio normal del catálogo.
+                                </p>
                             </div>
                             <div class="flex items-center justify-between p-3 bg-white/5 rounded-xl border border-white/5">
                                 <span class="text-[10px] font-bold uppercase text-neutral-400">Pista Visible</span>
@@ -193,7 +219,7 @@
                                 <option value="ambos">Ambos (Contado y Crédito)</option>
                             </select>
                             <input type="number" id="price" step="0.01" placeholder="Precio Total ($)" required>
-                            
+
                             <div id="creditConfig" class="space-y-3 bg-orange-600/5 p-4 rounded-2xl border border-orange-500/10">
                                 <label class="text-[9px] font-bold text-orange-500 uppercase">Ajustes de Crédito</label>
                                 <div class="grid grid-cols-2 gap-2">
@@ -208,7 +234,7 @@
                     <!-- Condiciones y Precios por Tipo de Licencia -->
                     <div id="licenseConditionsSection" class="mt-6 pt-6 border-t border-white/10 space-y-4 block w-full">
                         <label class="text-[9px] font-bold text-orange-500 uppercase px-1 block">Condiciones de Uso y Precio por Licencia</label>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                             <div class="space-y-3 bg-white/[0.03] p-4 rounded-2xl border border-white/10">
                                 <label for="licenciaBasica" class="text-[10px] font-black uppercase text-white block">Licencia No Exclusiva Básica</label>
                                 <input type="number" step="0.01" id="precioLicenciaBasica" name="precioLicenciaBasica" placeholder="Precio Básica ($)">
@@ -224,6 +250,11 @@
                                 <input type="number" step="0.01" id="precioLicenciaPro" name="precioLicenciaPro" placeholder="Precio Pro ($)">
                                 <textarea id="licenciaPro" name="licenciaPro" placeholder="Condiciones de uso (Licencia No Exclusiva Pro)" rows="3" class="text-sm"></textarea>
                             </div>
+                            <div class="space-y-3 bg-orange-500/[0.05] p-4 rounded-2xl border border-orange-500/20">
+                                <label for="licenciaExclusiva" class="text-[10px] font-black uppercase text-orange-300 block">Licencia Exclusiva</label>
+                                <input type="number" step="0.01" id="precioLicenciaExclusiva" name="precioLicenciaExclusiva" placeholder="Precio Exclusiva ($)">
+                                <textarea id="licenciaExclusiva" name="licenciaExclusiva" placeholder="Condiciones de uso (Licencia Exclusiva)" rows="3" class="text-sm"></textarea>
+                            </div>
                         </div>
                     </div>
 
@@ -235,12 +266,15 @@
 
             <!-- Pestañas de Selección de Catálogo -->
             <div class="flex flex-col md:flex-row items-center justify-between mb-6 border-b border-white/5 pb-4 gap-4">
-                <div class="flex gap-3 w-full md:w-auto">
-                    <button onclick="window.switchTab('marketplace')" id="tabMarketplace" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all bg-orange-600 text-white shadow-lg shadow-orange-900/20">
+                <div class="flex flex-wrap gap-3 w-full md:w-auto">
+                    <button type="button" onclick="window.switchTab('marketplace')" id="tabMarketplace" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all bg-orange-600 text-white shadow-lg shadow-orange-900/20">
                         <i data-lucide="music" class="w-4 h-4"></i> Marketplace Público (<span id="counterMarketplace">0</span>)
                     </button>
-                    <button onclick="window.switchTab('vip')" id="tabVip" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all bg-white/5 text-neutral-400 hover:text-white border border-white/5">
+                    <button type="button" onclick="window.switchTab('vip')" id="tabVip" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all bg-white/5 text-neutral-400 hover:text-white border border-white/5">
                         <i data-lucide="star" class="w-4 h-4"></i> Portal VIP (<span id="counterVip">0</span>)
+                    </button>
+                    <button type="button" onclick="window.switchTab('comunidad')" id="tabComunidad" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all bg-white/5 text-neutral-400 hover:text-white border border-white/5">
+                        <i data-lucide="users" class="w-4 h-4"></i> Comunidad (<span id="counterComunidad">0</span>)
                     </button>
                 </div>
 
@@ -251,7 +285,7 @@
                     </select>
                 </div>
             </div>
-            
+
             <!-- Contenedor Dinámico de la Pestaña Activa -->
             <div id="activeTabContainer" class="flex flex-col gap-3"></div>
         </main>
@@ -277,52 +311,87 @@
         const db = getFirestore(app);
         let beats = [];
         let artistsList = [];
-        let currentTab = 'marketplace'; // Pestaña inicial por defecto
+        let currentTab = 'marketplace';
+        let pendingDeleteId = null;
 
-        signInAnonymously(auth).then(async () => {
-            onSnapshot(collection(db, 'beats'), (snap) => {
-                beats = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-                render();
-            });
-            await loadArtists();
-        });
-
-        async function loadArtists() {
-            const snap = await getDocs(collection(db, 'artistasVIP'));
-            artistsList = [];
-            snap.forEach(d => {
-                const a = d.data();
-                if(a.status !== 'archived' && a.artistName) {
-                    artistsList.push(a.artistName);
-                }
-            });
-
-            const selectAssigned = document.getElementById('assignedTo');
-            if(selectAssigned) selectAssigned.innerHTML = '<option value="">Seleccionar Artista</option>';
-
-            const selectFilter = document.getElementById('filterArtist');
-            if(selectFilter) selectFilter.innerHTML = '<option value="">Filtrar por artista (Todos)</option>';
-
-            const selectMsgArtist = document.getElementById('msgRecipientArtist');
-            if (selectMsgArtist) {
-                selectMsgArtist.innerHTML = '<option value="">Seleccionar Artista VIP</option>';
-            }
-
-            artistsList.forEach(name => {
-                if(selectAssigned) selectAssigned.innerHTML += `<option value="${name}">${name}</option>`;
-                if(selectFilter) selectFilter.innerHTML += `<option value="${name}">${name}</option>`;
-                if (selectMsgArtist) {
-                    selectMsgArtist.innerHTML += `<option value="${name}">${name}</option>`;
-                }
-            });
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
-        // Control de apertura y cierre del modal de mensajes
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('statusToast');
+            const text = document.getElementById('statusToastText');
+            if (!toast || !text) return;
+            text.textContent = message;
+            toast.className = 'mb-6 px-4 py-3 rounded-2xl border text-xs font-bold tracking-wide flex items-center justify-between gap-4 ' + (
+                type === 'error'
+                    ? 'bg-red-500/15 border-red-500/40 text-red-300'
+                    : 'bg-orange-500/15 border-orange-500/40 text-orange-200'
+            );
+            toast.classList.remove('hidden');
+        }
+
+        window.hideToast = () => {
+            const toast = document.getElementById('statusToast');
+            if (toast) toast.classList.add('hidden');
+        };
+
+        signInAnonymously(auth)
+            .then(async () => {
+                onSnapshot(collection(db, 'beats'), (snap) => {
+                    beats = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.render();
+                }, (err) => {
+                    console.error('Error al escuchar beats:', err);
+                    showToast('No se pudo sincronizar el catálogo con Firestore.', 'error');
+                });
+                await loadArtists();
+            })
+            .catch((err) => {
+                console.error('Error de autenticación anónima:', err);
+                showToast('Error de conexión con Firebase Auth.', 'error');
+            });
+
+        async function loadArtists() {
+            try {
+                const snap = await getDocs(collection(db, 'artistasVIP'));
+                artistsList = [];
+                snap.forEach(d => {
+                    const a = d.data();
+                    if (a.status !== 'archived' && a.artistName) {
+                        artistsList.push(a.artistName);
+                    }
+                });
+
+                const selectAssigned = document.getElementById('assignedTo');
+                if (selectAssigned) selectAssigned.innerHTML = '<option value="">Seleccionar Artista</option>';
+
+                const selectFilter = document.getElementById('filterArtist');
+                if (selectFilter) selectFilter.innerHTML = '<option value="">Filtrar por artista (Todos)</option>';
+
+                const selectMsgArtist = document.getElementById('msgRecipientArtist');
+                if (selectMsgArtist) selectMsgArtist.innerHTML = '<option value="">Seleccionar Artista VIP</option>';
+
+                artistsList.forEach(name => {
+                    if (selectAssigned) selectAssigned.innerHTML += `<option value="${name}">${name}</option>`;
+                    if (selectFilter) selectFilter.innerHTML += `<option value="${name}">${name}</option>`;
+                    if (selectMsgArtist) selectMsgArtist.innerHTML += `<option value="${name}">${name}</option>`;
+                });
+            } catch (err) {
+                console.error('Error cargando artistas VIP:', err);
+            }
+        }
+
         window.openMessageModal = () => {
             const modal = document.getElementById('msgModal');
-            if(modal) {
+            if (modal) {
                 modal.classList.toggle('hidden');
-                if(!modal.classList.contains('hidden')) {
+                if (!modal.classList.contains('hidden')) {
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                 }
                 lucide.createIcons();
@@ -332,42 +401,42 @@
         window.toggleMsgTargetFields = () => {
             const target = document.getElementById('msgTarget').value;
             const container = document.getElementById('msgArtistContainer');
-            if(container) {
+            if (container) {
                 container.classList.toggle('hidden', target !== 'single_artist');
             }
         };
 
         const msgFormElement = document.getElementById('msgForm');
-        if(msgFormElement) {
+        if (msgFormElement) {
             msgFormElement.onsubmit = async (e) => {
                 e.preventDefault();
                 const target = document.getElementById('msgTarget').value;
                 const artistName = document.getElementById('msgRecipientArtist').value;
-                const title = document.getElementById('msgTitle').value;
-                const body = document.getElementById('msgBody').value;
+                const title = document.getElementById('msgTitle').value.trim();
+                const body = document.getElementById('msgBody').value.trim();
 
-                if(target === 'single_artist' && !artistName) {
-                    alert('Por favor selecciona un artista específico.');
+                if (target === 'single_artist' && !artistName) {
+                    showToast('Por favor selecciona un artista específico.', 'error');
                     return;
                 }
 
                 const notificationData = {
-                    target: target,
+                    target,
                     recipientArtist: target === 'single_artist' ? artistName : (target === 'all_vip' ? 'ALL_VIP' : 'ALL_MARKET'),
-                    title: title,
-                    body: body,
+                    title,
+                    body,
                     createdAt: serverTimestamp(),
                     read: false
                 };
 
                 try {
                     await addDoc(collection(db, 'notifications'), notificationData);
-                    alert('¡Notificación enviada con éxito!');
+                    showToast('Notificación enviada con éxito.');
                     msgFormElement.reset();
                     window.openMessageModal();
                 } catch (error) {
-                    console.error("Error al enviar notificación:", error);
-                    alert('Hubo un error al enviar el mensaje.');
+                    console.error('Error al enviar notificación:', error);
+                    showToast('Hubo un error al enviar el mensaje.', 'error');
                 }
             };
         }
@@ -376,52 +445,69 @@
             currentTab = tab;
             const btnMarket = document.getElementById('tabMarketplace');
             const btnVip = document.getElementById('tabVip');
+            const btnComunidad = document.getElementById('tabComunidad');
             const vipFilterContainer = document.getElementById('vipFilterContainer');
 
-            if (tab === 'marketplace') {
-                if(btnMarket) btnMarket.className = "flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all bg-orange-600 text-white shadow-lg shadow-orange-900/20";
-                if(btnVip) btnVip.className = "flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all bg-white/5 text-neutral-400 hover:text-white border border-white/5";
-                if(vipFilterContainer) vipFilterContainer.classList.add('hidden');
-            } else {
-                if(btnVip) btnVip.className = "flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all bg-orange-600 text-white shadow-lg shadow-orange-900/20";
-                if(btnMarket) btnMarket.className = "flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all bg-white/5 text-neutral-400 hover:text-white border border-white/5";
-                if(vipFilterContainer) vipFilterContainer.classList.remove('hidden');
-            }
-            render();
+            const activeCls = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all bg-orange-600 text-white shadow-lg shadow-orange-900/20';
+            const inactiveCls = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all bg-white/5 text-neutral-400 hover:text-white border border-white/5';
+
+            if (btnMarket) btnMarket.className = tab === 'marketplace' ? activeCls : inactiveCls;
+            if (btnVip) btnVip.className = tab === 'vip' ? activeCls : inactiveCls;
+            if (btnComunidad) btnComunidad.className = tab === 'comunidad' ? activeCls : inactiveCls;
+            if (vipFilterContainer) vipFilterContainer.classList.toggle('hidden', tab !== 'vip');
+            window.render();
         };
 
         window.toggleForm = () => {
-            document.getElementById('beatForm').classList.toggle('hidden');
-            document.getElementById('beatForm').classList.toggle('active');
+            const form = document.getElementById('beatForm');
+            form.classList.toggle('hidden');
+            form.classList.toggle('active');
         };
+        function isCommunityFreeBeat(b) {
+            return Boolean(b.sendToCommunity || b.communityFree || b.showInCommunityFree);
+        }
 
-        window.togglePortalFields = () => {
-            const portal = document.getElementById('targetPortal').value;
-            const container = document.getElementById('artistContainer');
-            if(container) container.classList.toggle('hidden', portal !== 'vip');
-        };
+        function formatCommunityPriceComparison(b) {
+            const normalPrice = Number(b.price ?? 0);
+            const hasCustomPrice = b.communityPrice !== '' && b.communityPrice !== null && b.communityPrice !== undefined;
+            const communityPrice = hasCustomPrice ? Number(b.communityPrice) : 0;
+            const safeNormal = Number.isFinite(normalPrice) ? normalPrice : 0;
+            const safeCommunity = Number.isFinite(communityPrice) ? communityPrice : 0;
 
-        window.prepareCreate = () => {
-            document.getElementById('uploadForm').reset();
-            document.getElementById('editingId').value = '';
-            document.getElementById('formTitle').innerHTML = '<i data-lucide="plus" class="text-orange-500 w-4 h-4"></i> Nuevo Beat';
-            document.getElementById('submitBtnText').innerText = 'PUBLICAR BEAT';
-            window.toggleForm();
-            window.toggleCreditFields();
-            window.togglePortalFields();
-            lucide.createIcons();
-        };
+            if (safeCommunity <= 0) {
+                return safeNormal > 0
+                    ? `Catálogo $${safeNormal.toFixed(2)} • Comunidad GRATIS`
+                    : 'Comunidad GRATIS';
+            }
+            if (safeNormal > safeCommunity) {
+                const savings = Math.round(((safeNormal - safeCommunity) / safeNormal) * 100);
+                return `Catálogo $${safeNormal.toFixed(2)} • Comunidad $${safeCommunity.toFixed(2)} (-${savings}%)`;
+            }
+            return `Catálogo $${safeNormal.toFixed(2)} • Comunidad $${safeCommunity.toFixed(2)}`;
+        }
 
-        window.toggleCreditFields = () => {
-            const saleType = document.getElementById('saleType').value;
-            const config = document.getElementById('creditConfig');
-            if(config) {
-                config.style.opacity = (saleType === 'contado') ? '0.3' : '1';
-                config.style.pointerEvents = (saleType === 'contado') ? 'none' : 'auto';
+        window.toggleCommunityFreeBeat = async (id) => {
+            const beat = beats.find(x => x.id === id);
+            if (!beat) return;
+            const nextState = !isCommunityFreeBeat(beat);
+            try {
+                await updateDoc(doc(db, 'beats', id), {
+                    sendToCommunity: nextState,
+                    communityFree: nextState,
+                    showInCommunityFree: nextState,
+                    destination: nextState ? 'comunidad' : (beat.targetPortal === 'vip' ? 'vip' : 'marketplace'),
+                    updatedAt: serverTimestamp()
+                });
+                showToast(nextState ? 'Pista activada gratis en Comunidad.' : 'Pista retirada de Comunidad gratis.');
+            } catch (err) {
+                console.error('Error al alternar Comunidad:', err);
+                showToast('No se pudo actualizar el estado de Comunidad.', 'error');
             }
         };
 
         function renderBeatCard(b) {
+            const isConfirmingDelete = pendingDeleteId === b.id;
+            const inCommunity = isCommunityFreeBeat(b);
             return `
                 <div class="bg-[#0a0a0a] border border-white/5 p-4 rounded-2xl flex flex-col md:flex-row items-center gap-4 hover:border-orange-500/20 transition-all ${!b.visible ? 'opacity-40' : ''}">
                     <div class="flex items-center gap-4 w-full md:w-auto flex-1">
@@ -429,26 +515,39 @@
                             <i data-lucide="${b.targetPortal === 'vip' ? 'star' : 'music'}" class="w-5 h-5"></i>
                         </div>
                         <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-2">
-                                <h3 class="text-xs font-black uppercase text-white truncate">${b.title}</h3>
-                                ${b.assignedTo ? `<span class="text-[7px] bg-purple-500/20 text-purple-400 px-1.5 py-0.5 rounded font-bold uppercase">A: ${b.assignedTo}</span>` : ''}
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="text-xs font-black uppercase text-white truncate">${escapeHtml(b.title)}</h3>
+                                ${b.assignedTo ? `<span class="text-[7px] bg-purple-500/20 text-purple-400 px-1.5 py-0.5 rounded font-bold uppercase">A: ${escapeHtml(b.assignedTo)}</span>` : ''}
+                                ${inCommunity ? `<span class="text-[7px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-bold uppercase">${escapeHtml(Number(b.communityPrice ?? 0) <= 0 ? 'Gratis Comunidad' : `Comunidad $${Number(b.communityPrice).toFixed(2)}`)}</span>` : ''}
                             </div>
-                            <p class="text-[10px] text-neutral-400 truncate">${b.genre || 'Sin género'} • $${b.price || 0}</p>
+                            <p class="text-[10px] text-neutral-400 truncate">${escapeHtml(b.genre || 'Sin género')} • ${escapeHtml(inCommunity ? formatCommunityPriceComparison(b) : `Base $${b.price || 0}`)}${b.precioLicenciaExclusiva ? ` • Exc $${escapeHtml(b.precioLicenciaExclusiva)}` : ''}</p>
                         </div>
                     </div>
 
                     ${b.url ? `
                         <div class="w-full md:w-64 shrink-0">
                             <audio controls class="w-full h-8 accent-orange-500">
-                                <source src="${b.url}" type="audio/mpeg">
+                                <source src="${escapeHtml(b.url)}" type="audio/mpeg">
                                 Tu navegador no soporta audio.
                             </audio>
                         </div>
                     ` : '<span class="text-[9px] text-red-500 font-bold uppercase">Sin enlace</span>'}
 
-                    <div class="flex gap-2 w-full md:w-auto justify-end">
-                        <button onclick="window.prepareEdit('${b.id}')" class="p-2 bg-white/5 text-neutral-400 hover:text-white rounded-lg transition-all"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
-                        <button onclick="window.deleteBeat('${b.id}')" class="p-2 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-lg transition-all"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    <div class="flex flex-wrap gap-2 w-full md:w-auto justify-end items-center">
+                        <button type="button" onclick="window.toggleCommunityFreeBeat('${b.id}')" class="px-2.5 py-1.5 rounded-lg text-[9px] font-black uppercase transition-all border ${inCommunity ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-white/5 text-neutral-400 border-white/10 hover:text-white'}">
+                            ${inCommunity ? 'En Comunidad' : '+ Comunidad'}
+                        </button>
+                        <button type="button" onclick="window.prepareEdit('${b.id}')" class="p-2 bg-white/5 text-neutral-400 hover:text-white rounded-lg transition-all" title="Editar">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        </button>
+                        ${isConfirmingDelete ? `
+                            <button type="button" onclick="window.confirmDeleteBeat('${b.id}')" class="px-2.5 py-1.5 bg-red-600 text-white rounded-lg text-[9px] font-black uppercase">Confirmar</button>
+                            <button type="button" onclick="window.cancelDeleteBeat()" class="px-2 py-1.5 bg-white/10 text-neutral-300 rounded-lg text-[9px] font-bold uppercase">No</button>
+                        ` : `
+                            <button type="button" onclick="window.deleteBeat('${b.id}')" class="p-2 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-lg transition-all" title="Eliminar">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        `}
                     </div>
                 </div>
             `;
@@ -457,11 +556,14 @@
         window.render = function() {
             const marketplaceBeats = beats.filter(b => b.targetPortal !== 'vip');
             let vipBeats = beats.filter(b => b.targetPortal === 'vip');
+            const communityBeats = beats.filter(b => isCommunityFreeBeat(b));
 
             const counterMarket = document.getElementById('counterMarketplace');
             const counterVip = document.getElementById('counterVip');
-            if(counterMarket) counterMarket.innerText = marketplaceBeats.length;
-            if(counterVip) counterVip.innerText = vipBeats.length;
+            const counterComunidad = document.getElementById('counterComunidad');
+            if (counterMarket) counterMarket.innerText = marketplaceBeats.length;
+            if (counterVip) counterVip.innerText = vipBeats.length;
+            if (counterComunidad) counterComunidad.innerText = communityBeats.length;
 
             if (currentTab === 'vip') {
                 const filterSelect = document.getElementById('filterArtist');
@@ -472,9 +574,11 @@
             }
 
             const container = document.getElementById('activeTabContainer');
-            if(container) {
-                const activeBeats = currentTab === 'marketplace' ? marketplaceBeats : vipBeats;
-
+            if (container) {
+                const activeBeats =
+                    currentTab === 'marketplace' ? marketplaceBeats :
+                    currentTab === 'vip' ? vipBeats :
+                    communityBeats;
                 if (activeBeats.length === 0) {
                     container.innerHTML = `<div class="p-8 bg-white/5 border border-white/5 rounded-2xl text-center text-xs text-neutral-500 uppercase font-bold">No hay pistas registradas en esta sección</div>`;
                 } else {
@@ -483,102 +587,129 @@
             }
 
             lucide.createIcons();
-        }
+        };
 
         window.prepareEdit = (id) => {
             const b = beats.find(x => x.id === id);
-            if(!b) return;
+            if (!b) return;
             document.getElementById('editingId').value = b.id;
             document.getElementById('title').value = b.title || '';
             document.getElementById('producer').value = b.producer || '';
             document.getElementById('category').value = b.category || 'licencia';
             document.getElementById('targetPortal').value = b.targetPortal || 'marketplace';
             document.getElementById('assignedTo').value = b.assignedTo || '';
+            document.getElementById('showInCommunityFree').checked = isCommunityFreeBeat(b);
+            document.getElementById('communityPrice').value = b.communityPrice ?? '';
             document.getElementById('url').value = b.url || '';
             document.getElementById('genre').value = b.genre || '';
             document.getElementById('whatsapp').value = b.whatsapp || '';
             document.getElementById('description').value = b.description || '';
             document.getElementById('saleType').value = b.saleType || 'contado';
             document.getElementById('price').value = b.price || '';
+            document.getElementById('downPayment').value = b.downPayment || '';
+            document.getElementById('installmentsCount').value = b.installmentsCount || '';
+            document.getElementById('paymentDays').value = b.paymentDays || '';
             document.getElementById('precioLicenciaBasica').value = b.precioLicenciaBasica || '';
             document.getElementById('precioLicenciaEstandar').value = b.precioLicenciaEstandar || '';
             document.getElementById('precioLicenciaPro').value = b.precioLicenciaPro || '';
+            document.getElementById('precioLicenciaExclusiva').value = b.precioLicenciaExclusiva || '';
             document.getElementById('licenciaBasica').value = b.licenciaBasica || '';
             document.getElementById('licenciaEstandar').value = b.licenciaEstandar || '';
             document.getElementById('licenciaPro').value = b.licenciaPro || '';
+            document.getElementById('licenciaExclusiva').value = b.licenciaExclusiva || '';
             document.getElementById('isVisible').checked = b.visible !== false;
-            
-            document.getElementById('formTitle').innerHTML = `Editando: ${b.title}`;
+
+            document.getElementById('formTitle').innerHTML = `Editando: ${escapeHtml(b.title)}`;
             document.getElementById('submitBtnText').innerText = 'ACTUALIZAR BEAT';
-            if(!document.getElementById('beatForm').classList.contains('active')) window.toggleForm();
+            if (!document.getElementById('beatForm').classList.contains('active')) window.toggleForm();
             window.togglePortalFields();
             window.toggleCreditFields();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
-        window.deleteBeat = async (id) => {
-            if(confirm('¿Seguro que deseas eliminar este beat?')) {
+        window.deleteBeat = (id) => {
+            pendingDeleteId = id;
+            window.render();
+        };
+
+        window.cancelDeleteBeat = () => {
+            pendingDeleteId = null;
+            window.render();
+        };
+
+        window.confirmDeleteBeat = async (id) => {
+            try {
                 await deleteDoc(doc(db, 'beats', id));
+                pendingDeleteId = null;
+                showToast('Beat eliminado del catálogo.');
+            } catch (err) {
+                console.error('Error al eliminar beat:', err);
+                showToast('No se pudo eliminar el beat.', 'error');
             }
         };
 
         const uploadFormEl = document.getElementById('uploadForm');
-        if(uploadFormEl) {
+        if (uploadFormEl) {
             uploadFormEl.onsubmit = async (e) => {
                 e.preventDefault();
                 const id = document.getElementById('editingId').value;
-                const precioBasica = document.getElementById('precioLicenciaBasica').value.trim();
-                const precioEstandar = document.getElementById('precioLicenciaEstandar').value.trim();
-                const precioPro = document.getElementById('precioLicenciaPro').value.trim();
-                const basica = document.getElementById('licenciaBasica').value.trim();
-                const estandar = document.getElementById('licenciaEstandar').value.trim();
-                const pro = document.getElementById('licenciaPro').value.trim();
-
-                const data = {
-                    title: document.getElementById('title').value,
-                    producer: document.getElementById('producer').value,
+                const targetPortal = document.getElementById('targetPortal').value;
+                const showInCommunityFree = document.getElementById('showInCommunityFree').checked;
+                const rawCommunityPrice = document.getElementById('communityPrice').value.trim();
+                const parsedCommunityPrice = rawCommunityPrice === '' ? 0 : Math.max(0, parseFloat(rawCommunityPrice) || 0);
+                const payload = {
+                    title: document.getElementById('title').value.trim(),
+                    producer: document.getElementById('producer').value.trim() || 'Jaddy Studio',
                     category: document.getElementById('category').value,
-                    targetPortal: document.getElementById('targetPortal').value,
-                    assignedTo: document.getElementById('targetPortal').value === 'vip' ? document.getElementById('assignedTo').value : '',
-                    url: document.getElementById('url').value,
-                    genre: document.getElementById('genre').value,
-                    whatsapp: document.getElementById('whatsapp').value,
-                    description: document.getElementById('description').value,
+                    targetPortal,
+                    destination: showInCommunityFree ? 'comunidad' : targetPortal,
+                    sendToCommunity: showInCommunityFree,
+                    communityFree: showInCommunityFree && parsedCommunityPrice <= 0,
+                    showInCommunityFree,
+                    communityPrice: parsedCommunityPrice,
+                    assignedTo: document.getElementById('assignedTo').value || '',
+                    visible: document.getElementById('isVisible').checked,
+                    url: document.getElementById('url').value.trim(),
+                    genre: document.getElementById('genre').value.trim(),
+                    whatsapp: document.getElementById('whatsapp').value.trim(),
+                    description: document.getElementById('description').value.trim(),
                     saleType: document.getElementById('saleType').value,
                     price: parseFloat(document.getElementById('price').value) || 0,
-                    precioLicenciaBasica: precioBasica,
-                    precioLicenciaEstandar: precioEstandar,
-                    precioLicenciaPro: precioPro,
-                    licenciaBasica: basica,
-                    licenciaEstandar: estandar,
-                    licenciaPro: pro,
-                    licensePrices: {
-                        basica: precioBasica,
-                        estandar: precioEstandar,
-                        pro: precioPro
-                    },
-                    licenses: {
-                        basica: basica,
-                        estandar: estandar,
-                        pro: pro,
-                        prices: {
-                            basica: precioBasica,
-                            estandar: precioEstandar,
-                            pro: precioPro
-                        }
-                    },
-                    visible: document.getElementById('isVisible').checked,
+                    downPayment: parseFloat(document.getElementById('downPayment').value) || 0,
+                    installmentsCount: parseInt(document.getElementById('installmentsCount').value, 10) || 0,
+                    paymentDays: parseInt(document.getElementById('paymentDays').value, 10) || 0,
+                    precioLicenciaBasica: document.getElementById('precioLicenciaBasica').value.trim(),
+                    precioLicenciaEstandar: document.getElementById('precioLicenciaEstandar').value.trim(),
+                    precioLicenciaPro: document.getElementById('precioLicenciaPro').value.trim(),
+                    precioLicenciaExclusiva: document.getElementById('precioLicenciaExclusiva').value.trim(),
+                    licenciaBasica: document.getElementById('licenciaBasica').value.trim(),
+                    licenciaEstandar: document.getElementById('licenciaEstandar').value.trim(),
+                    licenciaPro: document.getElementById('licenciaPro').value.trim(),
+                    licenciaExclusiva: document.getElementById('licenciaExclusiva').value.trim(),
                     updatedAt: serverTimestamp()
                 };
-                
-                if(id) {
-                    await updateDoc(doc(db, 'beats', id), data);
-                } else {
-                    await addDoc(collection(db, 'beats'), { ...data, createdAt: serverTimestamp() });
+
+                try {
+                    if (id) {
+                        await updateDoc(doc(db, 'beats', id), payload);
+                        showToast('Beat actualizado correctamente.');
+                    } else {
+                        await addDoc(collection(db, 'beats'), {
+                            ...payload,
+                            createdAt: serverTimestamp()
+                        });
+                        showToast('Beat publicado correctamente.');
+                    }
+                    uploadFormEl.reset();
+                    window.toggleForm();
+                } catch (err) {
+                    console.error('Error al guardar beat:', err);
+                    showToast('No se pudo guardar el beat.', 'error');
                 }
-                window.toggleForm();
             };
         }
+
+        lucide.createIcons();
     </script>
 </body>
 </html>
