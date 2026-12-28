@@ -55,7 +55,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-            <a href="./gestor.html" data-admin-link="gestor" class="bg-orange-500 text-black font-black uppercase text-[10px] tracking-widest px-4 py-2.5 rounded-xl hover:bg-white transition-all flex items-center gap-2">
+            <a href="gestor.html" class="bg-orange-500 text-black font-black uppercase text-[10px] tracking-widest px-4 py-2.5 rounded-xl hover:bg-white transition-all flex items-center gap-2">
                 <i data-lucide="shield-check" class="w-4 h-4"></i>
                 Ir a Gestor
             </a>
@@ -91,7 +91,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
 
                 <!-- GESTOR DE LICENCIAS -->
-                <a href="./gestor.html" data-admin-link="gestor" class="card-module p-6 rounded-[2rem] group border-orange-500/40 shadow-[0_0_20px_rgba(234,88,12,0.05)]">
+                <a href="gestor.html" class="card-module p-6 rounded-[2rem] group border-orange-500/40 shadow-[0_0_20px_rgba(234,88,12,0.05)]">
                     <div class="w-12 h-12 bg-orange-600 rounded-2xl flex items-center justify-center text-black mb-6 shadow-lg shadow-orange-500/20">
                         <i data-lucide="shield-check" class="w-6 h-6"></i>
                     </div>
@@ -181,66 +181,8 @@
         Jaddy Studio Business Management System &copy; 2026
     </footer>
 
-    <!-- AVISO SI NO SE ENCUENTRA EL ARCHIVO DEL GESTOR -->
-    <div id="gestor-notice" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 max-w-md w-[92%] bg-neutral-950 border border-orange-500/50 text-white px-5 py-4 rounded-2xl shadow-2xl z-50 flex items-start justify-between gap-4">
-        <div class="text-[11px] leading-snug">
-            <p class="font-black uppercase text-orange-400 text-[10px] tracking-wider mb-1">Acceso al Gestor</p>
-            <p id="gestor-notice-text" class="text-neutral-300">Verificando ruta...</p>
-        </div>
-        <button id="gestor-notice-close" type="button" class="text-neutral-400 hover:text-white text-xs font-black uppercase px-2 py-1">Cerrar</button>
-    </div>
-
     <script>
         lucide.createIcons();
-
-        (function wireGestorLinks() {
-            const notice = document.getElementById('gestor-notice');
-            const noticeText = document.getElementById('gestor-notice-text');
-            const closeBtn = document.getElementById('gestor-notice-close');
-
-            if (closeBtn && notice) {
-                closeBtn.addEventListener('click', () => notice.classList.add('hidden'));
-            }
-
-            function showNotice(msg) {
-                if (!notice || !noticeText) return;
-                noticeText.textContent = msg;
-                notice.classList.remove('hidden');
-            }
-
-            // Candidatos en orden: primero gestor.html de la otra app, luego admin.html como respaldo
-            const candidatos = ['./gestor.html', './admin.html'];
-
-            async function resolverRutaGestor() {
-                for (const ruta of candidatos) {
-                    try {
-                        const res = await fetch(ruta, { method: 'HEAD', cache: 'no-store' });
-                        if (res.ok) return ruta;
-                    } catch (_) {
-                        // En file:// o entornos restringidos, caer al primer candidato
-                    }
-                }
-                return candidatos[0];
-            }
-
-            document.querySelectorAll('[data-admin-link="gestor"]').forEach((link) => {
-                link.addEventListener('click', async (e) => {
-                    e.preventDefault();
-                    const destino = await resolverRutaGestor();
-                    try {
-                        const check = await fetch(destino, { method: 'GET', cache: 'no-store' });
-                        if (check.ok) {
-                            window.location.href = destino;
-                            return;
-                        }
-                        showNotice('No se encontró gestor.html ni admin.html en esta publicación (404). Sube gestor.html a la misma carpeta que index.html.');
-                    } catch (_) {
-                        // Si fetch está bloqueado por protocolo local, navegar directo
-                        window.location.href = destino;
-                    }
-                });
-            });
-        })();
     </script>
 </body>
 </html>
