@@ -1,1 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Notas de Canciones - Jaddy INC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #020202; color: #e4e4e7; }
+        .glass-card { background: linear-gradient(145deg, #0f0f0f 0%, #070707 100%); border: 1px solid rgba(255,255,255,0.07); }
+        .mic-pulse { animation: pulseRing 1.4s infinite; }
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+            70% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+    <div class="max-w-5xl mx-auto space-y-6">
+        <!-- Encabezado -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-900 pb-5">
+            <div class="flex items-center gap-3">
+                <a href="./index.html" class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-amber-400 hover:bg-zinc-800 transition">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <div>
+                    <h1 class="text-xl font-black italic uppercase tracking-tight text-white">
+                        Notas de <span class="text-amber-400">Canciones</span>
+                    </h1>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+                        Dictado por voz y guardado local • notas.html
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="save-status" class="text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                    Listo
+                </span>
+            </div>
+        </header>
 
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Editor + Voz -->
+            <section class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <input type="text" id="song-title" placeholder="Título de la canción (ej: Noche en Higuerote)"
+                        class="flex-1 min-w-[200px] bg-black border border-zinc-800 focus:border-amber-400 rounded-2xl px-4 py-3 text-sm font-bold text-white outline-none">
+                    <input type="text" id="song-bpm" placeholder="BPM / Nota (ej: 98 BPM)"
+                        class="w-36 bg-black border border-zinc-800 focus:border-amber-400 rounded-2xl px-4 py-3 text-xs font-bold text-amber-300 outline-none">
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button id="btn-mic" type="button"
+                        class="px-4 py-2.5 rounded-2xl bg-red-600 hover:bg-red-500 text-white text-xs font-black uppercase tracking-wider flex items-center gap-2 transition">
+                        <i id="mic-icon" class="fas fa-microphone"></i>
+                        <span id="mic-label">Hablar Canción</span>
+                    </button>
+                    <button id="btn-save" type="button"
+                        class="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-white text-black text-xs font-black uppercase tracking-wider flex items-center gap-2 transition">
+                        <i class="fas fa-floppy-disk"></i>
+                        Guardar Nota
+                    </button>
+                    <button id="btn-new" type="button"
+                        class="px-3.5 py-2.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-bold uppercase transition">
+                        Nueva
+                    </button>
+                    <button id="btn-copy" type="button"
+                        class="px-3.5 py-2.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-bold uppercase transition">
+                        Copiar
+                    </button>
+                </div>
+
+                <p id="mic-feedback" class="text-[11px] text-zinc-500">
+                    Tip: toca <strong class="text-zinc-300">Hablar Canción</strong> y dicta tus versos o coro. Se añadirán al texto.
+                </p>
+
+                <textarea id="song-lyrics" rows="13" placeholder="Escribe o dicta aquí tus versos, coro, ideas de melodía..."
+                    class="w-full bg-black border border-zinc-800 focus:border-amber-400 rounded-2xl p-4 text-sm leading-relaxed text-zinc-100 outline-none resize-y"></textarea>
+            </section>
+
+            <!-- Biblioteca de canciones guardadas -->
+            <aside class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-xs font-black uppercase tracking-widest text-amber-400">
+                        Canciones Guardadas (<span id="notes-count">0</span>)
+                    </h2>
+                    <button id="btn-export" type="button"
+                        class="text-[10px] font-black uppercase tracking-wider text-zinc-400 hover:text-white underline">
+                        Exportar TXT
+                    </button>
+                </div>
+
+                <div class="relative">
+                    <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+                    <input type="text" id="search-notes" placeholder="Buscar canción o letra..."
+                        class="w-full bg-black border border-zinc-800 focus:border-amber-400 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white outline-none">
+                </div>
+
+                <div id="notes-list" class="space-y-3 max-h-[460px] overflow-y-auto pr-1"></div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-zinc-900 border border-amber-400/50 text-white text-[11px] font-bold px-5 py-2.5 rounded-full shadow-2xl z-50">
+        <span id="toast-msg">Guardado</span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'jaddy_song_notes_v1';
+
+        const els = {
+            title: document.getElementById('song-title'),
+            bpm: document.getElementById('song-bpm'),
+            lyrics: document.getElementById('song-lyrics'),
+            btnMic: document.getElementById('btn-mic'),
+            micIcon: document.getElementById('mic-icon'),
+            micLabel: document.getElementById('mic-label'),
+            micFeedback: document.getElementById('mic-feedback'),
+            btnSave: document.getElementById('btn-save'),
+            btnNew: document.getElementById('btn-new'),
+            btnCopy: document.getElementById('btn-copy'),
+            btnExport: document.getElementById('btn-export'),
+            search: document.getElementById('search-notes'),
+            list: document.getElementById('notes-list'),
+            count: document.getElementById('notes-count'),
+            status: document.getElementById('save-status'),
+            toast: document.getElementById('toast'),
+            toastMsg: document.getElementById('toast-msg')
+        };
+
+        let notes = [];
+        let activeId = null;
+        let recognition = null;
+        let isRecording = false;
+        let toastTimeout = null;
+
+        function showToast(message) {
+            els.toastMsg.textContent = message;
+            els.toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => els.toast.classList.add('hidden'), 2400);
+        }
+
+        function loadNotes() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                notes = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(notes)) notes = [];
+            } catch (err) {
+                console.error('Error cargando notas:', err);
+                notes = [];
+            }
+        }
+
+        function persistNotes() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+                els.status.textContent = 'Guardado';
+            } catch (err) {
+                console.error('Error guardando notas:', err);
+                showToast('No se pudo guardar en el navegador');
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderNotes() {
+            const q = els.search.value.trim().toLowerCase();
+            const filtered = notes.filter(n =>
+                (n.title || '').toLowerCase().includes(q) ||
+                (n.lyrics || '').toLowerCase().includes(q) ||
+                (n.bpm || '').toLowerCase().includes(q)
+            );
+
+            els.count.textContent = String(notes.length);
+
+            if (filtered.length === 0) {
+                els.list.innerHTML = `
+                    <div class="text-center py-10 text-zinc-600 text-xs font-semibold border border-dashed border-zinc-800 rounded-2xl">
+                        No hay canciones guardadas todavía.
+                    </div>`;
+                return;
+            }
+
+            els.list.innerHTML = filtered.map(n => {
+                const selected = n.id === activeId;
+                return `
+                    <article onclick="openNote('${n.id}')" class="cursor-pointer p-4 rounded-2xl border transition ${
+                        selected ? 'bg-amber-400/10 border-amber-400/60' : 'bg-black/70 border-zinc-800 hover:border-zinc-700'
+                    }">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <h3 class="text-sm font-black text-white truncate">${escapeHtml(n.title || 'Sin título')}</h3>
+                                <p class="text-[10px] text-amber-400 font-bold uppercase mt-0.5">${escapeHtml(n.bpm || 'Sin BPM')} • ${escapeHtml(n.updatedAt || '')}</p>
+                            </div>
+                            <button type="button" onclick="deleteNote(event, '${n.id}')" title="Eliminar"
+                                class="text-zinc-500 hover:text-red-400 px-2 py-1 rounded-lg transition">
+                                <i class="fas fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                        <p class="text-xs text-zinc-400 line-clamp-2 mt-2 whitespace-pre-line">${escapeHtml(n.lyrics || '')}</p>
+                    </article>`;
+            }).join('');
+        }
+
+        window.openNote = function(id) {
+            const note = notes.find(n => n.id === id);
+            if (!note) return;
+            activeId = note.id;
+            els.title.value = note.title || '';
+            els.bpm.value = note.bpm || '';
+            els.lyrics.value = note.lyrics || '';
+            els.status.textContent = 'Editando';
+            renderNotes();
+        };
+
+        window.deleteNote = function(event, id) {
+            event.stopPropagation();
+            notes = notes.filter(n => n.id !== id);
+            if (activeId === id) {
+                activeId = null;
+                els.title.value = '';
+                els.bpm.value = '';
+                els.lyrics.value = '';
+            }
+            persistNotes();
+            renderNotes();
+            showToast('Canción eliminada');
+        };
+
+        function saveCurrentNote() {
+            const title = els.title.value.trim() || 'Canción sin título';
+            const bpm = els.bpm.value.trim();
+            const lyrics = els.lyrics.value.trim();
+
+            if (!lyrics && !els.title.value.trim()) {
+                showToast('Escribe o dicta algo primero');
+                return;
+            }
+
+            const now = new Date().toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' });
+
+            if (activeId) {
+                const idx = notes.findIndex(n => n.id === activeId);
+                if (idx !== -1) {
+                    notes[idx] = { ...notes[idx], title, bpm, lyrics, updatedAt: now };
+                }
+            } else {
+                const newNote = {
+                    id: 'song_' + Date.now(),
+                    title,
+                    bpm,
+                    lyrics,
+                    updatedAt: now
+                };
+                activeId = newNote.id;
+                notes.unshift(newNote);
+            }
+
+            persistNotes();
+            renderNotes();
+            showToast('Canción guardada');
+        }
+
+        // Dictado por voz (Web Speech API)
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        function setupVoice() {
+            if (!SpeechRecognition) {
+                els.micFeedback.textContent = 'Tu navegador no soporta dictado por voz. Puedes escribir y guardar normal.';
+                els.btnMic.disabled = true;
+                els.btnMic.classList.add('opacity-50', 'cursor-not-allowed');
+                return;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.lang = 'es-ES';
+            recognition.interimResults = true;
+            recognition.continuous = true;
+
+            recognition.onstart = () => {
+                isRecording = true;
+                els.btnMic.classList.add('mic-pulse');
+                els.micIcon.className = 'fas fa-stop';
+                els.micLabel.textContent = 'Detener Voz';
+                els.micFeedback.textContent = 'Escuchando... canta o dicta tu letra.';
+                els.status.textContent = 'Grabando voz';
+            };
+
+            recognition.onresult = (event) => {
+                let finalChunk = '';
+                let interimChunk = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalChunk += transcript + ' ';
+                    } else {
+                        interimChunk += transcript;
+                    }
+                }
+                if (finalChunk) {
+                    const current = els.lyrics.value;
+                    els.lyrics.value = (current ? current.trimEnd() + '\n' : '') + finalChunk.trim();
+                    persistDraft();
+                }
+                if (interimChunk) {
+                    els.micFeedback.textContent = 'Escuchando: "' + interimChunk + '"';
+                }
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Error de voz:', event.error);
+                els.micFeedback.textContent = 'Error de micrófono (' + event.error + '). Revisa permisos del navegador.';
+                stopVoice();
+            };
+
+            recognition.onend = () => {
+                if (isRecording) stopVoice();
+            };
+        }
+
+        function stopVoice() {
+            isRecording = false;
+            els.btnMic.classList.remove('mic-pulse');
+            els.micIcon.className = 'fas fa-microphone';
+            els.micLabel.textContent = 'Hablar Canción';
+            els.micFeedback.textContent = 'Dictado detenido. No olvides guardar tu canción.';
+            els.status.textContent = 'Listo';
+            try { recognition?.stop(); } catch (_) {}
+        }
+
+        function persistDraft() {
+            // Auto-guarda borrador rápido si ya existe nota activa
+            if (!activeId) return;
+            const idx = notes.findIndex(n => n.id === activeId);
+            if (idx !== -1) {
+                notes[idx].lyrics = els.lyrics.value;
+                persistNotes();
+            }
+        }
+
+        els.btnMic.addEventListener('click', () => {
+            if (!recognition) return;
+            if (isRecording) stopVoice();
+            else {
+                try { recognition.start(); } catch (err) {
+                    console.error(err);
+                    showToast('No se pudo activar el micrófono');
+                }
+            }
+        });
+
+        els.btnSave.addEventListener('click', saveCurrentNote);
+
+        els.btnNew.addEventListener('click', () => {
+            activeId = null;
+            els.title.value = '';
+            els.bpm.value = '';
+            els.lyrics.value = '';
+            els.status.textContent = 'Nueva nota';
+            renderNotes();
+        });
+
+        els.btnCopy.addEventListener('click', async () => {
+            const text = `${els.title.value.trim()}\n${els.lyrics.value.trim()}`.trim();
+            if (!text) return showToast('Nada para copiar');
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('Letra copiada');
+            } catch (_) {
+                showToast('No se pudo copiar');
+            }
+        });
+
+        els.btnExport.addEventListener('click', () => {
+            if (notes.length === 0) return showToast('No hay notas para exportar');
+            const content = notes.map(n =>
+                `=== ${n.title || 'Sin título'} (${n.bpm || 'Sin BPM'}) ===\n${n.lyrics || ''}\n`
+            ).join('\n');
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'mis-canciones-jaddy.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('TXT descargado');
+        });
+
+        els.search.addEventListener('input', renderNotes);
+
+        loadNotes();
+        setupVoice();
+        renderNotes();
+    </script>
+</body>
+</html>
