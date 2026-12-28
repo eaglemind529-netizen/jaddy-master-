@@ -1,117 +1,157 @@
-```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestor de Licencias - Jaddy INC</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Panel Admin - Jaddy INC</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --oro: #D4AF37; --negro-puro: #050505; }
-        body { 
-            background-color: var(--negro-puro); 
-            color: #E0E0E0; 
-            font-family: 'Inter', sans-serif; 
-            overflow-x: hidden;
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: black; color: #d4d4d8; display: none; }
+        .active-tab { background-color: #f59e0b; color: black; box-shadow: 0 4px 20px rgba(245, 158, 11, 0.2); }
+        .dot-online {
+            background-color: #10b981;
+            box-shadow: 0 0 10px #10b981, 0 0 20px rgba(16, 185, 129, 0.4);
         }
-        .gold-box { 
-            background: linear-gradient(135deg, #D4AF37 0%, #f9e29c 50%, #996515 100%); 
+        #loading-screen {
+            position: fixed; inset: 0; background: #000; z-index: 9999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
         }
-        .luxury-card {
-            background: #0F0F0F;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: all 0.3s ease;
-        }
-        .luxury-card:hover {
-            border-color: rgba(212, 175, 55, 0.3);
-            transform: translateY(-2px);
-        }
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-        }
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: #050505; }
-        ::-webkit-scrollbar-thumb { background: var(--oro); border-radius: 10px; }
+        .toggle-track { transition: background-color 0.2s ease; }
+        .toggle-thumb { transition: transform 0.2s ease; }
     </style>
 </head>
-<body class="p-4 max-w-2xl mx-auto pb-28">
+<body class="select-none min-h-screen">
 
-    <!-- Encabezado Maestro -->
-    <header class="mb-10 pt-6 flex justify-between items-center">
-        <div class="flex items-center gap-4">
-            <div class="w-14 h-14 gold-box rounded-[1.5rem] flex items-center justify-center text-black text-2xl font-black shadow-[0_0_30px_rgba(212,175,55,0.2)]">JI</div>
-            <div>
-                <h1 class="text-xl font-black tracking-tighter text-white italic uppercase">Jaddy INC</h1>
-                <p class="text-[9px] text-[#D4AF37] font-bold uppercase tracking-[0.4em]">Control de Licencias</p>
+    <!-- PANTALLA DE CARGA INICIAL -->
+    <div id="loading-screen">
+        <div class="w-10 h-10 border-2 border-amber-500/20 border-t-amber-500 rounded-full animate-spin mb-4"></div>
+        <p class="text-amber-500 text-[10px] font-black uppercase tracking-widest">Verificando Seguridad</p>
+    </div>
+
+    <!-- PANTALLA DE ACCESO EXCLUSIVA PARA EL MODO DESARROLLO -->
+    <div id="dev-login-screen" class="hidden fixed inset-0 bg-black z-[9998] flex flex-col justify-center p-6">
+        <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-[28px] shadow-2xl max-w-sm mx-auto w-full">
+            <div class="text-center mb-6">
+                <i class="fa-solid fa-bug text-amber-500 text-2xl mb-2 animate-pulse"></i>
+                <h3 class="text-amber-500 font-black uppercase text-xs tracking-[3px]">Modo de Desarrollo</h3>
+                <p class="text-[9px] text-zinc-500 font-bold uppercase tracking-widest mt-1">Jaddy Inc Sandbox</p>
             </div>
-        </div>
-        <div id="conn-status" class="bg-[#0F0F0F] px-4 py-2 rounded-2xl border border-white/5 flex items-center gap-3">
-            <div id="status-light" class="status-dot bg-red-500 animate-pulse"></div>
-            <span id="status-text" class="text-[9px] font-black text-gray-500 uppercase tracking-widest italic">Offline</span>
-        </div>
-    </header>
+            
+            <div class="space-y-3">
+                <div>
+                    <label class="text-[9px] font-black text-zinc-400 uppercase ml-1 block mb-1">Correo de Administrador</label>
+                    <input type="email" id="dev-email" placeholder="eaglemind529@gmail.com" class="w-full bg-black border border-zinc-800 p-3 rounded-xl text-white text-xs outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="text-[9px] font-black text-zinc-400 uppercase ml-1 block mb-1">Contraseña</label>
+                    <input type="password" id="dev-pass" placeholder="••••••••" class="w-full bg-black border border-zinc-800 p-3 rounded-xl text-white text-xs outline-none focus:border-amber-500">
+                </div>
+                
+                <button id="btn-dev-login" class="w-full bg-amber-500 text-black font-black py-3 rounded-xl uppercase text-xs active:scale-95 transition-transform mt-2">
+                    Iniciar Sesión Real
+                </button>
 
-    <!-- Panel de Métricas -->
-    <div class="grid grid-cols-2 gap-4 mb-10">
-        <div class="luxury-card p-6 rounded-[2.5rem] relative overflow-hidden">
-            <i class="fas fa-id-card absolute -right-4 -top-4 text-white/5 text-7xl"></i>
-            <p class="text-gray-500 text-[9px] font-black uppercase mb-1 tracking-widest italic">Cuentas Activas</p>
-            <p id="counter" class="text-4xl font-black text-white italic">0</p>
-        </div>
-        <div class="luxury-card p-6 rounded-[2.5rem] relative overflow-hidden">
-            <i class="fas fa-shield-halved absolute -right-4 -top-4 text-white/5 text-7xl"></i>
-            <p class="text-gray-500 text-[9px] font-black uppercase mb-1 tracking-widest italic">Seguridad</p>
-            <p class="text-xl font-black text-[#D4AF37] uppercase mt-2 italic">Protegido</p>
-        </div>
-    </div>
+                <div class="relative flex py-2 items-center">
+                    <div class="flex-grow border-t border-zinc-800"></div>
+                    <span class="flex-shrink mx-3 text-[8px] text-zinc-600 font-black uppercase">O también</span>
+                    <div class="flex-grow border-t border-zinc-800"></div>
+                </div>
 
-    <!-- Buscador de Usuarios -->
-    <div class="relative mb-10 group">
-        <i class="fas fa-search absolute left-6 top-1/2 -translate-y-1/2 text-gray-600 group-focus-within:text-[#D4AF37] transition-colors"></i>
-        <input type="text" id="search" placeholder="Filtrar por comercio o email..." class="w-full bg-[#0F0F0F] border border-white/10 rounded-[1.8rem] py-5 pl-16 pr-6 text-xs text-white focus:border-[#D4AF37] outline-none transition-all shadow-2xl">
-    </div>
-
-    <!-- Contenedor de Usuarios/Comercios -->
-    <div id="loading" class="py-20 text-center">
-        <i class="fas fa-circle-notch animate-spin text-[#D4AF37] text-3xl mb-4"></i>
-        <p class="text-[10px] font-black uppercase tracking-[0.3em] text-gray-600 italic">Sincronizando Gestor...</p>
-    </div>
-
-    <div id="user-list" class="space-y-6"></div>
-
-    <!-- Botón Flotante Plus -->
-    <button onclick="toggleModal(true)" class="fixed bottom-8 right-8 w-16 h-16 gold-box rounded-[1.8rem] flex items-center justify-center shadow-[0_15px_40px_rgba(212,175,55,0.3)] border-2 border-black z-50 hover:scale-110 active:scale-95 transition-all">
-        <i class="fas fa-plus text-black text-2xl"></i>
-    </button>
-
-    <!-- Modal de Registro de Licencia -->
-    <div id="modal" class="fixed inset-0 bg-black/95 backdrop-blur-xl hidden items-end sm:items-center justify-center z-[100] p-6">
-        <div class="bg-[#0F0F0F] w-full max-w-sm rounded-[3.5rem] border border-white/10 p-10 shadow-3xl">
-            <div class="w-20 h-20 bg-[#D4AF37]/5 rounded-[2rem] flex items-center justify-center mx-auto mb-8 border border-[#D4AF37]/20 shadow-inner">
-                <i class="fas fa-key text-[#D4AF37] text-3xl"></i>
+                <button id="btn-dev-bypass" class="w-full bg-transparent text-amber-500 border border-amber-500/30 font-black py-3 rounded-xl uppercase text-xs active:scale-95 transition-transform">
+                    Omitir y Ver Maqueta Local
+                </button>
             </div>
-            <h3 class="text-xs font-black mb-10 text-center text-white uppercase tracking-[0.4em] italic">Vincular Comercio</h3>
-            <div class="space-y-6">
-                <input type="text" id="new-name" placeholder="Nombre del Negocio" class="w-full bg-black border border-white/5 rounded-2xl p-5 text-xs text-white outline-none focus:border-[#D4AF37] transition-all">
-                <input type="email" id="new-email" placeholder="Email Registrado" class="w-full bg-black border border-white/5 rounded-2xl p-5 text-xs text-white outline-none focus:border-[#D4AF37] transition-all">
-                <div class="flex gap-4 pt-6">
-                    <button onclick="toggleModal(false)" class="flex-1 py-5 text-gray-500 font-black text-[10px] uppercase tracking-widest italic">Cerrar</button>
-                    <button onclick="createLicense()" class="flex-1 py-5 gold-box rounded-2xl text-black font-black text-[10px] uppercase tracking-widest shadow-2xl shadow-yellow-900/40 italic transition-transform active:scale-95">Registrar</button>
+            <p class="text-[8px] text-center text-zinc-600 font-bold uppercase tracking-wider mt-6">Este panel solo se muestra en el entorno de pruebas.</p>
+        </div>
+    </div>
+
+    <!-- APLICACIÓN PRINCIPAL -->
+    <div id="app">
+        <!-- HEADER STICKY -->
+        <header class="p-5 sm:p-6 flex justify-between items-center border-b border-zinc-900 sticky top-0 bg-black/90 backdrop-blur-md z-50">
+            <div class="flex items-center gap-3 sm:gap-4">
+                <button onclick="window.history.back()" class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-amber-500 hover:bg-zinc-800 transition-colors">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 bg-amber-500 rounded-lg flex items-center justify-center font-black text-black italic">JI</div>
+                    <div>
+                        <h1 class="text-sm font-black text-white italic tracking-tight leading-none">PANEL ADMIN</h1>
+                        <p class="text-[8px] text-zinc-500 font-bold uppercase tracking-widest mt-0.5">Control de Accesos</p>
+                    </div>
                 </div>
             </div>
-        </div>
+            <div class="flex items-center gap-2">
+                <div id="connection-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[8px] font-black uppercase border-zinc-800 text-zinc-500">
+                    <div id="connection-dot" class="w-1.5 h-1.5 rounded-full bg-zinc-700 transition-all duration-500"></div>
+                    <span id="connection-text">Offline</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="p-5 max-w-2xl mx-auto pb-16 space-y-6">
+            <!-- TARJETAS KPI -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-2xl shadow-xl">
+                    <i class="fas fa-users text-amber-500 mb-2 text-sm"></i>
+                    <p class="text-[9px] uppercase font-black text-zinc-500">Total Registrados</p>
+                    <p id="kpi-total" class="text-2xl font-black text-white italic">0</p>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-2xl shadow-xl">
+                    <i class="fas fa-user-check text-emerald-500 mb-2 text-sm"></i>
+                    <p class="text-[9px] uppercase font-black text-zinc-500">Activos</p>
+                    <p id="kpi-activos" class="text-2xl font-black text-emerald-500 italic">0</p>
+                </div>
+                <div class="col-span-2 sm:col-span-1 bg-zinc-900 border border-zinc-800 p-4 rounded-2xl shadow-xl">
+                    <i class="fas fa-user-lock text-red-500 mb-2 text-sm"></i>
+                    <p class="text-[9px] uppercase font-black text-zinc-500">Bloq. / Pendientes</p>
+                    <p id="kpi-restringidos" class="text-2xl font-black text-red-500 italic">0</p>
+                </div>
+            </div>
+
+            <!-- BUSCADOR -->
+            <div class="relative">
+                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+                <input type="text" id="search-input" placeholder="Buscar cliente por nombre, correo o ID..." class="w-full bg-zinc-900/70 border border-zinc-800 pl-10 pr-4 py-3.5 rounded-2xl text-white text-xs font-bold outline-none focus:border-amber-500 transition-colors">
+            </div>
+
+            <!-- PESTAÑAS DE FILTRO -->
+            <div class="grid grid-cols-4 bg-zinc-900 p-1 rounded-2xl border border-zinc-800 gap-1">
+                <button onclick="window.setFilter('todos')" id="tab-todos" class="py-2.5 rounded-xl text-[9px] sm:text-[10px] font-black uppercase transition-all active-tab">Todos</button>
+                <button onclick="window.setFilter('activo')" id="tab-activo" class="py-2.5 rounded-xl text-[9px] sm:text-[10px] font-black uppercase transition-all text-zinc-500">Activos</button>
+                <button onclick="window.setFilter('pendiente')" id="tab-pendiente" class="py-2.5 rounded-xl text-[9px] sm:text-[10px] font-black uppercase transition-all text-zinc-500">Pendientes</button>
+                <button onclick="window.setFilter('bloqueado')" id="tab-bloqueado" class="py-2.5 rounded-xl text-[9px] sm:text-[10px] font-black uppercase transition-all text-zinc-500">Bloqueados</button>
+            </div>
+
+            <!-- LISTA DE USUARIOS -->
+            <div id="users-container" class="space-y-4">
+                <div class="text-center py-12 text-zinc-600 text-[10px] font-black uppercase tracking-widest">
+                    Esperando datos de usuarios...
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- INDICADOR MODO DESARROLLO -->
+    <div id="dev-badge" class="hidden fixed bottom-4 right-4 bg-amber-500/10 border border-amber-500/30 text-amber-500 text-[8px] font-black px-3 py-1.5 rounded-full uppercase tracking-wider backdrop-blur-md z-40">
+        Sandbox de Pruebas
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-zinc-900 border border-amber-500/40 text-white text-[10px] font-black uppercase tracking-wider px-5 py-3 rounded-full shadow-2xl z-[9999] flex items-center gap-2 whitespace-nowrap">
+        <i id="toast-icon" class="fas fa-check-circle text-amber-500"></i>
+        <span id="toast-text">Actualizado</span>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, collection, onSnapshot, doc, updateDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, collection, doc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        // Configuración basada en tu app 'apps-d45d6'
+        // Configuración real de Firebase - Jaddy INC
         const firebaseConfig = {
             apiKey: "AIzaSyCrjjeOoXPOtJDXDfrHLOA4Ny0QW2zfVWk",
             authDomain: "apps-d45d6.firebaseapp.com",
@@ -122,98 +162,444 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
         const auth = getAuth(app);
+        const db = getFirestore(app);
 
-        let dataCache = [];
+        // Módulos estándar de la aplicación
+        const DEFAULT_MODULES = [
+            { key: 'index', label: 'Inicio / Panel', icon: 'fa-home' },
+            { key: 'clientes', label: 'Clientes', icon: 'fa-users' },
+            { key: 'deudores', label: 'Deudores', icon: 'fa-file-invoice-dollar' },
+            { key: 'ingresos', label: 'Ingresos', icon: 'fa-arrow-trend-up' },
+            { key: 'egresos', label: 'Egresos y Deudas', icon: 'fa-arrow-trend-down' },
+            { key: 'inventario', label: 'Inventario', icon: 'fa-boxes-stacked' },
+            { key: 'producto', label: 'Productos', icon: 'fa-box-open' },
+            { key: 'reportes', label: 'Reportes', icon: 'fa-chart-pie' },
+            { key: 'vendedores', label: 'Vendedores', icon: 'fa-user-tie' },
+            { key: 'ventas', label: 'Ventas', icon: 'fa-cash-register' }
+        ];
 
-        // Conexión inicial
-        async function start() {
-            try {
-                await signInAnonymously(auth);
-                document.getElementById('status-light').classList.replace('bg-red-500', 'bg-green-500');
-                document.getElementById('status-text').innerText = "Sistema Online";
-                document.getElementById('status-text').classList.replace('text-gray-500', 'text-white');
-                sync();
-            } catch (e) { console.error(e); }
+        // Estado global de la interfaz
+        let isMockMode = false;
+        let usersList = [];
+        let activeFilter = 'todos';
+        let openPanels = new Set(); // Guarda los IDs de las tarjetas con el desplegable abierto
+        let toastTimer = null;
+
+        // Identificación de entorno de pruebas
+        const esEntornoPruebas = window.location.hostname.includes("googleusercontent.com") ||
+                                 window.location.hostname === "localhost" ||
+                                 window.location.hostname === "127.0.0.1" ||
+                                 window.location.hostname === "";
+
+        // Helpers de permisos y normalización de estado
+        function buildDefaultPermisos(defaultVal = true) {
+            const p = {};
+            DEFAULT_MODULES.forEach(m => { p[m.key] = defaultVal; });
+            return p;
         }
 
-        function sync() {
-            // Colección central de Jaddy INC
-            onSnapshot(collection(db, "usuarios"), (snap) => {
-                document.getElementById('loading').style.display = 'none';
-                document.getElementById('counter').innerText = snap.size;
-                
-                dataCache = snap.docs.map(d => ({
-                    id: d.id,
-                    ...d.data(),
-                    nombre: d.data().negocio || d.data().nombre || "Comercio Elite",
-                    email: d.data().email || d.id,
-                    status: d.data().status || "activo"
-                }));
-                render(dataCache);
+        function getEstadoUsuario(u) {
+            if (u.estado === 'pendiente' || u.estado === 'bloqueado' || u.estado === 'activo') {
+                return u.estado;
+            }
+            return u.activo === false ? 'bloqueado' : 'activo';
+        }
+
+        function sanitizeKey(text) {
+            return text.toLowerCase()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-z0-9]+/g, "_")
+                .replace(/^_+|_+$/g, "");
+        }
+
+        function formatFecha(fechaVal) {
+            if (!fechaVal) return 'Sin fecha';
+            try {
+                if (typeof fechaVal.toDate === 'function') {
+                    return fechaVal.toDate().toLocaleDateString('es-VE');
+                }
+                const d = new Date(fechaVal);
+                return isNaN(d.getTime()) ? String(fechaVal) : d.toLocaleDateString('es-VE');
+            } catch {
+                return 'Sin fecha';
+            }
+        }
+
+        // Notificaciones tipo Toast (reemplaza alert())
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-text');
+            text.textContent = msg;
+            if (type === 'error') {
+                icon.className = 'fas fa-exclamation-circle text-red-500';
+            } else {
+                icon.className = 'fas fa-check-circle text-amber-500';
+            }
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+        }
+
+        // Control de sesión con verificación estricta de correo administrador
+        onAuthStateChanged(auth, (user) => {
+            const CORREO_ADMIN = "eaglemind529@gmail.com";
+
+            if (user && user.email && user.email.toLowerCase() === CORREO_ADMIN) {
+                isMockMode = false;
+                document.body.style.display = "block";
+                document.getElementById('loading-screen').style.display = "none";
+                document.getElementById('dev-login-screen').style.display = "none";
+                setBadgeOnline("Online");
+                startListeningUsers();
+            } else if (user) {
+                alert("Acceso denegado: no tienes permisos de administrador.");
+                auth.signOut().finally(() => {
+                    window.location.href = "login.html";
+                });
+            } else {
+                if (esEntornoPruebas) {
+                    document.getElementById('loading-screen').style.display = "none";
+                    document.getElementById('dev-login-screen').style.display = "flex";
+                    document.body.style.display = "block";
+                } else {
+                    window.location.href = "login.html";
+                }
+            }
+        });
+
+        function setBadgeOnline(label) {
+            document.getElementById('connection-badge').className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[8px] font-black uppercase border-emerald-500/30 text-emerald-500";
+            document.getElementById('connection-dot').className = "w-1.5 h-1.5 rounded-full dot-online animate-pulse";
+            document.getElementById('connection-text').innerText = label;
+        }
+
+        // Eventos del portal de desarrollo
+        if (esEntornoPruebas) {
+            document.getElementById('btn-dev-login').addEventListener('click', async () => {
+                const email = document.getElementById('dev-email').value.trim();
+                const pass = document.getElementById('dev-pass').value.trim();
+                if (!email || !pass) return showToast("Completa correo y contraseña", "error");
+                try {
+                    document.getElementById('btn-dev-login').textContent = "AUTENTICANDO...";
+                    await signInWithEmailAndPassword(auth, email, pass);
+                } catch (error) {
+                    showToast("Error: " + error.message, "error");
+                    document.getElementById('btn-dev-login').textContent = "Iniciar Sesión Real";
+                }
+            });
+
+            document.getElementById('btn-dev-bypass').addEventListener('click', () => {
+                isMockMode = true;
+                document.getElementById('dev-login-screen').style.display = "none";
+                document.getElementById('dev-badge').classList.remove('hidden');
+                setBadgeOnline("Sandbox");
+
+                // Datos simulados realistas para pruebas locales
+                usersList = [
+                    {
+                        id: "USR_JADDY_01",
+                        nombre: "Inversiones Jaddy Central",
+                        email: "central@jaddyinc.com",
+                        fechaRegistro: "2026-01-12",
+                        activo: true,
+                        estado: "activo",
+                        permisos: buildDefaultPermisos(true)
+                    },
+                    {
+                        id: "USR_EXITO_02",
+                        nombre: "Bodega El Éxito",
+                        email: "bodega.exito@gmail.com",
+                        fechaRegistro: "2026-03-04",
+                        activo: true,
+                        estado: "activo",
+                        permisos: { ...buildDefaultPermisos(true), reportes: false, vendedores: false }
+                    },
+                    {
+                        id: "USR_MIRANDA_03",
+                        nombre: "Comercializadora Miranda",
+                        email: "cmiranda@correo.com",
+                        fechaRegistro: "2026-12-26",
+                        activo: false,
+                        estado: "pendiente",
+                        permisos: buildDefaultPermisos(false)
+                    },
+                    {
+                        id: "USR_VALLE_04",
+                        nombre: "Distribuidora Del Valle",
+                        email: "dvalle.admin@gmail.com",
+                        fechaRegistro: "2026-08-19",
+                        activo: false,
+                        estado: "bloqueado",
+                        permisos: buildDefaultPermisos(false)
+                    }
+                ];
+                openPanels.add("USR_EXITO_02"); // Uno abierto de ejemplo para mostrar la cuadrícula
+                renderUsers();
+                showToast("Maqueta local cargada");
             });
         }
 
-        function render(list) {
-            const listDiv = document.getElementById('user-list');
-            listDiv.innerHTML = "";
-            
-            list.forEach(u => {
-                const isActive = u.status === 'activo';
-                const div = document.createElement('div');
-                div.className = "luxury-card rounded-[2.8rem] p-8 shadow-2xl relative overflow-hidden group";
-                div.innerHTML = `
-                    <div class="flex justify-between items-start mb-8">
-                        <div class="flex items-center gap-5">
-                            <div class="w-16 h-16 rounded-[1.4rem] flex items-center justify-center border transition-all duration-500 ${isActive ? 'bg-green-500/5 border-green-500/20 text-green-500' : 'bg-red-500/5 border-red-500/20 text-red-500'}">
-                                <i class="fas ${isActive ? 'fa-check-circle' : 'fa-ban'} text-2xl"></i>
+        // Escucha en tiempo real de la colección 'usuarios'
+        function startListeningUsers() {
+            onSnapshot(collection(db, 'usuarios'), (snap) => {
+                usersList = snap.docs.map(d => {
+                    const data = d.data();
+                    const estado = getEstadoUsuario(data);
+                    return {
+                        id: d.id,
+                        nombre: data.nombre || data.negocio || 'Sin Nombre',
+                        email: data.email || data.correo || 'Sin correo',
+                        fechaRegistro: data.fechaRegistro || data.createdAt || null,
+                        activo: data.activo !== undefined ? data.activo : (estado === 'activo'),
+                        estado,
+                        permisos: { ...buildDefaultPermisos(true), ...(data.permisos || {}) }
+                    };
+                });
+                renderUsers();
+            }, (err) => {
+                showToast("Error leyendo usuarios: " + err.message, "error");
+            });
+        }
+
+        // Filtros y búsqueda
+        document.getElementById('search-input').addEventListener('input', renderUsers);
+
+        window.setFilter = (filter) => {
+            activeFilter = filter;
+            ['todos', 'activo', 'pendiente', 'bloqueado'].forEach(f => {
+                const btn = document.getElementById(`tab-${f}`);
+                btn.className = `py-2.5 rounded-xl text-[9px] sm:text-[10px] font-black uppercase transition-all ${f === filter ? 'active-tab' : 'text-zinc-500 hover:text-zinc-300'}`;
+            });
+            renderUsers();
+        };
+
+        window.togglePanel = (uid) => {
+            if (openPanels.has(uid)) {
+                openPanels.delete(uid);
+            } else {
+                openPanels.add(uid);
+            }
+            renderUsers();
+        };
+
+        // Activar / Aprobar o Bloquear acceso general
+        window.toggleUserAccess = async (uid) => {
+            const user = usersList.find(u => u.id === uid);
+            if (!user) return;
+
+            const nuevoActivo = !user.activo;
+            const nuevoEstado = nuevoActivo ? 'activo' : 'bloqueado';
+
+            if (isMockMode) {
+                user.activo = nuevoActivo;
+                user.estado = nuevoEstado;
+                renderUsers();
+                showToast(nuevoActivo ? `Acceso activado: ${user.nombre}` : `Usuario bloqueado: ${user.nombre}`);
+                return;
+            }
+
+            try {
+                await updateDoc(doc(db, 'usuarios', uid), {
+                    activo: nuevoActivo,
+                    estado: nuevoEstado
+                });
+                showToast(nuevoActivo ? "Acceso activado en Firestore" : "Usuario bloqueado en Firestore");
+            } catch (e) {
+                showToast("Error: " + e.message, "error");
+            }
+        };
+
+        // Activar / Desactivar un módulo individual
+        window.toggleModulePermission = async (uid, modKey) => {
+            const user = usersList.find(u => u.id === uid);
+            if (!user) return;
+
+            const currentVal = user.permisos?.[modKey] !== false;
+            const newVal = !currentVal;
+            const updatedPermisos = { ...(user.permisos || {}), [modKey]: newVal };
+
+            if (isMockMode) {
+                user.permisos = updatedPermisos;
+                renderUsers();
+                showToast(`Módulo "${modKey}" ${newVal ? 'habilitado' : 'bloqueado'}`);
+                return;
+            }
+
+            try {
+                await updateDoc(doc(db, 'usuarios', uid), {
+                    permisos: updatedPermisos
+                });
+                showToast(`Permiso "${modKey}" actualizado`);
+            } catch (e) {
+                showToast("Error: " + e.message, "error");
+            }
+        };
+
+        // Agregar un permiso/módulo personalizado a futuro
+        window.addCustomPermission = async (uid) => {
+            const input = document.getElementById(`custom-perm-${uid}`);
+            if (!input) return;
+            const rawName = input.value.trim();
+            if (!rawName) return showToast("Escribe el nombre del módulo", "error");
+
+            const key = sanitizeKey(rawName);
+            if (!key) return showToast("Nombre inválido", "error");
+
+            const user = usersList.find(u => u.id === uid);
+            if (!user) return;
+
+            const updatedPermisos = { ...(user.permisos || {}), [key]: true };
+
+            if (isMockMode) {
+                user.permisos = updatedPermisos;
+                renderUsers();
+                showToast(`Permiso "${key}" añadido`);
+                return;
+            }
+
+            try {
+                await updateDoc(doc(db, 'usuarios', uid), {
+                    permisos: updatedPermisos
+                });
+                showToast(`Permiso "${key}" guardado`);
+            } catch (e) {
+                showToast("Error: " + e.message, "error");
+            }
+        };
+
+        // Renderizado principal de KPIs y tarjetas
+        function renderUsers() {
+            const total = usersList.length;
+            const activos = usersList.filter(u => getEstadoUsuario(u) === 'activo').length;
+            const restringidos = usersList.filter(u => getEstadoUsuario(u) !== 'activo').length;
+
+            document.getElementById('kpi-total').innerText = total;
+            document.getElementById('kpi-activos').innerText = activos;
+            document.getElementById('kpi-restringidos').innerText = restringidos;
+
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const filtered = usersList.filter(u => {
+                const est = getEstadoUsuario(u);
+                const matchFilter = activeFilter === 'todos' || est === activeFilter;
+                const matchSearch = !query ||
+                    u.nombre.toLowerCase().includes(query) ||
+                    u.email.toLowerCase().includes(query) ||
+                    u.id.toLowerCase().includes(query);
+                return matchFilter && matchSearch;
+            });
+
+            const container = document.getElementById('users-container');
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-zinc-900/40 border border-zinc-800/60 rounded-3xl p-10 text-center">
+                        <i class="fas fa-users-slash text-zinc-700 text-2xl mb-2"></i>
+                        <p class="text-[10px] font-black uppercase text-zinc-500 tracking-widest">No hay usuarios en este filtro</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(u => {
+                const est = getEstadoUsuario(u);
+                const isOpen = openPanels.has(u.id);
+
+                // Estilo del badge de estado
+                let badgeClass = 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30';
+                let badgeText = 'ACTIVO';
+                let borderCard = 'border-zinc-800';
+                if (est === 'pendiente') {
+                    badgeClass = 'bg-amber-500/10 text-amber-500 border-amber-500/30';
+                    badgeText = 'PENDIENTE';
+                    borderCard = 'border-amber-500/30';
+                } else if (est === 'bloqueado') {
+                    badgeClass = 'bg-red-500/10 text-red-500 border-red-500/30';
+                    badgeText = 'BLOQUEADO';
+                    borderCard = 'border-red-500/30';
+                }
+
+                // Combinar módulos estándar + permisos personalizados existentes en el documento
+                const defaultKeys = new Set(DEFAULT_MODULES.map(m => m.key));
+                const customKeys = Object.keys(u.permisos || {}).filter(k => !defaultKeys.has(k));
+                const allModulesForUser = [
+                    ...DEFAULT_MODULES,
+                    ...customKeys.map(k => ({ key: k, label: k.replace(/_/g, ' '), icon: 'fa-puzzle-piece', isCustom: true }))
+                ];
+
+                const blockedCount = allModulesForUser.filter(m => u.permisos?.[m.key] === false).length;
+
+                return `
+                <div class="bg-zinc-900 border ${borderCard} rounded-3xl overflow-hidden shadow-xl transition-all">
+                    <!-- Cabecera compacta del usuario -->
+                    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-2xl bg-black border border-zinc-800 flex items-center justify-center shrink-0">
+                                <i class="fas ${est === 'activo' ? 'fa-user-check text-emerald-500' : (est === 'pendiente' ? 'fa-user-clock text-amber-500' : 'fa-user-lock text-red-500')}"></i>
                             </div>
-                            <div>
-                                <h3 class="font-black text-white text-lg tracking-tighter uppercase italic group-hover:text-[#D4AF37] transition-colors">${u.nombre}</h3>
-                                <p class="text-[10px] text-gray-500 font-mono tracking-tight lowercase opacity-70">${u.email}</p>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <p class="text-white font-black text-xs sm:text-sm uppercase italic truncate">${u.nombre}</p>
+                                    <span class="text-[8px] font-black uppercase px-2 py-0.5 rounded-full border ${badgeClass}">${badgeText}</span>
+                                </div>
+                                <p class="text-[10px] text-zinc-400 truncate mt-0.5">${u.email}</p>
+                                <div class="flex flex-wrap items-center gap-3 mt-1.5 text-[8px] font-bold uppercase text-zinc-500">
+                                    <span><i class="far fa-calendar-alt mr-1"></i>${formatFecha(u.fechaRegistro)}</span>
+                                    ${blockedCount > 0 ? `<span class="text-amber-500"><i class="fas fa-ban mr-1"></i>${blockedCount} módulo(s) bloq.</span>` : `<span class="text-zinc-600">Todos habilitados</span>`}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Switch principal Aprobar / Activar / Bloquear -->
+                        <div class="flex items-center justify-between sm:justify-end gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-zinc-800/70">
+                            <button onclick="window.toggleUserAccess('${u.id}')" class="px-3.5 py-2 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all active:scale-95 ${u.activo ? 'bg-red-500/10 text-red-500 border border-red-500/30 hover:bg-red-500 hover:text-white' : 'bg-amber-500 text-black hover:bg-white'}">
+                                ${u.activo ? '<i class="fas fa-lock mr-1.5"></i>Bloquear' : (est === 'pendiente' ? '<i class="fas fa-check mr-1.5"></i>Aprobar' : '<i class="fas fa-unlock mr-1.5"></i>Activar')}
+                            </button>
+                            <button onclick="window.togglePanel('${u.id}')" class="px-3 py-2 rounded-xl bg-black border border-zinc-800 text-amber-500 text-[9px] font-black uppercase tracking-wider hover:border-amber-500/50 transition-colors flex items-center gap-1.5">
+                                <span>Permisos</span>
+                                <i class="fas fa-chevron-down transition-transform ${isOpen ? 'rotate-180' : ''}"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Desplegable de Permisos por Módulo -->
+                    ${isOpen ? `
+                    <div class="border-t border-zinc-800 bg-black/50 p-4 sm:p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-[9px] font-black text-amber-500 uppercase tracking-widest italic">Permisos por Módulo</h4>
+                            <span class="text-[8px] font-bold text-zinc-500 uppercase">ID: ${u.id}</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${allModulesForUser.map(m => {
+                                const enabled = u.permisos?.[m.key] !== false;
+                                return `
+                                <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-900/70 border border-zinc-800/80">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <i class="fas ${m.icon} text-xs w-4 text-center ${enabled ? (m.isCustom ? 'text-emerald-400' : 'text-amber-500') : 'text-zinc-600'}"></i>
+                                        <span class="text-[10px] font-black uppercase truncate ${enabled ? 'text-zinc-200' : 'text-zinc-600 line-through'}">${m.label}</span>
+                                    </div>
+                                    <button type="button" onclick="window.toggleModulePermission('${u.id}', '${m.key}')" class="w-10 h-5 rounded-full relative p-0.5 shrink-0 toggle-track ${enabled ? 'bg-amber-500' : 'bg-zinc-800'}" aria-label="Toggle ${m.label}">
+                                        <div class="w-4 h-4 rounded-full bg-white shadow toggle-thumb" style="transform: ${enabled ? 'translateX(20px)' : 'translateX(0px)'}"></div>
+                                    </button>
+                                </div>`;
+                            }).join('')}
+                        </div>
+
+                        <!-- Sección para agregar un permiso personalizado a futuro -->
+                        <div class="pt-3 border-t border-zinc-800/70">
+                            <label class="text-[8px] font-black text-zinc-500 uppercase tracking-widest block mb-2">Agregar Permiso Personalizado (Futuro)</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="custom-perm-${u.id}" placeholder="Ej: nomina, sucursales, backups..." class="flex-1 bg-black border border-zinc-800 px-3 py-2.5 rounded-xl text-white text-[11px] font-bold outline-none focus:border-amber-500">
+                                <button type="button" onclick="window.addCustomPermission('${u.id}')" class="bg-zinc-800 hover:bg-amber-500 hover:text-black text-amber-500 text-[9px] font-black uppercase px-4 rounded-xl transition-colors">
+                                    Añadir
+                                </button>
                             </div>
                         </div>
                     </div>
-                    <button onclick="toggleStatus('${u.id}', '${u.status}')" class="w-full py-5 rounded-2xl font-black text-[10px] tracking-[0.4em] border transition-all active:scale-[0.98] uppercase shadow-lg ${isActive ? 'border-red-600/30 text-red-500 bg-red-600/5 hover:bg-red-600/10' : 'border-green-600/30 text-green-500 bg-green-600/5 hover:bg-green-600/10'}">
-                        ${isActive ? 'Suspender Licencia' : 'Activar Licencia'}
-                    </button>
-                `;
-                listDiv.appendChild(div);
-            });
+                    ` : ''}
+                </div>`;
+            }).join('');
         }
-
-        window.toggleStatus = async (id, status) => {
-            const newStatus = status === 'activo' ? 'bloqueado' : 'activo';
-            await updateDoc(doc(db, "usuarios", id), { status: newStatus });
-        };
-
-        window.createLicense = async () => {
-            const email = document.getElementById('new-email').value.trim().toLowerCase();
-            const name = document.getElementById('new-name').value.trim();
-            if (!email) return;
-
-            await setDoc(doc(db, "usuarios", email), {
-                negocio: name || "Comercio Jaddy",
-                email: email,
-                status: "activo",
-                creado: serverTimestamp()
-            });
-            toggleModal(false);
-            document.getElementById('new-email').value = "";
-            document.getElementById('new-name').value = "";
-        };
-
-        window.toggleModal = (val) => document.getElementById('modal').style.display = val ? 'flex' : 'none';
-
-        document.getElementById('search').oninput = (e) => {
-            const val = e.target.value.toLowerCase();
-            render(dataCache.filter(u => u.nombre.toLowerCase().includes(val) || u.email.toLowerCase().includes(val)));
-        };
-
-        start();
     </script>
 </body>
 </html>
-
-```
