@@ -165,25 +165,25 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // Módulos estándar de la aplicación
+        // Módulos reales detectados en el repositorio jaddy-inc-pro
         const DEFAULT_MODULES = [
-            { key: 'index', label: 'Inicio / Panel', icon: 'fa-home' },
-            { key: 'clientes', label: 'Clientes', icon: 'fa-users' },
-            { key: 'deudores', label: 'Deudores', icon: 'fa-file-invoice-dollar' },
-            { key: 'ingresos', label: 'Ingresos', icon: 'fa-arrow-trend-up' },
-            { key: 'egresos', label: 'Egresos y Deudas', icon: 'fa-arrow-trend-down' },
-            { key: 'inventario', label: 'Inventario', icon: 'fa-boxes-stacked' },
-            { key: 'producto', label: 'Productos', icon: 'fa-box-open' },
-            { key: 'reportes', label: 'Reportes', icon: 'fa-chart-pie' },
-            { key: 'vendedores', label: 'Vendedores', icon: 'fa-user-tie' },
-            { key: 'ventas', label: 'Ventas', icon: 'fa-cash-register' }
+            { key: 'catalogo', label: 'Catálogo (catálogo.html)', icon: 'fa-book-open' },
+            { key: 'clientes', label: 'Clientes (clientes.html)', icon: 'fa-users' },
+            { key: 'deudores', label: 'Deudores (deudores.html)', icon: 'fa-file-invoice-dollar' },
+            { key: 'egresos', label: 'Egresos (egresos.html)', icon: 'fa-arrow-trend-down' },
+            { key: 'index', label: 'Inicio (index.html)', icon: 'fa-home' },
+            { key: 'inventario', label: 'Inventario (inventario.html)', icon: 'fa-boxes-stacked' },
+            { key: 'productos', label: 'Productos (productos.html)', icon: 'fa-box-open' },
+            { key: 'reportes', label: 'Reportes (reportes.html)', icon: 'fa-chart-pie' },
+            { key: 'vendedores', label: 'Vendedores (vendedores.html)', icon: 'fa-user-tie' },
+            { key: 'ventas', label: 'Ventas (ventas.html)', icon: 'fa-cash-register' }
         ];
 
         // Estado global de la interfaz
         let isMockMode = false;
         let usersList = [];
         let activeFilter = 'todos';
-        let openPanels = new Set(); // Guarda los IDs de las tarjetas con el desplegable abierto
+        let openPanels = new Set();
         let toastTimer = null;
 
         // Identificación de entorno de pruebas
@@ -192,7 +192,6 @@
                                  window.location.hostname === "127.0.0.1" ||
                                  window.location.hostname === "";
 
-        // Helpers de permisos y normalización de estado
         function buildDefaultPermisos(defaultVal = true) {
             const p = {};
             DEFAULT_MODULES.forEach(m => { p[m.key] = defaultVal; });
@@ -226,7 +225,6 @@
             }
         }
 
-        // Notificaciones tipo Toast (reemplaza alert())
         function showToast(msg, type = 'success') {
             const toast = document.getElementById('toast');
             const icon = document.getElementById('toast-icon');
@@ -275,7 +273,6 @@
             document.getElementById('connection-text').innerText = label;
         }
 
-        // Eventos del portal de desarrollo
         if (esEntornoPruebas) {
             document.getElementById('btn-dev-login').addEventListener('click', async () => {
                 const email = document.getElementById('dev-email').value.trim();
@@ -296,7 +293,6 @@
                 document.getElementById('dev-badge').classList.remove('hidden');
                 setBadgeOnline("Sandbox");
 
-                // Datos simulados realistas para pruebas locales
                 usersList = [
                     {
                         id: "USR_JADDY_01",
@@ -335,13 +331,12 @@
                         permisos: buildDefaultPermisos(false)
                     }
                 ];
-                openPanels.add("USR_EXITO_02"); // Uno abierto de ejemplo para mostrar la cuadrícula
+                openPanels.add("USR_EXITO_02");
                 renderUsers();
                 showToast("Maqueta local cargada");
             });
         }
 
-        // Escucha en tiempo real de la colección 'usuarios'
         function startListeningUsers() {
             onSnapshot(collection(db, 'usuarios'), (snap) => {
                 usersList = snap.docs.map(d => {
@@ -363,7 +358,6 @@
             });
         }
 
-        // Filtros y búsqueda
         document.getElementById('search-input').addEventListener('input', renderUsers);
 
         window.setFilter = (filter) => {
@@ -384,7 +378,6 @@
             renderUsers();
         };
 
-        // Activar / Aprobar o Bloquear acceso general
         window.toggleUserAccess = async (uid) => {
             const user = usersList.find(u => u.id === uid);
             if (!user) return;
@@ -411,7 +404,6 @@
             }
         };
 
-        // Activar / Desactivar un módulo individual
         window.toggleModulePermission = async (uid, modKey) => {
             const user = usersList.find(u => u.id === uid);
             if (!user) return;
@@ -437,7 +429,6 @@
             }
         };
 
-        // Agregar un permiso/módulo personalizado a futuro
         window.addCustomPermission = async (uid) => {
             const input = document.getElementById(`custom-perm-${uid}`);
             if (!input) return;
@@ -469,7 +460,6 @@
             }
         };
 
-        // Renderizado principal de KPIs y tarjetas
         function renderUsers() {
             const total = usersList.length;
             const activos = usersList.filter(u => getEstadoUsuario(u) === 'activo').length;
@@ -504,7 +494,6 @@
                 const est = getEstadoUsuario(u);
                 const isOpen = openPanels.has(u.id);
 
-                // Estilo del badge de estado
                 let badgeClass = 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30';
                 let badgeText = 'ACTIVO';
                 let borderCard = 'border-zinc-800';
@@ -518,7 +507,6 @@
                     borderCard = 'border-red-500/30';
                 }
 
-                // Combinar módulos estándar + permisos personalizados existentes en el documento
                 const defaultKeys = new Set(DEFAULT_MODULES.map(m => m.key));
                 const customKeys = Object.keys(u.permisos || {}).filter(k => !defaultKeys.has(k));
                 const allModulesForUser = [
@@ -530,7 +518,6 @@
 
                 return `
                 <div class="bg-zinc-900 border ${borderCard} rounded-3xl overflow-hidden shadow-xl transition-all">
-                    <!-- Cabecera compacta del usuario -->
                     <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="flex items-start gap-3 min-w-0">
                             <div class="w-11 h-11 rounded-2xl bg-black border border-zinc-800 flex items-center justify-center shrink-0">
@@ -549,7 +536,6 @@
                             </div>
                         </div>
 
-                        <!-- Switch principal Aprobar / Activar / Bloquear -->
                         <div class="flex items-center justify-between sm:justify-end gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-zinc-800/70">
                             <button onclick="window.toggleUserAccess('${u.id}')" class="px-3.5 py-2 rounded-xl text-[9px] font-black uppercase tracking-wider transition-all active:scale-95 ${u.activo ? 'bg-red-500/10 text-red-500 border border-red-500/30 hover:bg-red-500 hover:text-white' : 'bg-amber-500 text-black hover:bg-white'}">
                                 ${u.activo ? '<i class="fas fa-lock mr-1.5"></i>Bloquear' : (est === 'pendiente' ? '<i class="fas fa-check mr-1.5"></i>Aprobar' : '<i class="fas fa-unlock mr-1.5"></i>Activar')}
@@ -561,7 +547,6 @@
                         </div>
                     </div>
 
-                    <!-- Desplegable de Permisos por Módulo -->
                     ${isOpen ? `
                     <div class="border-t border-zinc-800 bg-black/50 p-4 sm:p-5 space-y-4">
                         <div class="flex items-center justify-between">
@@ -585,7 +570,6 @@
                             }).join('')}
                         </div>
 
-                        <!-- Sección para agregar un permiso personalizado a futuro -->
                         <div class="pt-3 border-t border-zinc-800/70">
                             <label class="text-[8px] font-black text-zinc-500 uppercase tracking-widest block mb-2">Agregar Permiso Personalizado (Futuro)</label>
                             <div class="flex gap-2">
