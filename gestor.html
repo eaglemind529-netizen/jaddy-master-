@@ -7,27 +7,29 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
-        body { font-family: 'Inter', sans-serif; background-color: black; color: #d4d4d8; display: none; }
-        .active-tab { background-color: #f59e0b; color: black; box-shadow: 0 4px 20px rgba(245, 158, 11, 0.2); }
-        .dot-online { background-color: #10b981; box-shadow: 0 0 10px #10b981, 0 0 20px rgba(16, 185, 129, 0.4); }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #000; color: #d4d4d8; display: none; }
+        .active-tab { background-color: #f59e0b; color: #000; box-shadow: 0 4px 20px rgba(245, 158, 11, 0.25); }
+        .dot-online { background-color: #10b981; box-shadow: 0 0 10px #10b981, 0 0 20px rgba(16, 185, 129, 0.45); }
         #loading-screen { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
         .toggle-track { transition: background-color 0.2s ease; }
         .toggle-thumb { transition: transform 0.2s ease; }
     </style>
 </head>
-<body class="select-none min-h-screen">
+<body class="select-none min-h-screen pb-12">
 
+    <!-- PANTALLA DE CARGA -->
     <div id="loading-screen">
         <div class="w-10 h-10 border-2 border-amber-500/20 border-t-amber-500 rounded-full animate-spin mb-4"></div>
         <p class="text-amber-500 text-[10px] font-black uppercase tracking-widest">Verificando Seguridad</p>
     </div>
 
+    <!-- LOGIN ADMIN / SANDBOX -->
     <div id="dev-login-screen" class="hidden fixed inset-0 bg-black z-[9998] flex flex-col justify-center p-6">
         <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-[28px] shadow-2xl max-w-sm mx-auto w-full">
             <div class="text-center mb-6">
-                <i class="fa-solid fa-shield-halved text-amber-500 text-2xl mb-2"></i>
-                <h3 class="text-amber-500 font-black uppercase text-xs tracking-[3px]">Gestor Admin</h3>
+                <div class="w-12 h-12 bg-amber-500 rounded-2xl flex items-center justify-center font-black text-black italic text-xl mx-auto mb-3 shadow-lg shadow-amber-500/20">JI</div>
+                <h2 class="text-white font-black uppercase text-sm tracking-widest">Gestor Admin</h2>
                 <p class="text-[9px] text-zinc-500 font-bold uppercase tracking-widest mt-1">gestor.html • Jaddy INC</p>
             </div>
 
@@ -41,73 +43,100 @@
                     <input type="password" id="dev-pass" placeholder="••••••••" class="w-full bg-black border border-zinc-800 p-3 rounded-xl text-white text-xs outline-none focus:border-amber-500">
                 </div>
 
-                <button id="btn-dev-login" class="w-full bg-amber-500 text-black font-black py-3 rounded-xl uppercase text-xs active:scale-95 transition-transform mt-2">
+                <button id="btn-dev-login" type="button" class="w-full bg-amber-500 text-black font-black py-3 rounded-xl uppercase text-xs active:scale-95 transition-transform mt-2">
                     Iniciar Sesión Real
                 </button>
 
-                <button id="btn-dev-bypass" class="w-full bg-transparent text-amber-500 border border-amber-500/30 font-black py-3 rounded-xl uppercase text-xs active:scale-95 transition-transform">
+                <div class="relative flex py-2 items-center">
+                    <div class="flex-grow border-t border-zinc-800"></div>
+                    <span class="flex-shrink mx-3 text-[8px] text-zinc-600 font-black uppercase">O pruebas</span>
+                    <div class="flex-grow border-t border-zinc-800"></div>
+                </div>
+
+                <button id="btn-dev-bypass" type="button" class="w-full bg-transparent text-amber-500 border border-amber-500/30 font-black py-3 rounded-xl uppercase text-xs active:scale-95 transition-transform">
                     Ver Maqueta Local
                 </button>
             </div>
+
+            <p id="auth-msg" class="text-[10px] text-red-400 text-center font-bold mt-4 hidden"></p>
         </div>
     </div>
 
+    <!-- APP PRINCIPAL -->
     <div id="app">
         <header class="p-5 sm:p-6 flex justify-between items-center border-b border-zinc-900 sticky top-0 bg-black/90 backdrop-blur-md z-50">
             <div class="flex items-center gap-3 sm:gap-4">
-                <button onclick="window.history.back()" class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-amber-500 hover:bg-zinc-800 transition-colors">
+                <button type="button" onclick="window.history.back()" class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-amber-500 hover:bg-zinc-800 transition-colors">
                     <i class="fas fa-arrow-left"></i>
                 </button>
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 bg-amber-500 rounded-lg flex items-center justify-center font-black text-black italic">JI</div>
+                    <div class="w-9 h-9 bg-amber-500 rounded-xl flex items-center justify-center font-black text-black italic">JI</div>
                     <div>
                         <h1 class="text-sm font-black text-white italic tracking-tight leading-none">GESTOR ADMIN</h1>
-                        <p class="text-[8px] text-zinc-500 font-bold uppercase tracking-widest mt-0.5">gestor.html</p>
+                        <p class="text-[8px] text-zinc-500 font-bold uppercase tracking-widest mt-0.5">Control de Accesos y Módulos</p>
                     </div>
                 </div>
             </div>
-            <div id="connection-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[8px] font-black uppercase border-zinc-800 text-zinc-500">
-                <div id="connection-dot" class="w-1.5 h-1.5 rounded-full bg-zinc-700"></div>
-                <span id="connection-text">Offline</span>
+
+            <div class="flex items-center gap-2">
+                <div id="connection-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[8px] font-black uppercase border-zinc-800 text-zinc-500">
+                    <div id="connection-dot" class="w-1.5 h-1.5 rounded-full bg-zinc-700"></div>
+                    <span id="connection-text">Offline</span>
+                </div>
+                <button id="btn-logout" type="button" title="Cerrar sesión" class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-red-500 flex items-center justify-center transition-colors">
+                    <i class="fas fa-sign-out-alt text-xs"></i>
+                </button>
             </div>
         </header>
 
-        <main class="p-5 max-w-2xl mx-auto pb-16 space-y-6">
+        <main class="p-5 max-w-2xl mx-auto space-y-6">
+            <!-- KPIs -->
             <div class="grid grid-cols-3 gap-3">
                 <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-2xl">
                     <p class="text-[9px] uppercase font-black text-zinc-500">Total</p>
-                    <p id="kpi-total" class="text-2xl font-black text-white italic">0</p>
+                    <p id="kpi-total" class="text-2xl font-black text-white italic mt-1">0</p>
                 </div>
                 <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-2xl">
                     <p class="text-[9px] uppercase font-black text-emerald-500">Activos</p>
-                    <p id="kpi-activos" class="text-2xl font-black text-emerald-500 italic">0</p>
+                    <p id="kpi-activos" class="text-2xl font-black text-emerald-500 italic mt-1">0</p>
                 </div>
                 <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-2xl">
                     <p class="text-[9px] uppercase font-black text-red-500">Bloqueados</p>
-                    <p id="kpi-restringidos" class="text-2xl font-black text-red-500 italic">0</p>
+                    <p id="kpi-restringidos" class="text-2xl font-black text-red-500 italic mt-1">0</p>
                 </div>
             </div>
 
-            <input type="text" id="search-input" placeholder="Buscar cliente por nombre, correo o ID..." class="w-full bg-zinc-900/70 border border-zinc-800 px-4 py-3.5 rounded-2xl text-white text-xs font-bold outline-none focus:border-amber-500">
-
-            <div class="grid grid-cols-4 bg-zinc-900 p-1 rounded-2xl border border-zinc-800 gap-1">
-                <button onclick="window.setFilter('todos')" id="tab-todos" class="py-2.5 rounded-xl text-[9px] font-black uppercase active-tab">Todos</button>
-                <button onclick="window.setFilter('activo')" id="tab-activo" class="py-2.5 rounded-xl text-[9px] font-black uppercase text-zinc-500">Activos</button>
-                <button onclick="window.setFilter('pendiente')" id="tab-pendiente" class="py-2.5 rounded-xl text-[9px] font-black uppercase text-zinc-500">Pendientes</button>
-                <button onclick="window.setFilter('bloqueado')" id="tab-bloqueado" class="py-2.5 rounded-xl text-[9px] font-black uppercase text-zinc-500">Bloqueados</button>
+            <!-- BUSCADOR -->
+            <div class="relative">
+                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
+                <input type="text" id="search-input" placeholder="Buscar cliente por nombre, correo o ID..." class="w-full bg-zinc-900/70 border border-zinc-800 pl-10 pr-4 py-3.5 rounded-2xl text-white text-xs font-bold outline-none focus:border-amber-500">
             </div>
 
-            <div id="users-container" class="space-y-4"></div>
+            <!-- PESTAÑAS -->
+            <div class="grid grid-cols-4 bg-zinc-900 p-1 rounded-2xl border border-zinc-800 gap-1">
+                <button type="button" onclick="window.setFilter('todos')" id="tab-todos" class="py-2.5 rounded-xl text-[9px] font-black uppercase active-tab">Todos</button>
+                <button type="button" onclick="window.setFilter('activo')" id="tab-activo" class="py-2.5 rounded-xl text-[9px] font-black uppercase text-zinc-500">Activos</button>
+                <button type="button" onclick="window.setFilter('pendiente')" id="tab-pendiente" class="py-2.5 rounded-xl text-[9px] font-black uppercase text-zinc-500">Pendientes</button>
+                <button type="button" onclick="window.setFilter('bloqueado')" id="tab-bloqueado" class="py-2.5 rounded-xl text-[9px] font-black uppercase text-zinc-500">Bloqueados</button>
+            </div>
+
+            <!-- USUARIOS -->
+            <div id="users-container" class="space-y-4">
+                <div class="text-center py-12 text-zinc-600 text-[10px] font-black uppercase tracking-widest">
+                    Cargando usuarios...
+                </div>
+            </div>
         </main>
     </div>
 
+    <!-- TOAST -->
     <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-zinc-900 border border-amber-500/40 text-white text-[10px] font-black uppercase tracking-wider px-5 py-3 rounded-full shadow-2xl z-[9999]">
         <span id="toast-text">Actualizado</span>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore, collection, doc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -119,9 +148,6 @@
             appId: "1:502648373937:web:8c3beaa2a6c9289a4d9890"
         };
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
         const CORREO_ADMIN = "eaglemind529@gmail.com";
 
         const DEFAULT_MODULES = [
@@ -137,143 +163,333 @@
             { key: 'ventas', label: 'Ventas', icon: 'fa-cash-register' }
         ];
 
+        let app, auth, db;
         let isMockMode = false;
         let usersList = [];
         let activeFilter = 'todos';
         let openPanels = new Set();
+        let unsubscribeUsers = null;
 
-        const esEntornoPruebas = ["googleusercontent.com", "localhost", "127.0.0.1", ""].some(h => window.location.hostname === h || window.location.hostname.includes("googleusercontent.com"));
+        const esEntornoPruebas = ["googleusercontent.com", "localhost", "127.0.0.1", ""].some(
+            h => window.location.hostname === h || window.location.hostname.includes("googleusercontent.com")
+        );
 
         function showToast(msg) {
             const t = document.getElementById('toast');
             document.getElementById('toast-text').textContent = msg;
             t.classList.remove('hidden');
-            setTimeout(() => t.classList.add('hidden'), 2800);
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
         }
 
-        function setBadgeOnline(label) {
-            document.getElementById('connection-badge').className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[8px] font-black uppercase border-emerald-500/30 text-emerald-500";
-            document.getElementById('connection-dot').className = "w-1.5 h-1.5 rounded-full dot-online";
-            document.getElementById('connection-text').innerText = label;
+        function showAuthMsg(msg) {
+            const el = document.getElementById('auth-msg');
+            el.textContent = msg;
+            el.classList.remove('hidden');
         }
 
-        onAuthStateChanged(auth, (user) => {
-            if (user && user.email && user.email.toLowerCase() === CORREO_ADMIN) {
-                isMockMode = false;
-                document.body.style.display = "block";
-                document.getElementById('loading-screen').style.display = "none";
-                document.getElementById('dev-login-screen').style.display = "none";
-                setBadgeOnline("Online");
-                startListeningUsers();
-            } else if (user) {
-                auth.signOut().finally(() => { window.location.href = "login.html"; });
-            } else if (esEntornoPruebas) {
-                document.getElementById('loading-screen').style.display = "none";
-                document.getElementById('dev-login-screen').style.display = "flex";
-                document.body.style.display = "block";
-            } else {
-                window.location.href = "login.html";
+        function setBadgeOnline(label, ok = true) {
+            const badge = document.getElementById('connection-badge');
+            const dot = document.getElementById('connection-dot');
+            const txt = document.getElementById('connection-text');
+            badge.className = ok
+                ? "flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[8px] font-black uppercase border-emerald-500/30 text-emerald-500"
+                : "flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[8px] font-black uppercase border-zinc-800 text-zinc-500";
+            dot.className = ok ? "w-1.5 h-1.5 rounded-full dot-online" : "w-1.5 h-1.5 rounded-full bg-zinc-700";
+            txt.textContent = label;
+        }
+
+        function buildDefaultPermisos(val = true) {
+            const p = {};
+            DEFAULT_MODULES.forEach(m => { p[m.key] = val; });
+            return p;
+        }
+
+        function getEstado(data) {
+            if (data.estado === 'pendiente' || data.estado === 'bloqueado' || data.estado === 'activo') {
+                return data.estado;
             }
-        });
+            return data.activo === false ? 'bloqueado' : 'activo';
+        }
+
+        function sanitizeKey(text) {
+            return text.toLowerCase()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-z0-9]+/g, "_")
+                .replace(/^_+|_+$/g, "");
+        }
+
+        function showLoginScreen(msg = "") {
+            document.getElementById('loading-screen').style.display = "none";
+            document.getElementById('dev-login-screen').style.display = "flex";
+            document.body.style.display = "block";
+            if (msg) showAuthMsg(msg);
+        }
+
+        try {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+
+            onAuthStateChanged(auth, async (user) => {
+                if (user && user.email && user.email.toLowerCase() === CORREO_ADMIN) {
+                    isMockMode = false;
+                    document.getElementById('auth-msg').classList.add('hidden');
+                    document.getElementById('loading-screen').style.display = "none";
+                    document.getElementById('dev-login-screen').style.display = "none";
+                    document.body.style.display = "block";
+                    setBadgeOnline("Online", true);
+                    startListeningUsers();
+                } else if (user) {
+                    try { await signOut(auth); } catch (_) {}
+                    if (esEntornoPruebas) {
+                        showLoginScreen("Acceso denegado: usa " + CORREO_ADMIN);
+                    } else {
+                        window.location.replace("login.html");
+                    }
+                } else {
+                    if (esEntornoPruebas) {
+                        showLoginScreen("");
+                    } else {
+                        window.location.replace("login.html");
+                    }
+                }
+            });
+        } catch (err) {
+            console.error("Error inicializando Firebase:", err);
+            showLoginScreen("Error de conexión Firebase. Puedes usar la Maqueta Local.");
+        }
 
         document.getElementById('btn-dev-login').addEventListener('click', async () => {
-            const email = document.getElementById('dev-email').value.trim();
-            const pass = document.getElementById('dev-pass').value.trim();
-            if (!email || !pass) return showToast("Completa correo y contraseña");
+            const email = document.getElementById('dev-email').value.trim().toLowerCase();
+            const pass = document.getElementById('dev-pass').value;
+            if (!email || !pass) return showAuthMsg("Completa correo y contraseña.");
+            if (email !== CORREO_ADMIN) return showAuthMsg("Solo el administrador puede entrar.");
+
+            const btn = document.getElementById('btn-dev-login');
+            btn.disabled = true;
+            btn.textContent = "ENTRANDO...";
             try {
                 await signInWithEmailAndPassword(auth, email, pass);
             } catch (error) {
-                showToast("Error Auth (" + (error.code || "40004") + "): verifica correo/contraseña");
+                const code = error?.code || "40004";
+                showAuthMsg(`Error de autenticación (${code}). Verifica tu correo y contraseña en Firebase Auth.`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Iniciar Sesión Real";
             }
         });
 
         document.getElementById('btn-dev-bypass').addEventListener('click', () => {
             isMockMode = true;
+            document.getElementById('loading-screen').style.display = "none";
             document.getElementById('dev-login-screen').style.display = "none";
-            setBadgeOnline("Sandbox");
+            document.body.style.display = "block";
+            setBadgeOnline("Sandbox", true);
             usersList = [
-                { id: "USR_01", nombre: "Cliente Demo", email: "demo@jaddyinc.com", activo: true, estado: "activo", permisos: {} }
+                { id: "USR_01", nombre: "Inversiones Jaddy Central", email: "central@jaddyinc.com", activo: true, estado: "activo", permisos: buildDefaultPermisos(true) },
+                { id: "USR_02", nombre: "Bodega El Éxito", email: "exito@gmail.com", activo: true, estado: "activo", permisos: { ...buildDefaultPermisos(true), reportes: false } },
+                { id: "USR_03", nombre: "Comercializadora Miranda", email: "miranda@correo.com", activo: false, estado: "bloqueado", permisos: buildDefaultPermisos(false) }
             ];
+            openPanels.add("USR_02");
             renderUsers();
+            showToast("Maqueta local activa");
+        });
+
+        document.getElementById('btn-logout').addEventListener('click', async () => {
+            if (unsubscribeUsers) { unsubscribeUsers(); unsubscribeUsers = null; }
+            if (!isMockMode && auth) {
+                try { await signOut(auth); } catch (_) {}
+            }
+            isMockMode = false;
+            showLoginScreen("Sesión cerrada.");
         });
 
         function startListeningUsers() {
-            onSnapshot(collection(db, 'usuarios'), (snap) => {
+            if (unsubscribeUsers) unsubscribeUsers();
+            unsubscribeUsers = onSnapshot(collection(db, 'usuarios'), (snap) => {
                 usersList = snap.docs.map(d => {
-                    const data = d.data();
+                    const data = d.data() || {};
+                    const estado = getEstado(data);
                     return {
                         id: d.id,
                         nombre: data.nombre || data.negocio || 'Sin Nombre',
                         email: data.email || data.correo || 'Sin correo',
-                        activo: data.activo !== false,
-                        estado: data.estado || (data.activo === false ? 'bloqueado' : 'activo'),
-                        permisos: data.permisos || {}
+                        activo: data.activo !== undefined ? data.activo !== false : estado === 'activo',
+                        estado,
+                        permisos: { ...buildDefaultPermisos(true), ...(data.permisos || {}) }
                     };
                 });
                 renderUsers();
+            }, (err) => {
+                showToast("Error Firestore: " + (err?.code || err?.message || "permisos"));
             });
         }
 
         document.getElementById('search-input').addEventListener('input', renderUsers);
-        window.setFilter = (f) => { activeFilter = f; renderUsers(); };
-        window.togglePanel = (uid) => { openPanels.has(uid) ? openPanels.delete(uid) : openPanels.add(uid); renderUsers(); };
+
+        window.setFilter = (f) => {
+            activeFilter = f;
+            ['todos', 'activo', 'pendiente', 'bloqueado'].forEach(tab => {
+                const el = document.getElementById(`tab-${tab}`);
+                el.className = `py-2.5 rounded-xl text-[9px] font-black uppercase ${tab === f ? 'active-tab' : 'text-zinc-500'}`;
+            });
+            renderUsers();
+        };
+
+        window.togglePanel = (uid) => {
+            if (openPanels.has(uid)) openPanels.delete(uid);
+            else openPanels.add(uid);
+            renderUsers();
+        };
 
         window.toggleUserAccess = async (uid) => {
             const u = usersList.find(x => x.id === uid);
             if (!u) return;
             const nuevoActivo = !u.activo;
             const nuevoEstado = nuevoActivo ? 'activo' : 'bloqueado';
-            if (isMockMode) { u.activo = nuevoActivo; u.estado = nuevoEstado; renderUsers(); return; }
-            await updateDoc(doc(db, 'usuarios', uid), { activo: nuevoActivo, estado: nuevoEstado });
-            showToast("Acceso actualizado");
+
+            if (isMockMode) {
+                u.activo = nuevoActivo;
+                u.estado = nuevoEstado;
+                renderUsers();
+                showToast(nuevoActivo ? "Acceso activado" : "Usuario bloqueado");
+                return;
+            }
+
+            try {
+                await updateDoc(doc(db, 'usuarios', uid), { activo: nuevoActivo, estado: nuevoEstado });
+                showToast(nuevoActivo ? "Acceso activado" : "Usuario bloqueado");
+            } catch (e) {
+                showToast("Error al actualizar: " + (e?.code || e?.message));
+            }
         };
 
         window.toggleModulePermission = async (uid, key) => {
             const u = usersList.find(x => x.id === uid);
             if (!u) return;
             const updated = { ...(u.permisos || {}), [key]: !(u.permisos?.[key] !== false) };
-            if (isMockMode) { u.permisos = updated; renderUsers(); return; }
-            await updateDoc(doc(db, 'usuarios', uid), { permisos: updated });
-            showToast("Permiso actualizado");
+
+            if (isMockMode) {
+                u.permisos = updated;
+                renderUsers();
+                showToast(`Módulo ${key} actualizado`);
+                return;
+            }
+
+            try {
+                await updateDoc(doc(db, 'usuarios', uid), { permisos: updated });
+                showToast(`Módulo ${key} guardado`);
+            } catch (e) {
+                showToast("Error al guardar: " + (e?.code || e?.message));
+            }
+        };
+
+        window.addCustomPermission = async (uid) => {
+            const input = document.getElementById(`custom-perm-${uid}`);
+            if (!input) return;
+            const key = sanitizeKey(input.value.trim());
+            if (!key) return showToast("Escribe un nombre válido");
+            const u = usersList.find(x => x.id === uid);
+            if (!u) return;
+            const updated = { ...(u.permisos || {}), [key]: true };
+
+            if (isMockMode) {
+                u.permisos = updated;
+                input.value = "";
+                renderUsers();
+                showToast(`Permiso ${key} añadido`);
+                return;
+            }
+
+            try {
+                await updateDoc(doc(db, 'usuarios', uid), { permisos: updated });
+                input.value = "";
+                showToast(`Permiso ${key} guardado`);
+            } catch (e) {
+                showToast("Error al añadir: " + (e?.code || e?.message));
+            }
         };
 
         function renderUsers() {
-            document.getElementById('kpi-total').innerText = usersList.length;
-            document.getElementById('kpi-activos').innerText = usersList.filter(u => u.activo).length;
-            document.getElementById('kpi-restringidos').innerText = usersList.filter(u => !u.activo).length;
+            document.getElementById('kpi-total').textContent = usersList.length;
+            document.getElementById('kpi-activos').textContent = usersList.filter(u => u.activo).length;
+            document.getElementById('kpi-restringidos').textContent = usersList.filter(u => !u.activo).length;
 
             const q = document.getElementById('search-input').value.trim().toLowerCase();
             const list = usersList.filter(u => {
                 const matchFilter = activeFilter === 'todos' || u.estado === activeFilter;
-                const matchQuery = !q || u.nombre.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.id.toLowerCase().includes(q);
+                const matchQuery = !q ||
+                    u.nombre.toLowerCase().includes(q) ||
+                    u.email.toLowerCase().includes(q) ||
+                    u.id.toLowerCase().includes(q);
                 return matchFilter && matchQuery;
             });
 
-            document.getElementById('users-container').innerHTML = list.map(u => {
+            const container = document.getElementById('users-container');
+            if (list.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 text-zinc-600 text-[10px] font-black uppercase tracking-widest">No hay usuarios para mostrar</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(u => {
                 const isOpen = openPanels.has(u.id);
+                const defaultKeys = new Set(DEFAULT_MODULES.map(m => m.key));
+                const customKeys = Object.keys(u.permisos || {}).filter(k => !defaultKeys.has(k));
+                const mods = [
+                    ...DEFAULT_MODULES,
+                    ...customKeys.map(k => ({ key: k, label: k.replace(/_/g, ' '), icon: 'fa-puzzle-piece', isCustom: true }))
+                ];
+
+                const badgeStyle = u.estado === 'activo'
+                    ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
+                    : (u.estado === 'pendiente'
+                        ? 'bg-amber-500/10 text-amber-500 border-amber-500/30'
+                        : 'bg-red-500/10 text-red-500 border-red-500/30');
+
                 return `
-                <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 space-y-3">
-                    <div class="flex items-center justify-between gap-3">
-                        <div>
-                            <p class="text-white font-black text-xs uppercase">${u.nombre}</p>
-                            <p class="text-[10px] text-zinc-500">${u.email}</p>
+                <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <p class="text-white font-black text-xs sm:text-sm uppercase italic truncate">${u.nombre}</p>
+                                <span class="text-[8px] font-black uppercase px-2 py-0.5 rounded-full border ${badgeStyle}">${u.estado}</span>
+                            </div>
+                            <p class="text-[10px] text-zinc-400 truncate mt-0.5">${u.email}</p>
                         </div>
-                        <div class="flex gap-2">
-                            <button onclick="window.toggleUserAccess('${u.id}')" class="px-3 py-2 rounded-xl text-[9px] font-black uppercase ${u.activo ? 'bg-red-500/10 text-red-500' : 'bg-amber-500 text-black'}">
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="window.toggleUserAccess('${u.id}')" class="px-3.5 py-2 rounded-xl text-[9px] font-black uppercase ${u.activo ? 'bg-red-500/10 text-red-500 border border-red-500/30' : 'bg-amber-500 text-black'}">
                                 ${u.activo ? 'Bloquear' : 'Activar'}
                             </button>
-                            <button onclick="window.togglePanel('${u.id}')" class="px-3 py-2 rounded-xl bg-black text-amber-500 text-[9px] font-black uppercase">Permisos</button>
+                            <button type="button" onclick="window.togglePanel('${u.id}')" class="px-3.5 py-2 rounded-xl bg-black border border-zinc-800 text-amber-500 text-[9px] font-black uppercase">
+                                Permisos
+                            </button>
                         </div>
                     </div>
+
                     ${isOpen ? `
-                    <div class="grid grid-cols-2 gap-2 pt-3 border-t border-zinc-800">
-                        ${DEFAULT_MODULES.map(m => {
-                            const ok = u.permisos?.[m.key] !== false;
-                            return `<button onclick="window.toggleModulePermission('${u.id}','${m.key}')" class="p-2.5 rounded-xl bg-black border border-zinc-800 flex items-center justify-between text-[10px] font-black uppercase">
-                                <span>${m.label}</span>
-                                <span class="${ok ? 'text-emerald-400' : 'text-red-500'}">${ok ? 'ON' : 'OFF'}</span>
-                            </button>`;
-                        }).join('')}
+                    <div class="pt-4 border-t border-zinc-800 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            ${mods.map(m => {
+                                const ok = u.permisos?.[m.key] !== false;
+                                return `
+                                <div class="flex items-center justify-between p-3 rounded-xl bg-black/50 border border-zinc-800/80">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <i class="fas ${m.icon} text-xs ${ok ? (m.isCustom ? 'text-emerald-400' : 'text-amber-500') : 'text-zinc-600'}"></i>
+                                        <span class="text-[10px] font-black uppercase truncate ${ok ? 'text-zinc-200' : 'text-zinc-600 line-through'}">${m.label}</span>
+                                    </div>
+                                    <button type="button" onclick="window.toggleModulePermission('${u.id}','${m.key}')" class="w-10 h-5 rounded-full relative p-0.5 toggle-track ${ok ? 'bg-amber-500' : 'bg-zinc-800'}">
+                                        <div class="w-4 h-4 rounded-full bg-white shadow toggle-thumb" style="transform: ${ok ? 'translateX(20px)' : 'translateX(0px)'}"></div>
+                                    </button>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                        <div class="flex gap-2 pt-2">
+                            <input type="text" id="custom-perm-${u.id}" placeholder="Nuevo permiso (ej: nomina, backups)..." class="flex-1 bg-black border border-zinc-800 px-3 py-2.5 rounded-xl text-white text-[11px] font-bold outline-none focus:border-amber-500">
+                            <button type="button" onclick="window.addCustomPermission('${u.id}')" class="bg-zinc-800 hover:bg-amber-500 hover:text-black text-amber-500 text-[9px] font-black uppercase px-4 rounded-xl">
+                                Añadir
+                            </button>
+                        </div>
                     </div>` : ''}
                 </div>`;
             }).join('');
