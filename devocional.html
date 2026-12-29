@@ -157,11 +157,37 @@
         <!-- SECCIÓN 3: PENSAMIENTOS -->
         <section id="panel-pensamientos" class="hidden space-y-6">
             <form id="form-pensamiento" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-                <h2 class="text-xs font-black uppercase tracking-widest text-emerald-300 flex items-center gap-2">
-                    <i class="fas fa-lightbulb"></i> Guardar Pensamiento o Nota Rápida
-                </h2>
-                <textarea id="pen-text" rows="4" placeholder="Escribe un pensamiento, recordatorio o frase que quieras conservar..." required
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-xs font-black uppercase tracking-widest text-emerald-300 flex items-center gap-2">
+                        <i class="fas fa-lightbulb"></i> Guardar Pensamiento o Nota Rápida
+                    </h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btn-fix-local" type="button"
+                            class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-emerald-200 text-[10px] font-black uppercase tracking-wider transition">
+                            <i class="fas fa-spell-check mr-1"></i> Corregir Acentos
+                        </button>
+                        <button id="btn-fix-ai" type="button"
+                            class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase tracking-wider transition">
+                            <i class="fas fa-wand-magic-sparkles mr-1"></i> Mejorar con IA
+                        </button>
+                    </div>
+                </div>
+
+                <textarea id="pen-text" rows="4" spellcheck="true" lang="es"
+                    placeholder="Escribe un pensamiento, recordatorio o frase que quieras conservar..." required
                     class="w-full bg-black/50 border border-white/10 focus:border-emerald-400 rounded-2xl p-4 text-sm sm:text-base font-reading leading-relaxed text-zinc-100 outline-none resize-y"></textarea>
+
+                <!-- Barra de sugerencias en vivo (autocorrector + secuencia) -->
+                <div id="smart-suggestions-box" class="bg-black/40 border border-white/10 rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="smart-hint" class="text-[10px] font-bold text-zinc-400">
+                            Autocorrector activo: escribe una palabra y verás sugerencias de acentos o continuación.
+                        </span>
+                        <span id="ai-status" class="text-[9px] font-black uppercase text-emerald-400"></span>
+                    </div>
+                    <div id="smart-chips" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
                 <button type="submit"
                     class="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-black uppercase text-xs tracking-widest py-3.5 rounded-xl transition">
                     Guardar Pensamiento
@@ -525,7 +551,182 @@
                 createdAtMs: Date.now()
             });
             e.target.reset();
+            updateSmartSuggestions();
             showToast('Pensamiento guardado');
+        });
+
+        // --- AUTOCORRECTOR INTELIGENTE (LOCAL + GEMINI API) ---
+        const penTextarea = document.getElementById('pen-text');
+        const smartChipsEl = document.getElementById('smart-chips');
+        const smartHintEl = document.getElementById('smart-hint');
+        const aiStatusEl = document.getElementById('ai-status');
+
+        const SPANISH_CORRECTIONS = {
+            oracion: 'oración', oraciones: 'oraciones', corazon: 'corazón', dios: 'Dios',
+            perdon: 'perdón', proposito: 'propósito', bendicion: 'bendición', bendiciones: 'bendiciones',
+            tambien: 'también', ademas: 'además', despues: 'después', segun: 'según',
+            mas: 'más', solo: 'sólo', todavia: 'todavía', dia: 'día', dias: 'días',
+            paz: 'paz', fe: 'fe', gracia: 'gracia', misericordia: 'misericordia',
+            sabiduria: 'sabiduría', direccion: 'dirección', decision: 'decisión',
+            exito: 'éxito', espiritu: 'espíritu', animo: 'ánimo', musica: 'música',
+            pista: 'pista', tiempo: 'tiempo', camino: 'camino', verdad: 'verdad',
+            tranquilidad: 'tranquilidad', confianza: 'confianza', proteccion: 'protección'
+        };
+
+        const SEQUENCE_COMPLETIONS = [
+            { prefix: 'señor gracias', suggestions: ['por este día', 'por tu fidelidad', 'por guiar mis pasos'] },
+            { prefix: 'hoy aprendi', suggestions: ['a confiar más', 'que todo tiene un propósito', 'a soltar el control'] },
+            { prefix: 'necesito paz', suggestions: ['en mi mente', 'para tomar decisiones', 'en mi hogar'] },
+            { prefix: 'mi proposito', suggestions: ['es servir con excelencia', 'es crear con verdad', 'está en tus manos'] }
+        ];
+
+        function correctSpanishTextLocal(text) {
+            return String(text || '').replace(/\b([a-záéíóúñü]+)\b/gi, (match, word) => {
+                const lower = word.toLowerCase();
+                const replacement = SPANISH_CORRECTIONS[lower];
+                if (!replacement) return match;
+                if (word[0] === word[0].toUpperCase()) {
+                    return replacement[0].toUpperCase() + replacement.slice(1);
+                }
+                return replacement;
+            });
+        }
+
+        function getCurrentTokenInfo(text) {
+            const match = text.match(/(?:^|[\s\n])([a-záéíóúñü]*)$/i);
+            const token = match ? match[1] : '';
+            const start = text.length - token.length;
+            return { token, start };
+        }
+
+        function applySuggestion(replacement, isContinuation = false) {
+            const current = penTextarea.value;
+            if (isContinuation) {
+                const sep = current && !/\s$/.test(current) ? ' ' : '';
+                penTextarea.value = current + sep + replacement + ' ';
+            } else {
+                const { start } = getCurrentTokenInfo(current);
+                penTextarea.value = current.slice(0, start) + replacement + ' ';
+            }
+            penTextarea.focus();
+            updateSmartSuggestions();
+        }
+
+        function updateSmartSuggestions() {
+            const text = penTextarea.value || '';
+            const { token } = getCurrentTokenInfo(text);
+            const lowerToken = token.toLowerCase();
+            const chips = [];
+
+            if (lowerToken && SPANISH_CORRECTIONS[lowerToken] && SPANISH_CORRECTIONS[lowerToken] !== token) {
+                chips.push({
+                    label: `Corregir: ${SPANISH_CORRECTIONS[lowerToken]}`,
+                    value: SPANISH_CORRECTIONS[lowerToken],
+                    kind: 'fix'
+                });
+            }
+
+            if (lowerToken.length >= 2) {
+                Object.values(SPANISH_CORRECTIONS)
+                    .filter(v => v.toLowerCase().startsWith(lowerToken) && v.toLowerCase() !== lowerToken)
+                    .slice(0, 3)
+                    .forEach(v => chips.push({ label: v, value: v, kind: 'word' }));
+            }
+
+            const normalizedTail = correctSpanishTextLocal(text).toLowerCase().trim();
+            SEQUENCE_COMPLETIONS.forEach(item => {
+                if (normalizedTail.endsWith(item.prefix)) {
+                    item.suggestions.forEach(s => chips.push({ label: `↳ ${s}`, value: s, kind: 'seq' }));
+                }
+            });
+
+            if (chips.length === 0) {
+                smartHintEl.textContent = 'Autocorrector activo: escribe una palabra y verás sugerencias de acentos o continuación.';
+                smartChipsEl.innerHTML = '';
+                return;
+            }
+
+            smartHintEl.textContent = 'Toca una sugerencia para aplicar:';
+            smartChipsEl.innerHTML = chips.slice(0, 6).map(c => `
+                <button type="button" data-val="${escapeHtml(c.value)}" data-kind="${c.kind}"
+                    class="smart-chip px-2.5 py-1 rounded-full text-[10px] font-bold border transition ${
+                        c.kind === 'fix'
+                            ? 'bg-amber-400/20 border-amber-400/50 text-amber-200 hover:bg-amber-400 hover:text-black'
+                            : c.kind === 'seq'
+                                ? 'bg-violet-500/20 border-violet-400/40 text-violet-200 hover:bg-violet-500 hover:text-white'
+                                : 'bg-emerald-500/15 border-emerald-400/35 text-emerald-200 hover:bg-emerald-500 hover:text-black'
+                    }">
+                    ${escapeHtml(c.label)}
+                </button>
+            `).join('');
+
+            smartChipsEl.querySelectorAll('.smart-chip').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    applySuggestion(btn.dataset.val || '', btn.dataset.kind === 'seq');
+                });
+            });
+        }
+
+        penTextarea.addEventListener('input', updateSmartSuggestions);
+
+        document.getElementById('btn-fix-local').addEventListener('click', () => {
+            const fixed = correctSpanishTextLocal(penTextarea.value);
+            if (fixed === penTextarea.value) {
+                showToast('No se detectaron acentos pendientes');
+                return;
+            }
+            penTextarea.value = fixed;
+            updateSmartSuggestions();
+            showToast('Acentos y ortografía corregidos');
+        });
+
+        document.getElementById('btn-fix-ai').addEventListener('click', async () => {
+            const text = penTextarea.value.trim();
+            if (!text) return showToast('Escribe un pensamiento primero');
+
+            const apiKey = '';
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            aiStatusEl.textContent = 'Revisando...';
+
+            const payload = {
+                systemInstruction: {
+                    parts: [{
+                        text: 'Corrige ortografía, acentuación y fluidez en español manteniendo exactamente el tono, fe y sentido del autor. Devuelve solo el texto corregido, sin explicaciones.'
+                    }]
+                },
+                contents: [{ parts: [{ text }] }]
+            };
+
+            let lastErr = null;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const res = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    const improved = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                    if (improved) {
+                        penTextarea.value = improved;
+                        updateSmartSuggestions();
+                        aiStatusEl.textContent = 'IA lista';
+                        showToast('Pensamiento mejorado con IA');
+                        return;
+                    }
+                    throw new Error('Respuesta vacía');
+                } catch (err) {
+                    lastErr = err;
+                    await new Promise(r => setTimeout(r, 1000 * (2 ** attempt)));
+                }
+            }
+
+            console.error('Error IA autocorrector:', lastErr);
+            const fallback = correctSpanishTextLocal(text);
+            penTextarea.value = fallback;
+            aiStatusEl.textContent = 'Modo local';
+            showToast('Sin conexión IA: se aplicó corrección local');
         });
 
         document.getElementById('search-dev').addEventListener('input', renderDevocionales);
