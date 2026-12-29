@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Admin Jaddy - Jaddy INC</title>
+    <title>Tareas y Proyectos - Jaddy INC</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -12,481 +12,493 @@
         .glass-card { background: linear-gradient(145deg, #0f0f0f 0%, #070707 100%); border: 1px solid rgba(255,255,255,0.07); }
     </style>
 </head>
-<body class="min-h-screen p-4 sm:p-8">
-    <div class="max-w-5xl mx-auto space-y-6">
+<body class="min-h-screen p-4 sm:p-8 pb-20">
+    <div class="max-w-4xl mx-auto space-y-6">
         <!-- Encabezado -->
         <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-900 pb-5">
             <div class="flex items-center gap-3">
-                <a href="./index.html" class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-amber-400 hover:bg-zinc-800 transition">
+                <a href="./index.html" class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-sky-400 hover:bg-zinc-800 transition">
                     <i class="fas fa-arrow-left"></i>
                 </a>
                 <div>
                     <h1 class="text-xl font-black italic uppercase tracking-tight text-white">
-                        Admin <span class="text-amber-400">Jaddy INC</span>
+                        Tareas y <span class="text-sky-400">Proyectos</span>
                     </h1>
                     <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
-                        Firebase Auth & Firestore • eaglemind529@gmail.com • admin-jaddy.html
+                        Control de EPs, Pistas y Pendientes • tareas.html
                     </p>
                 </div>
             </div>
-            <div class="flex items-center gap-2">
-                <span id="conn-badge" class="text-[9px] font-black uppercase px-3 py-1.5 rounded-full border border-zinc-800 text-zinc-400">
-                    Verificando
+
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="./devocional.html"
+                    class="px-3 py-1.5 rounded-full bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/35 text-violet-300 text-[9px] font-black uppercase tracking-wider transition flex items-center gap-1.5">
+                    <i class="fas fa-book-open"></i> Devocional y Oraciones
+                </a>
+                <a href="./metas-ahorro.html"
+                    class="px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-[9px] font-black uppercase tracking-wider transition flex items-center gap-1.5">
+                    <i class="fas fa-piggy-bank"></i> Meta de Ahorro
+                </a>
+                <a href="./gastos-bs.html"
+                    class="px-3 py-1.5 rounded-full bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/35 text-orange-300 text-[9px] font-black uppercase tracking-wider transition flex items-center gap-1.5">
+                    <i class="fas fa-coins"></i> Gastos Bs → USD
+                </a>
+                <span id="counter-pending" class="text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30">
+                    0 pendientes
                 </span>
-                <button id="btn-logout" type="button"
-                    class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-[10px] font-black uppercase tracking-wider transition">
-                    Salir
+                <span id="cloud-status" class="text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-800">
+                    Conectando...
+                </span>
+                <button id="btn-export-json" type="button" title="Descargar respaldo"
+                    class="px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-[9px] font-black uppercase tracking-wider transition">
+                    <i class="fas fa-download mr-1"></i> Respaldar
                 </button>
+                <label class="cursor-pointer px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-[9px] font-black uppercase tracking-wider transition">
+                    <i class="fas fa-upload mr-1"></i> Restaurar
+                    <input id="input-import-json" type="file" accept=".json,application/json" class="hidden">
+                </label>
             </div>
         </header>
 
-        <!-- Pantalla de Login Admin Real (Firebase Auth) -->
-        <section id="auth-gate" class="glass-card p-6 rounded-3xl max-w-md mx-auto space-y-4">
-            <div class="text-center space-y-1">
-                <h2 class="text-sm font-black uppercase tracking-widest text-amber-400">Acceso Administrador</h2>
-                <p class="text-xs text-zinc-400">Solo <strong class="text-white">eaglemind529@gmail.com</strong> puede administrar Firestore.</p>
-            </div>
-            <input id="auth-email" type="email" value="eaglemind529@gmail.com" placeholder="Correo administrador"
-                class="w-full bg-black border border-zinc-800 focus:border-amber-400 rounded-xl px-4 py-3 text-xs text-white outline-none">
-            <input id="auth-pass" type="password" placeholder="Contraseña"
-                class="w-full bg-black border border-zinc-800 focus:border-amber-400 rounded-xl px-4 py-3 text-xs text-white outline-none">
-            <button id="btn-login" type="button"
-                class="w-full bg-amber-400 hover:bg-white text-black font-black uppercase text-xs rounded-xl py-3 transition">
-                Iniciar Sesión en Firebase
-            </button>
-            <button id="btn-diag" type="button"
-                class="w-full bg-zinc-900 hover:bg-zinc-800 border border-amber-500/30 text-amber-300 font-bold uppercase text-[10px] rounded-xl py-2 transition">
-                Diagnosticar Conexión Firebase
-            </button>
-            <button id="btn-sandbox" type="button"
-                class="w-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 font-bold uppercase text-[10px] rounded-xl py-2.5 transition">
-                Probar Maqueta Local (Sin Firestore)
-            </button>
-            <p id="auth-error" class="text-xs text-red-400 text-center hidden"></p>
+        <!-- Formulario para agregar Pista o EP completo -->
+        <section class="glass-card rounded-3xl p-5 sm:p-6">
+            <form id="task-form" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-5">
+                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">EP / Proyecto / Artista (Opcional)</label>
+                        <input id="task-project" type="text" placeholder="Ej: EP Verano - Carlos"
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Cant. Pistas</label>
+                        <input id="task-count" type="number" min="1" max="30" value="1"
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-sky-300 font-bold outline-none">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Etapa Inicial</label>
+                        <select id="task-stage"
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                            <option value="Por crear">Por crear</option>
+                            <option value="Por mezclar">Por mezclar</option>
+                            <option value="Por analizar">Por analizar</option>
+                            <option value="Por masterizar">Por masterizar</option>
+                            <option value="Lista">Lista</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-6">
+                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Nombre de la pista o tarea</label>
+                        <input id="task-text" type="text" spellcheck="true" lang="es" placeholder="Ej: Beat Trap oscuro o Mezcla voz..."
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            <button id="btn-fix-task-accents" type="button"
+                                class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-sky-300 text-[9px] font-black uppercase transition">
+                                <i class="fas fa-spell-check mr-1"></i> Corregir Acentos
+                            </button>
+                            <div id="task-smart-chips" class="flex flex-wrap gap-1"></div>
+                        </div>
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Categoría</label>
+                        <select id="task-cat"
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                            <option value="Pista">Pista</option>
+                            <option value="Proyecto">Proyecto</option>
+                            <option value="Mezcla / Master">Mezcla / Master</option>
+                            <option value="Cliente / Venta">Cliente / Venta</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Prioridad</label>
+                        <select id="task-priority"
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                            <option value="Alta">Alta</option>
+                            <option value="Media" selected>Media</option>
+                            <option value="Baja">Baja</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-sky-500 hover:bg-sky-400 text-black font-black uppercase text-xs tracking-widest py-3 rounded-xl transition flex items-center justify-center gap-2">
+                    <i class="fas fa-plus"></i> Agregar Pendiente / EP
+                </button>
+            </form>
         </section>
 
-        <!-- Contenido Admin Protegido -->
-        <div id="admin-content" class="hidden space-y-6">
-            <!-- KPIs -->
-            <section class="grid grid-cols-3 gap-3">
-                <div class="glass-card p-4 rounded-2xl">
-                    <p class="text-[9px] uppercase font-black text-zinc-500">Total</p>
-                    <p id="kpi-total" class="text-2xl font-black text-white italic mt-1">0</p>
-                </div>
-                <div class="glass-card p-4 rounded-2xl">
-                    <p class="text-[9px] uppercase font-black text-emerald-400">Activos</p>
-                    <p id="kpi-activos" class="text-2xl font-black text-emerald-400 italic mt-1">0</p>
-                </div>
-                <div class="glass-card p-4 rounded-2xl">
-                    <p class="text-[9px] uppercase font-black text-red-400">Bloqueados</p>
-                    <p id="kpi-bloqueados" class="text-2xl font-black text-red-400 italic mt-1">0</p>
-                </div>
-            </section>
+        <!-- Filtros -->
+        <section class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 bg-zinc-900 p-1 rounded-2xl border border-zinc-800">
+                <button type="button" data-filter="todas" class="btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase bg-sky-500 text-black">Todas</button>
+                <button type="button" data-filter="pendientes" class="btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase text-zinc-400 hover:text-white">Pendientes</button>
+                <button type="button" data-filter="listas" class="btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase text-zinc-400 hover:text-white">Listas</button>
+            </div>
+            <button id="btn-clear-done" type="button"
+                class="text-[10px] font-black uppercase tracking-wider text-zinc-500 hover:text-red-400 transition">
+                <i class="fas fa-broom mr-1"></i> Limpiar completadas
+            </button>
+        </section>
 
-            <!-- Alta rápida -->
-            <section class="glass-card p-4 rounded-2xl grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <input id="new-name" type="text" placeholder="Nombre o negocio"
-                    class="bg-black border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
-                <input id="new-email" type="email" placeholder="Correo del usuario"
-                    class="bg-black border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
-                <div class="flex gap-2">
-                    <button id="btn-add" type="button"
-                        class="flex-1 bg-amber-400 hover:bg-white text-black font-black uppercase text-[10px] rounded-xl px-3 py-2.5 transition">
-                        Agregar
-                    </button>
-                    <button id="btn-reset" type="button"
-                        class="bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 font-black uppercase text-[10px] rounded-xl px-3 py-2.5 transition">
-                        Reset
-                    </button>
-                </div>
-            </section>
-
-            <!-- Buscador -->
-            <section class="relative">
-                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
-                <input id="search-users" type="text" placeholder="Buscar usuario por nombre o correo..."
-                    class="w-full bg-zinc-900/70 border border-zinc-800 focus:border-amber-400 rounded-2xl pl-10 pr-4 py-3 text-xs text-white outline-none">
-            </section>
-
-            <!-- Lista de usuarios -->
-            <section id="users-list" class="space-y-3"></section>
-        </div>
+        <!-- Lista de Tareas y Pistas -->
+        <section id="tasks-list" class="space-y-3"></section>
     </div>
 
     <!-- Toast -->
-    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-zinc-900 border border-amber-400/50 text-white text-[11px] font-bold px-5 py-2.5 rounded-full shadow-2xl z-50">
-        <span id="toast-msg">Listo</span>
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-zinc-900 border border-sky-400/50 text-white text-[11px] font-bold px-5 py-2.5 rounded-full shadow-2xl z-50">
+        <span id="toast-msg">Guardado</span>
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
+        // Misma base de datos Firestore que AdminBeats.html (jaddy-estudio)
         const firebaseConfig = {
-            apiKey: "AIzaSyCrjjeOoXPOtJDXDfrHLOA4Ny0QW2zfVWk",
-            authDomain: "apps-d45d6.firebaseapp.com",
-            projectId: "apps-d45d6",
-            storageBucket: "apps-d45d6.firebasestorage.app",
-            messagingSenderId: "502648373937",
-            appId: "1:502648373937:web:8c3beaa2a6c9289a4d9890"
+            apiKey: "AIzaSyDIaAvpJZrJjQUKsh6KGD7gALJNskto8A8",
+            authDomain: "jaddy-estudio.firebaseapp.com",
+            projectId: "jaddy-estudio",
+            storageBucket: "jaddy-estudio.firebasestorage.app",
+            messagingSenderId: "968903268866",
+            appId: "1:968903268866:web:e2b6895e8acff18178e51b",
+            measurementId: "G-SBBXXDD3TV"
         };
-
-        const ADMIN_EMAIL = "eaglemind529@gmail.com";
-
-        const DEFAULT_USERS = [
-            { id: "demo_1", name: "Inversiones Jaddy Central", email: "central@jaddyinc.com", active: true },
-            { id: "demo_2", name: "Bodega El Éxito", email: "exito@gmail.com", active: true },
-            { id: "demo_3", name: "Comercializadora Miranda", email: "miranda@correo.com", active: false }
-        ];
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
+        const TASKS_COLLECTION = 'tareas_produccion';
 
-        const els = {
-            badge: document.getElementById('conn-badge'),
-            authGate: document.getElementById('auth-gate'),
-            authEmail: document.getElementById('auth-email'),
-            authPass: document.getElementById('auth-pass'),
-            btnLogin: document.getElementById('btn-login'),
-            btnDiag: document.getElementById('btn-diag'),
-            btnSandbox: document.getElementById('btn-sandbox'),
-            btnLogout: document.getElementById('btn-logout'),
-            authError: document.getElementById('auth-error'),
-            adminContent: document.getElementById('admin-content'),
-            total: document.getElementById('kpi-total'),
-            activos: document.getElementById('kpi-activos'),
-            bloqueados: document.getElementById('kpi-bloqueados'),
-            name: document.getElementById('new-name'),
-            email: document.getElementById('new-email'),
-            btnAdd: document.getElementById('btn-add'),
-            btnReset: document.getElementById('btn-reset'),
-            search: document.getElementById('search-users'),
-            list: document.getElementById('users-list'),
-            toast: document.getElementById('toast'),
-            toastMsg: document.getElementById('toast-msg')
-        };
-
-        let users = [];
-        let isSandbox = false;
-        let unsubscribeUsers = null;
+        const STORAGE_KEY = 'jaddy_tasks_v1';
+        let tasks = [];
+        let filter = 'todas';
         let toastTimer = null;
-        let loginTimeoutTimer = null;
+        let isCloudOnline = false;
+
+        const form = document.getElementById('task-form');
+        const projectInput = document.getElementById('task-project');
+        const countInput = document.getElementById('task-count');
+        const stageSelect = document.getElementById('task-stage');
+        const textInput = document.getElementById('task-text');
+        const catSelect = document.getElementById('task-cat');
+        const prioritySelect = document.getElementById('task-priority');
+        const listEl = document.getElementById('tasks-list');
+        const counterEl = document.getElementById('counter-pending');
+        const cloudStatusEl = document.getElementById('cloud-status');
+        const toastEl = document.getElementById('toast');
+        const toastMsgEl = document.getElementById('toast-msg');
 
         function showToast(msg) {
-            els.toastMsg.textContent = msg;
-            els.toast.classList.remove('hidden');
+            toastMsgEl.textContent = msg;
+            toastEl.classList.remove('hidden');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => els.toast.classList.add('hidden'), 2600);
+            toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2400);
         }
 
-        function clearLoginTimeout() {
-            if (loginTimeoutTimer) {
-                clearTimeout(loginTimeoutTimer);
-                loginTimeoutTimer = null;
-            }
-        }
-
-        function resetLoginButton() {
-            clearLoginTimeout();
-            els.btnLogin.disabled = false;
-            els.btnLogin.textContent = 'Iniciar Sesión en Firebase';
-        }
-
-        function setAuthError(msg) {
-            if (!msg) {
-                els.authError.classList.add('hidden');
-                els.authError.textContent = '';
-                return;
-            }
-            els.authError.textContent = msg;
-            els.authError.classList.remove('hidden');
-        }
-
-        function setBadge(label, ok) {
-            els.badge.textContent = label;
-            els.badge.className = ok
-                ? 'text-[9px] font-black uppercase px-3 py-1.5 rounded-full border border-emerald-500/40 text-emerald-400 bg-emerald-500/10'
-                : 'text-[9px] font-black uppercase px-3 py-1.5 rounded-full border border-zinc-800 text-zinc-400';
+        function setCloudBadge(label, ok) {
+            if (!cloudStatusEl) return;
+            cloudStatusEl.textContent = label;
+            cloudStatusEl.className = ok
+                ? 'text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                : 'text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
         }
 
         function escapeHtml(str) {
-            return String(str || '')
+            return String(str ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
-        function stopFirestoreListener() {
-            if (unsubscribeUsers) {
-                unsubscribeUsers();
-                unsubscribeUsers = null;
-            }
-        }
+        const TASK_ACCENTS = {
+            cancion: 'canción', melodia: 'melodía', mezcla: 'mezcla', grabacion: 'grabación',
+            produccion: 'producción', masterizacion: 'masterización', edicion: 'edición',
+            revision: 'revisión', artista: 'artista', acustica: 'acústica', armonia: 'armonía',
+            acustico: 'acústico', electronica: 'electrónica', dinamica: 'dinámica'
+        };
 
-        function startFirestoreListener() {
-            stopFirestoreListener();
-            setBadge('Firestore Online', true);
-            unsubscribeUsers = onSnapshot(collection(db, 'usuarios'), (snap) => {
-                users = snap.docs.map(d => {
-                    const data = d.data() || {};
-                    const estado = data.estado || (data.activo === false ? 'bloqueado' : 'activo');
-                    return {
-                        id: d.id,
-                        name: data.nombre || data.negocio || 'Sin nombre',
-                        email: data.email || data.correo || 'Sin correo',
-                        active: data.activo !== undefined ? data.activo !== false : estado === 'activo'
-                    };
-                });
-                render();
-            }, (err) => {
-                console.error('Error Firestore:', err);
-                showToast('Error de permisos en Firestore');
+        function fixTaskAccents(text) {
+            return String(text || '').replace(/\b([a-záéíóúñü]+)\b/gi, (match, word) => {
+                const lower = word.toLowerCase();
+                const rep = TASK_ACCENTS[lower];
+                if (!rep) return match;
+                return word[0] === word[0].toUpperCase() ? rep[0].toUpperCase() + rep.slice(1) : rep;
             });
         }
 
-        function render() {
-            const activeCount = users.filter(u => u.active).length;
-            els.total.textContent = String(users.length);
-            els.activos.textContent = String(activeCount);
-            els.bloqueados.textContent = String(users.length - activeCount);
-
-            const q = els.search.value.trim().toLowerCase();
-            const filtered = users.filter(u =>
-                (u.name || '').toLowerCase().includes(q) ||
-                (u.email || '').toLowerCase().includes(q)
-            );
-
-            if (filtered.length === 0) {
-                els.list.innerHTML = '<div class="text-center py-8 text-zinc-600 text-xs border border-dashed border-zinc-800 rounded-2xl">Sin resultados.</div>';
-                return;
+        function updateTaskChips() {
+            const chipsEl = document.getElementById('task-smart-chips');
+            if (!chipsEl || !textInput) return;
+            const match = textInput.value.match(/(?:^|[\s\n])([a-záéíóúñü]*)$/i);
+            const token = (match ? match[1] : '').toLowerCase();
+            if (token && TASK_ACCENTS[token] && TASK_ACCENTS[token] !== token) {
+                const fixed = TASK_ACCENTS[token];
+                chipsEl.innerHTML = `<button type="button" id="task-chip-fix" class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-200 text-[9px] font-bold">↳ ${escapeHtml(fixed)}</button>`;
+                document.getElementById('task-chip-fix')?.addEventListener('click', () => {
+                    const start = textInput.value.length - token.length;
+                    textInput.value = textInput.value.slice(0, start) + fixed + ' ';
+                    textInput.focus();
+                    updateTaskChips();
+                });
+            } else {
+                chipsEl.innerHTML = '';
             }
-
-            els.list.innerHTML = filtered.map(u => `
-                <article class="glass-card p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h3 class="text-sm font-black text-white uppercase italic">${escapeHtml(u.name)}</h3>
-                            <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border ${
-                                u.active
-                                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                                    : 'bg-red-500/10 text-red-400 border-red-500/30'
-                            }">${u.active ? 'Activo' : 'Bloqueado'}</span>
-                        </div>
-                        <p class="text-xs text-zinc-400 mt-0.5">${escapeHtml(u.email)}</p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="toggleUser('${u.id}')"
-                            class="px-3.5 py-2 rounded-xl text-[10px] font-black uppercase transition ${
-                                u.active
-                                    ? 'bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500 hover:text-white'
-                                    : 'bg-amber-400 text-black hover:bg-white'
-                            }">
-                            ${u.active ? 'Bloquear' : 'Activar'}
-                        </button>
-                        <button type="button" onclick="removeUser('${u.id}')"
-                            class="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-red-400 text-[10px] font-black uppercase transition">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </div>
-                </article>
-            `).join('');
         }
 
-        window.toggleUser = async function(id) {
-            const u = users.find(x => x.id === id);
-            if (!u) return;
-            const nextActive = !u.active;
-            const nextEstado = nextActive ? 'activo' : 'bloqueado';
-
-            if (isSandbox) {
-                u.active = nextActive;
-                render();
-                showToast(nextActive ? 'Acceso activado (Sandbox)' : 'Acceso bloqueado (Sandbox)');
-                return;
-            }
-
-            try {
-                await updateDoc(doc(db, 'usuarios', id), { activo: nextActive, estado: nextEstado });
-                showToast(nextActive ? 'Acceso activado en Firestore' : 'Acceso bloqueado en Firestore');
-            } catch (err) {
-                console.error(err);
-                showToast('Error al actualizar en Firestore');
-            }
-        };
-
-        window.removeUser = async function(id) {
-            if (isSandbox) {
-                users = users.filter(x => x.id !== id);
-                render();
-                showToast('Usuario eliminado (Sandbox)');
-                return;
-            }
-
-            try {
-                await deleteDoc(doc(db, 'usuarios', id));
-                showToast('Usuario eliminado de Firestore');
-            } catch (err) {
-                console.error(err);
-                showToast('Error al eliminar en Firestore');
-            }
-        };
-
-        els.btnAdd.addEventListener('click', async () => {
-            const name = els.name.value.trim();
-            const email = els.email.value.trim().toLowerCase();
-            if (!name || !email) return showToast('Completa nombre y correo');
-
-            if (isSandbox) {
-                users.unshift({ id: 'u_' + Date.now(), name, email, active: true });
-                els.name.value = '';
-                els.email.value = '';
-                render();
-                showToast('Usuario añadido (Sandbox)');
-                return;
-            }
-
-            try {
-                const docId = email.replace(/[^a-z0-9]/g, '_') + '_' + Date.now().toString().slice(-4);
-                await setDoc(doc(db, 'usuarios', docId), {
-                    nombre: name,
-                    email,
-                    activo: true,
-                    estado: 'activo',
-                    permisos: {},
-                    fechaRegistro: serverTimestamp()
-                }, { merge: true });
-                els.name.value = '';
-                els.email.value = '';
-                showToast('Usuario guardado en Firestore');
-            } catch (err) {
-                console.error(err);
-                showToast('Error al guardar en Firestore');
-            }
+        textInput?.addEventListener('input', updateTaskChips);
+        document.getElementById('btn-fix-task-accents')?.addEventListener('click', () => {
+            if (!textInput) return;
+            const fixed = fixTaskAccents(textInput.value);
+            if (fixed === textInput.value) return showToast('Sin acentos pendientes');
+            textInput.value = fixed;
+            updateTaskChips();
+            showToast('Acentos corregidos');
         });
 
-        els.btnReset.addEventListener('click', () => {
-            if (!isSandbox) {
-                showToast('En modo Firestore los datos son reales');
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="glass-card rounded-2xl p-10 text-center text-zinc-500 text-xs font-bold uppercase tracking-wider border-dashed border-zinc-800">
+                        No hay tareas en esta vista.
+                    </div>`;
                 return;
             }
-            users = [...DEFAULT_USERS];
+
+            const stages = ['Por crear', 'Por mezclar', 'Por analizar', 'Por masterizar', 'Lista'];
+            listEl.innerHTML = filtered.map(t => {
+                const currentStage = t.stage || (t.done ? 'Lista' : 'Por crear');
+                return `
+                    <article class="glass-card p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${t.done ? 'opacity-55' : ''}">
+                        <div class="flex items-start gap-3 min-w-0 flex-1">
+                            <button type="button" onclick="window.toggleTask('${t.id}')"
+                                class="mt-0.5 w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition ${
+                                    t.done ? 'bg-emerald-500 border-emerald-500 text-black' : 'border-zinc-700 text-transparent hover:border-sky-400'
+                                }">
+                                <i class="fas fa-check text-[10px]"></i>
+                            </button>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    ${t.project ? `<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(t.project)}</span>` : ''}
+                                    <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border ${priorityClass(t.priority)}">${escapeHtml(t.priority || 'Media')}</span>
+                                    <span class="text-[9px] font-bold uppercase text-zinc-500">${escapeHtml(t.category || 'Pista')}</span>
+                                </div>
+                                <h3 class="text-sm font-bold text-white mt-1 ${t.done ? 'line-through text-zinc-400' : ''}">${escapeHtml(t.text)}</h3>
+                                <p class="text-[10px] text-zinc-500 mt-0.5">${escapeHtml(t.date || '')}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <select onchange="window.updateTaskStage('${t.id}', this.value)"
+                                class="bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-2.5 py-2 text-[10px] font-bold text-white outline-none">
+                                ${stages.map(s => `<option value="${s}" ${currentStage === s ? 'selected' : ''}>${s}</option>`).join('')}
+                            </select>
+                            <button type="button" onclick="window.deleteTask('${t.id}')" title="Eliminar"
+                                class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-red-400 flex items-center justify-center transition">
+                                <i class="fas fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        window.updateTaskStage = async (id, stage) => {
+            const t = tasks.find(x => x.id === id);
+            if (!t) return;
+            t.stage = stage;
+            t.done = stage === 'Lista';
+            saveTasks();
             render();
-            showToast('Demo restaurada');
-        });
-
-        els.btnLogin.addEventListener('click', async () => {
-            const email = els.authEmail.value.trim().toLowerCase();
-            const pass = els.authPass.value;
-            setAuthError('');
-            if (!email || !pass) return setAuthError('Ingresa tu correo y contraseña.');
-            if (email !== ADMIN_EMAIL) return setAuthError(`Solo ${ADMIN_EMAIL} tiene permiso de administrador.`);
-
-            els.btnLogin.disabled = true;
-            els.btnLogin.textContent = 'Verificando...';
-
-            clearLoginTimeout();
-            loginTimeoutTimer = setTimeout(() => {
-                resetLoginButton();
-                setAuthError('Tiempo de espera agotado al contactar Firebase Auth. Revisa tu conexión o dominios autorizados.');
-            }, 12000);
-
-            try {
-                await signInWithEmailAndPassword(auth, email, pass);
-            } catch (err) {
-                console.error('Error login Firebase:', err);
-                const code = err?.code || 'auth/error';
-                const friendly = code === 'auth/invalid-credential' || code === 'auth/wrong-password'
-                    ? 'Correo o contraseña incorrectos.'
-                    : code === 'auth/user-not-found'
-                        ? 'Ese correo no existe en Firebase Authentication.'
-                        : code === 'auth/network-request-failed'
-                            ? 'Sin conexión a red al intentar entrar.'
-                            : `No se pudo iniciar sesión (${code}): ${err?.message || ''}`;
-                setAuthError(friendly);
-            } finally {
-                resetLoginButton();
-            }
-        });
-
-        els.btnDiag.addEventListener('click', async () => {
-            setAuthError('Probando conexión con Firebase Auth...');
-            try {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 7000);
-                const res = await fetch(
-                    `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${firebaseConfig.apiKey}`,
-                    {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ email: 'check@example.com', password: 'invalid', returnSecureToken: true }),
-                        signal: controller.signal
-                    }
-                );
-                clearTimeout(timer);
-                const data = await res.json().catch(() => ({}));
-                const msg = data?.error?.message || `HTTP ${res.status}`;
-                setAuthError(`Conexión OK con Google Auth. Respuesta: ${msg} (Host: ${window.location.hostname || 'local'})`);
-            } catch (err) {
-                setAuthError(`Fallo de red hacia Firebase Auth: ${err?.name || 'Error'} (${window.location.hostname || 'local'}).`);
-            }
-        });
-
-        els.btnSandbox.addEventListener('click', () => {
-            stopFirestoreListener();
-            isSandbox = true;
-            users = [...DEFAULT_USERS];
-            els.authGate.classList.add('hidden');
-            els.adminContent.classList.remove('hidden');
-            setBadge('Sandbox Local', false);
-            render();
-            showToast('Maqueta local activa');
-        });
-
-        els.btnLogout.addEventListener('click', async () => {
-            stopFirestoreListener();
-            isSandbox = false;
-            try { await signOut(auth); } catch (_) {}
-            els.adminContent.classList.add('hidden');
-            els.authGate.classList.remove('hidden');
-            setBadge('Desconectado', false);
-        });
-
-        els.search.addEventListener('input', render);
-
-        onAuthStateChanged(auth, async (user) => {
-            if (!user) {
-                resetLoginButton();
-                if (!isSandbox) {
-                    stopFirestoreListener();
-                    els.adminContent.classList.add('hidden');
-                    els.authGate.classList.remove('hidden');
-                    setBadge('Sin Sesión', false);
+            if (isCloudOnline) {
+                try {
+                    await updateDoc(doc(db, TASKS_COLLECTION, id), {
+                        stage: t.stage,
+                        done: t.done,
+                        updatedAt: serverTimestamp()
+                    });
+                } catch (err) {
+                    console.error('Error actualizando etapa en Firestore:', err);
                 }
+            }
+        };
+
+        window.toggleTask = async (id) => {
+            const t = tasks.find(x => x.id === id);
+            if (!t) return;
+            t.done = !t.done;
+            t.stage = t.done ? 'Lista' : (t.stage === 'Lista' ? 'Por crear' : (t.stage || 'Por crear'));
+            saveTasks();
+            render();
+            if (isCloudOnline) {
+                try {
+                    await updateDoc(doc(db, TASKS_COLLECTION, id), {
+                        done: t.done,
+                        stage: t.stage,
+                        updatedAt: serverTimestamp()
+                    });
+                } catch (err) {
+                    console.error('Error actualizando estado en Firestore:', err);
+                }
+            }
+        };
+
+        window.deleteTask = async (id) => {
+            tasks = tasks.filter(x => x.id !== id);
+            saveTasks();
+            render();
+            showToast('Tarea eliminada');
+            if (isCloudOnline) {
+                try {
+                    await deleteDoc(doc(db, TASKS_COLLECTION, id));
+                } catch (err) {
+                    console.error('Error eliminando en Firestore:', err);
+                }
+            }
+        };
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const project = projectInput.value.trim();
+            const count = Math.max(1, Math.min(30, parseInt(countInput.value, 10) || 1));
+            const stage = stageSelect.value;
+            const rawText = textInput.value.trim();
+
+            if (!rawText && !project) {
+                showToast('Escribe el nombre del EP o de la pista');
                 return;
             }
 
-            const email = (user.email || '').toLowerCase();
-            if (email !== ADMIN_EMAIL) {
-                resetLoginButton();
-                stopFirestoreListener();
-                try { await signOut(auth); } catch (_) {}
-                els.adminContent.classList.add('hidden');
-                els.authGate.classList.remove('hidden');
-                setAuthError(`Acceso denegado: usa ${ADMIN_EMAIL}.`);
-                setBadge('Denegado', false);
-                return;
+            const dateStr = new Date().toLocaleDateString('es-VE');
+            const nowMs = Date.now();
+            const newItems = [];
+            for (let i = 1; i <= count; i++) {
+                const label = count > 1
+                    ? `${rawText || (project ? `Pista ${i} - ${project}` : `Pista ${i}`)}${rawText ? ` #${i}` : ''}`
+                    : (rawText || `Pista 1 - ${project}`);
+                newItems.push({
+                    id: 't_' + nowMs + '_' + i,
+                    project,
+                    text: label,
+                    category: catSelect.value,
+                    stage,
+                    priority: prioritySelect.value,
+                    done: stage === 'Lista',
+                    date: dateStr,
+                    createdAtMs: nowMs + (count - i)
+                });
             }
 
-            resetLoginButton();
-            isSandbox = false;
-            setAuthError('');
-            els.authGate.classList.add('hidden');
-            els.adminContent.classList.remove('hidden');
-            startFirestoreListener();
+            tasks = [...newItems, ...tasks];
+            textInput.value = '';
+            countInput.value = '1';
+            saveTasks();
+            render();
+            showToast(count > 1 ? `${count} pistas agregadas` : 'Pendiente agregado');
+
+            if (isCloudOnline) {
+                try {
+                    await Promise.all(newItems.map(item =>
+                        setDoc(doc(db, TASKS_COLLECTION, item.id), {
+                            ...item,
+                            createdAt: serverTimestamp(),
+                            updatedAt: serverTimestamp()
+                        }, { merge: true })
+                    ));
+                } catch (err) {
+                    console.error('Error guardando en Firestore:', err);
+                    showToast('Guardado local (sin permiso en nube)');
+                }
+            }
         });
+
+        document.querySelectorAll('.btn-filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+                filter = btn.dataset.filter || 'todas';
+                document.querySelectorAll('.btn-filter').forEach(b => {
+                    b.className = b === btn
+                        ? 'btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase bg-sky-500 text-black'
+                        : 'btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase text-zinc-400 hover:text-white';
+                });
+                render();
+            });
+        });
+
+        document.getElementById('btn-clear-done').addEventListener('click', async () => {
+            const doneIds = tasks.filter(t => t.done).map(t => t.id);
+            tasks = tasks.filter(t => !t.done);
+            saveTasks();
+            render();
+            showToast('Completadas limpiadas');
+            if (isCloudOnline && doneIds.length > 0) {
+                try {
+                    await Promise.all(doneIds.map(id => deleteDoc(doc(db, TASKS_COLLECTION, id))));
+                } catch (err) {
+                    console.error('Error limpiando completadas en Firestore:', err);
+                }
+            }
+        });
+
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'respaldo-tareas-jaddy.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Respaldo JSON descargado');
+        });
+
+        document.getElementById('input-import-json').addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async () => {
+                try {
+                    const imported = JSON.parse(String(reader.result || '[]'));
+                    if (Array.isArray(imported)) {
+                        tasks = imported;
+                        saveTasks();
+                        render();
+                        showToast('Respaldo restaurado');
+                    }
+                } catch (_) {
+                    showToast('Archivo JSON inválido');
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        loadTasks();
+        render();
+
+        // Conexión en tiempo real con Firestore (jaddy-estudio / tareas_produccion)
+        signInAnonymously(auth)
+            .then(() => {
+                onSnapshot(collection(db, TASKS_COLLECTION), (snap) => {
+                    isCloudOnline = true;
+                    setCloudBadge('Nube OK', true);
+                    if (!snap.empty) {
+                        const cloudTasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                        cloudTasks.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                        tasks = cloudTasks;
+                        saveTasks();
+                        render();
+                    }
+                }, (err) => {
+                    console.error('Error escuchando tareas_produccion:', err);
+                    isCloudOnline = false;
+                    setCloudBadge('Solo Local', false);
+                });
+            })
+            .catch((err) => {
+                console.error('Error auth anónima en tareas:', err);
+                isCloudOnline = false;
+                setCloudBadge('Solo Local', false);
+            });
     </script>
 </body>
 </html>
