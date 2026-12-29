@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Metas de Ahorro - Jaddy INC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top right, #0f2922 0%, #050707 50%, #020202 100%);
+            color: #e4e4e7;
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(13, 18, 17, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(16px);
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8 pb-24">
+    <div class="max-w-4xl mx-auto space-y-6">
+        <!-- Encabezado -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
+            <div class="flex items-center gap-3">
+                <a href="./tareas.html"
+                    class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-emerald-300 hover:bg-white/10 transition">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black italic uppercase tracking-tight text-white">
+                        Metas de <span class="text-emerald-400">Ahorro</span>
+                    </h1>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+                        Simulador por día, perfume, pista o semana • metas-ahorro.html
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="./devocional.html"
+                    class="px-3 py-1.5 rounded-full bg-violet-500/15 border border-violet-500/35 text-violet-300 text-[9px] font-black uppercase tracking-wider">
+                    Devocional
+                </a>
+                <span id="cloud-badge" class="text-[9px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-white/5 text-zinc-400 border border-white/10">
+                    Local
+                </span>
+            </div>
+        </header>
+
+        <!-- Simulador y Creador de Meta -->
+        <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xs font-black uppercase tracking-widest text-emerald-300 flex items-center gap-2">
+                    <i class="fas fa-calculator"></i> Simulador de Ahorro
+                </h2>
+                <button id="btn-fix-goal-accents" type="button"
+                    class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-200 text-[9px] font-black uppercase">
+                    <i class="fas fa-spell-check mr-1"></i> Corregir Acentos
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Nombre de la meta</label>
+                    <input id="goal-name" type="text" spellcheck="true" lang="es" placeholder="Ej: Cabina de grabación"
+                        class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                </div>
+                <div>
+                    <label class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Monto objetivo ($)</label>
+                    <input id="goal-target" type="number" min="1" step="0.01" value="1500"
+                        class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                </div>
+                <div>
+                    <label class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Ya ahorrado ($)</label>
+                    <input id="goal-saved" type="number" min="0" step="0.01" value="0"
+                        class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Método de ahorro</label>
+                    <select id="goal-method"
+                        class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                        <option value="daily">Monto fijo por día</option>
+                        <option value="perfume">Por cada perfume vendido</option>
+                        <option value="beat">Por cada pista / licencia vendida</option>
+                        <option value="weekly">Monto fijo por semana</option>
+                    </select>
+                </div>
+                <div>
+                    <label id="lbl-unit-amount" class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Ahorro por día ($)</label>
+                    <input id="goal-unit-amount" type="number" min="0" step="0.01" value="5"
+                        class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-emerald-300 font-bold outline-none">
+                </div>
+                <div>
+                    <label id="lbl-volume" class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Días del período</label>
+                    <input id="goal-volume" type="number" min="1" step="1" value="30"
+                        class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                </div>
+            </div>
+
+            <!-- Proyección en vivo -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div class="bg-black/50 border border-emerald-500/25 rounded-2xl p-4">
+                    <p class="text-[9px] font-black uppercase text-zinc-400">Proyección en período</p>
+                    <p id="sim-projected" class="text-2xl font-black text-emerald-400 italic mt-1">$150.00</p>
+                </div>
+                <div class="bg-black/50 border border-white/10 rounded-2xl p-4">
+                    <p class="text-[9px] font-black uppercase text-zinc-400">Total estimado</p>
+                    <p id="sim-total" class="text-2xl font-black text-white italic mt-1">$150.00</p>
+                </div>
+                <div class="bg-black/50 border border-white/10 rounded-2xl p-4">
+                    <p class="text-[9px] font-black uppercase text-zinc-400">Unidades para meta</p>
+                    <p id="sim-units-needed" class="text-2xl font-black text-amber-300 italic mt-1">300</p>
+                </div>
+            </div>
+
+            <button id="btn-save-goal" type="button"
+                class="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-black uppercase text-xs tracking-widest py-3.5 rounded-xl transition">
+                <i class="fas fa-plus mr-1"></i> Guardar Meta de Ahorro
+            </button>
+        </section>
+
+        <!-- Metas guardadas -->
+        <section class="space-y-3">
+            <h2 class="text-xs font-black uppercase tracking-widest text-zinc-400">
+                Mis Metas Guardadas (<span id="goals-count">0</span>)
+            </h2>
+            <div id="goals-list" class="space-y-3"></div>
+        </section>
+    </div>
+
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-zinc-900 border border-emerald-400/50 text-white text-[11px] font-bold px-5 py-2.5 rounded-full shadow-2xl z-50">
+        <span id="toast-msg">Guardado</span>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDIaAvpJZrJjQUKsh6KGD7gALJNskto8A8",
+            authDomain: "jaddy-estudio.firebaseapp.com",
+            projectId: "jaddy-estudio",
+            storageBucket: "jaddy-estudio.firebasestorage.app",
+            messagingSenderId: "968903268866",
+            appId: "1:968903268866:web:e2b6895e8acff18178e51b",
+            measurementId: "G-SBBXXDD3TV"
+        };
+
+        const COLLECTION_NAME = 'metas_ahorro';
+        const STORAGE_KEY = 'jaddy_metas_ahorro_v1';
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let goals = [];
+        let isCloudOnline = false;
+        let toastTimer = null;
+
+        const els = {
+            name: document.getElementById('goal-name'),
+            target: document.getElementById('goal-target'),
+            saved: document.getElementById('goal-saved'),
+            method: document.getElementById('goal-method'),
+            unitAmount: document.getElementById('goal-unit-amount'),
+            volume: document.getElementById('goal-volume'),
+            lblUnit: document.getElementById('lbl-unit-amount'),
+            lblVol: document.getElementById('lbl-volume'),
+            simProj: document.getElementById('sim-projected'),
+            simTotal: document.getElementById('sim-total'),
+            simUnits: document.getElementById('sim-units-needed'),
+            list: document.getElementById('goals-list'),
+            count: document.getElementById('goals-count'),
+            cloud: document.getElementById('cloud-badge'),
+            toast: document.getElementById('toast'),
+            toastMsg: document.getElementById('toast-msg')
+        };
+
+        function showToast(msg) {
+            els.toastMsg.textContent = msg;
+            els.toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => els.toast.classList.add('hidden'), 2400);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function saveLocal() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(goals)); } catch (_) {}
+        }
+
+        function loadLocal() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) goals = parsed;
+                }
+            } catch (_) {}
+        }
+
+        function methodLabels(method) {
+            if (method === 'perfume') return { unit: 'Ahorro por perfume ($)', vol: 'Perfumes estimados', noun: 'perfumes' };
+            if (method === 'beat') return { unit: 'Ahorro por pista ($)', vol: 'Pistas estimadas', noun: 'pistas' };
+            if (method === 'weekly') return { unit: 'Ahorro por semana ($)', vol: 'Semanas', noun: 'semanas' };
+            return { unit: 'Ahorro por día ($)', vol: 'Días', noun: 'días' };
+        }
+
+        function updateSim() {
+            const labels = methodLabels(els.method.value);
+            els.lblUnit.textContent = labels.unit;
+            els.lblVol.textContent = labels.vol;
+
+            const target = Math.max(0, parseFloat(els.target.value) || 0);
+            const saved = Math.max(0, parseFloat(els.saved.value) || 0);
+            const unitAmt = Math.max(0, parseFloat(els.unitAmount.value) || 0);
+            const vol = Math.max(1, parseInt(els.volume.value, 10) || 1);
+
+            const projected = unitAmt * vol;
+            const total = saved + projected;
+            const remaining = Math.max(0, target - saved);
+            const unitsNeeded = unitAmt > 0 ? Math.ceil(remaining / unitAmt) : 0;
+
+            els.simProj.textContent = `$${projected.toFixed(2)}`;
+            els.simTotal.textContent = `$${total.toFixed(2)}`;
+            els.simUnits.textContent = unitAmt > 0 ? `${unitsNeeded} ${labels.noun}` : '—';
+        }
+
+        ['target', 'saved', 'method', 'unitAmount', 'volume'].forEach(k => {
+            els[k].addEventListener('input', updateSim);
+            els[k].addEventListener('change', updateSim);
+        });
+
+        document.getElementById('btn-fix-goal-accents').addEventListener('click', () => {
+            const map = { grabacion: 'grabación', estudio: 'estudio', musica: 'música', vehiculo: 'vehículo', inversion: 'inversión' };
+            els.name.value = els.name.value.replace(/\b([a-záéíóúñü]+)\b/gi, (m, w) => map[w.toLowerCase()] || m);
+            showToast('Acentos revisados');
+        });
+
+        document.getElementById('btn-save-goal').addEventListener('click', async () => {
+            const name = els.name.value.trim() || 'Meta sin nombre';
+            const target = Math.max(1, parseFloat(els.target.value) || 0);
+            const saved = Math.max(0, parseFloat(els.saved.value) || 0);
+            const method = els.method.value;
+            const unitAmount = Math.max(0, parseFloat(els.unitAmount.value) || 0);
+            const volume = Math.max(1, parseInt(els.volume.value, 10) || 1);
+
+            const goal = {
+                id: 'goal_' + Date.now(),
+                name,
+                target,
+                saved,
+                method,
+                unitAmount,
+                volume,
+                createdAtMs: Date.now()
+            };
+
+            goals.unshift(goal);
+            saveLocal();
+            renderGoals();
+            els.name.value = '';
+            showToast('Meta guardada');
+
+            if (isCloudOnline) {
+                try {
+                    await setDoc(doc(db, COLLECTION_NAME, goal.id), { ...goal, updatedAt: serverTimestamp() }, { merge: true });
+                } catch (err) {
+                    console.error('Error guardando meta en Firestore:', err);
+                }
+            }
+        });
+
+        window.addDeposit = async (id) => {
+            const g = goals.find(x => x.id === id);
+            if (!g || g.unitAmount <= 0) return;
+            g.saved = Number((g.saved + g.unitAmount).toFixed(2));
+            saveLocal();
+            renderGoals();
+            showToast(`+$${g.unitAmount.toFixed(2)} abonados`);
+            if (isCloudOnline) {
+                try { await setDoc(doc(db, COLLECTION_NAME, id), { saved: g.saved, updatedAt: serverTimestamp() }, { merge: true }); } catch (_) {}
+            }
+        };
+
+        window.deleteGoal = async (id) => {
+            goals = goals.filter(x => x.id !== id);
+            saveLocal();
+            renderGoals();
+            showToast('Meta eliminada');
+            if (isCloudOnline) {
+                try { await deleteDoc(doc(db, COLLECTION_NAME, id)); } catch (_) {}
+            }
+        };
+
+        function renderGoals() {
+            els.count.textContent = String(goals.length);
+            if (goals.length === 0) {
+                els.list.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-zinc-500 text-xs font-bold uppercase border-dashed border-white/10">Aún no has guardado metas de ahorro.</div>`;
+                return;
+            }
+
+            els.list.innerHTML = goals.map(g => {
+                const pct = Math.min(100, Math.round(((g.saved || 0) / Math.max(1, g.target || 1)) * 100));
+                const labels = methodLabels(g.method);
+                return `
+                    <article class="glass-card rounded-2xl p-5 space-y-3">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div>
+                                <h3 class="text-base font-black text-white">${escapeHtml(g.name)}</h3>
+                                <p class="text-[11px] text-emerald-300 font-bold">$${Number(g.saved || 0).toFixed(2)} / $${Number(g.target || 0).toFixed(2)} (${pct}%) • $${Number(g.unitAmount || 0).toFixed(2)} por ${labels.noun.slice(0, -1)}</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="window.addDeposit('${g.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-black text-[10px] font-black uppercase">
+                                    +$${Number(g.unitAmount || 0).toFixed(0)} Abonar
+                                </button>
+                                <button type="button" onclick="window.deleteGoal('${g.id}')" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 flex items-center justify-center">
+                                    <i class="fas fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="w-full h-2.5 bg-black/70 rounded-full overflow-hidden border border-white/10">
+                            <div class="h-full bg-emerald-400 transition-all" style="width:${pct}%"></div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        updateSim();
+        loadLocal();
+        renderGoals();
+
+        signInAnonymously(auth)
+            .then(() => {
+                onSnapshot(collection(db, COLLECTION_NAME), (snap) => {
+                    isCloudOnline = true;
+                    els.cloud.textContent = 'Nube OK';
+                    els.cloud.className = 'text-[9px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+                    if (!snap.empty) {
+                        goals = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                        saveLocal();
+                        renderGoals();
+                    }
+                }, () => {
+                    isCloudOnline = false;
+                    els.cloud.textContent = 'Local';
+                });
+            })
+            .catch(() => {
+                isCloudOnline = false;
+                els.cloud.textContent = 'Local';
+            });
+    </script>
+</body>
+</html>
