@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Jaddy INC | Business Suite</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -50,27 +53,36 @@
                     <i data-lucide="layout-dashboard" class="text-black w-6 h-6"></i>
                 </div>
                 <h1 class="text-2xl font-black italic uppercase tracking-tighter">Jaddy <span class="text-orange-500">INC</span></h1>
+                <span class="text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30">v2026.12.28-b</span>
             </div>
             <p class="text-neutral-500 text-[10px] font-bold uppercase tracking-[0.3em]">Business & Production Management Suite</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-            <a href="jaddy-inc.html" class="bg-orange-500 text-black font-black uppercase text-[10px] tracking-widest px-4 py-2.5 rounded-xl hover:bg-white transition-all flex items-center gap-2">
+            <a href="./jaddy-inc.html" class="bg-orange-500 text-black font-black uppercase text-[10px] tracking-widest px-4 py-2.5 rounded-xl hover:bg-white transition-all flex items-center gap-2">
                 <i data-lucide="shield-check" class="w-4 h-4"></i>
                 Panel Gestor de Ventas
             </a>
-            <a href="jaddy-inc.html" class="bg-amber-500/15 text-amber-400 border border-amber-500/40 font-black uppercase text-[10px] tracking-widest px-4 py-2.5 rounded-xl hover:bg-amber-500 hover:text-black transition-all flex items-center gap-2">
+            <a href="./jaddy-inc.html" class="bg-amber-500/15 text-amber-400 border border-amber-500/40 font-black uppercase text-[10px] tracking-widest px-4 py-2.5 rounded-xl hover:bg-amber-500 hover:text-black transition-all flex items-center gap-2">
                 <i data-lucide="external-link" class="w-4 h-4"></i>
                 Acceso Jaddy INC
             </a>
-            <a href="notas.html" class="bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-black uppercase text-[10px] tracking-widest px-4 py-2.5 rounded-xl hover:bg-emerald-400 hover:text-black transition-all flex items-center gap-2">
+            <a href="./notas.html" class="bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-black uppercase text-[10px] tracking-widest px-4 py-2.5 rounded-xl hover:bg-emerald-400 hover:text-black transition-all flex items-center gap-2">
                 <i data-lucide="mic" class="w-4 h-4"></i>
                 Notas Canciones
             </a>
-            <a href="admin-jaddy.html" class="bg-amber-400 text-black font-black uppercase text-[10px] tracking-widest px-4 py-2.5 rounded-xl hover:bg-white transition-all flex items-center gap-2">
+            <a href="./tareas.html" class="bg-sky-500/15 text-sky-300 border border-sky-500/40 font-black uppercase text-[10px] tracking-widest px-4 py-2.5 rounded-xl hover:bg-sky-400 hover:text-black transition-all flex items-center gap-2">
+                <i data-lucide="check-square" class="w-4 h-4"></i>
+                Tareas / Proyectos
+            </a>
+            <a href="./admin-jaddy.html" class="bg-amber-400 text-black font-black uppercase text-[10px] tracking-widest px-4 py-2.5 rounded-xl hover:bg-white transition-all flex items-center gap-2">
                 <i data-lucide="user-cog" class="w-4 h-4"></i>
                 Admin Jaddy
             </a>
+            <button id="btn-force-reload" type="button" class="bg-white/10 hover:bg-white/20 text-white border border-white/15 font-black uppercase text-[10px] tracking-widest px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5">
+                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                Forzar Actualización
+            </button>
             <div class="bg-white/5 px-4 py-2 rounded-xl border border-white/10">
                 <p class="text-[8px] text-neutral-500 font-bold uppercase tracking-widest">Estado del Sistema</p>
                 <p id="system-status" class="text-[10px] font-black text-green-500 uppercase">● Online / Sincronizado</p>
@@ -103,7 +115,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
 
                 <!-- PANEL GESTOR DE VENTAS -->
-                <a href="jaddy-inc.html" class="card-module p-6 rounded-[2rem] group border-orange-500/40 shadow-[0_0_20px_rgba(234,88,12,0.05)]">
+                <a href="./jaddy-inc.html" class="card-module p-6 rounded-[2rem] group border-orange-500/40 shadow-[0_0_20px_rgba(234,88,12,0.05)]">
                     <div class="w-12 h-12 bg-orange-600 rounded-2xl flex items-center justify-center text-black mb-6 shadow-lg shadow-orange-500/20">
                         <i data-lucide="shield-check" class="w-6 h-6"></i>
                     </div>
@@ -195,6 +207,11 @@
 
     <script>
         lucide.createIcons();
+        document.getElementById('btn-force-reload')?.addEventListener('click', () => {
+            const url = new URL(window.location.href);
+            url.searchParams.set('v', Date.now().toString());
+            window.location.replace(url.toString());
+        });
     </script>
 </body>
 </html>
