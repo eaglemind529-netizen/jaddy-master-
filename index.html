@@ -2,216 +2,483 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    <title>Jaddy INC | Business Suite</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tareas y Proyectos - Jaddy INC</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background: #020202;
-            color: #fff;
-            min-height: 100vh;
-        }
-        .card-module {
-            background: linear-gradient(145deg, #0f0f0f 0%, #050505 100%);
-            border: 1px solid rgba(255,255,255,0.05);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .card-module:hover {
-            border-color: #ea580c;
-            transform: translateY(-5px);
-            box-shadow: 0 15px 30px rgba(234, 88, 12, 0.1);
-        }
-        .dept-title {
-            position: relative;
-            padding-left: 15px;
-        }
-        .dept-title::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 25%;
-            height: 50%;
-            width: 3px;
-            background: #ea580c;
-            border-radius: 10px;
-        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #020202; color: #e4e4e7; }
+        .glass-card { background: linear-gradient(145deg, #0f0f0f 0%, #070707 100%); border: 1px solid rgba(255,255,255,0.07); }
     </style>
 </head>
-<body class="p-6 md:p-10 bg-[#020202] text-white">
-
-    <!-- HEADER EMPRESARIAL -->
-    <header class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
-        <div>
-            <div class="flex items-center gap-3 mb-2">
-                <div class="w-10 h-10 bg-orange-600 rounded-xl flex items-center justify-center">
-                    <i data-lucide="layout-dashboard" class="text-black w-6 h-6"></i>
+<body class="min-h-screen p-4 sm:p-8 pb-20">
+    <div class="max-w-4xl mx-auto space-y-6">
+        <!-- Encabezado -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-900 pb-5">
+            <div class="flex items-center gap-3">
+                <a href="./index.html" class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-sky-400 hover:bg-zinc-800 transition">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <div>
+                    <h1 class="text-xl font-black italic uppercase tracking-tight text-white">
+                        Tareas y <span class="text-sky-400">Proyectos</span>
+                    </h1>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+                        Control de EPs, Pistas y Pendientes • tareas.html
+                    </p>
                 </div>
-                <h1 class="text-2xl font-black italic uppercase tracking-tighter">Jaddy <span class="text-orange-500">INC</span></h1>
-                <span class="text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30">v2026.12.28-b</span>
             </div>
-            <p class="text-neutral-500 text-[10px] font-bold uppercase tracking-[0.3em]">Business & Production Management Suite</p>
-        </div>
 
-        <div class="flex flex-wrap items-center gap-3">
-            <a href="./jaddy-inc.html" class="bg-orange-500 text-black font-black uppercase text-[10px] tracking-widest px-4 py-2.5 rounded-xl hover:bg-white transition-all flex items-center gap-2">
-                <i data-lucide="shield-check" class="w-4 h-4"></i>
-                Panel Gestor de Ventas
-            </a>
-            <a href="./jaddy-inc.html" class="bg-amber-500/15 text-amber-400 border border-amber-500/40 font-black uppercase text-[10px] tracking-widest px-4 py-2.5 rounded-xl hover:bg-amber-500 hover:text-black transition-all flex items-center gap-2">
-                <i data-lucide="external-link" class="w-4 h-4"></i>
-                Acceso Jaddy INC
-            </a>
-            <a href="./notas.html" class="bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-black uppercase text-[10px] tracking-widest px-4 py-2.5 rounded-xl hover:bg-emerald-400 hover:text-black transition-all flex items-center gap-2">
-                <i data-lucide="mic" class="w-4 h-4"></i>
-                Notas Canciones
-            </a>
-            <a href="./tareas.html" class="bg-sky-500/15 text-sky-300 border border-sky-500/40 font-black uppercase text-[10px] tracking-widest px-4 py-2.5 rounded-xl hover:bg-sky-400 hover:text-black transition-all flex items-center gap-2">
-                <i data-lucide="check-square" class="w-4 h-4"></i>
-                Tareas / Proyectos
-            </a>
-            <a href="./admin-jaddy.html" class="bg-amber-400 text-black font-black uppercase text-[10px] tracking-widest px-4 py-2.5 rounded-xl hover:bg-white transition-all flex items-center gap-2">
-                <i data-lucide="user-cog" class="w-4 h-4"></i>
-                Admin Jaddy
-            </a>
-            <button id="btn-force-reload" type="button" class="bg-white/10 hover:bg-white/20 text-white border border-white/15 font-black uppercase text-[10px] tracking-widest px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5">
-                <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
-                Forzar Actualización
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="./devocional.html"
+                    class="px-3 py-1.5 rounded-full bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/35 text-violet-300 text-[9px] font-black uppercase tracking-wider transition flex items-center gap-1.5">
+                    <i class="fas fa-book-open"></i> Devocional y Oraciones
+                </a>
+                <span id="counter-pending" class="text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30">
+                    0 pendientes
+                </span>
+                <span id="cloud-status" class="text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-800">
+                    Conectando...
+                </span>
+                <button id="btn-export-json" type="button" title="Descargar respaldo"
+                    class="px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-[9px] font-black uppercase tracking-wider transition">
+                    <i class="fas fa-download mr-1"></i> Respaldar
+                </button>
+                <label class="cursor-pointer px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-[9px] font-black uppercase tracking-wider transition">
+                    <i class="fas fa-upload mr-1"></i> Restaurar
+                    <input id="input-import-json" type="file" accept=".json,application/json" class="hidden">
+                </label>
+            </div>
+        </header>
+
+        <!-- Formulario para agregar Pista o EP completo -->
+        <section class="glass-card rounded-3xl p-5 sm:p-6">
+            <form id="task-form" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-5">
+                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">EP / Proyecto / Artista (Opcional)</label>
+                        <input id="task-project" type="text" placeholder="Ej: EP Verano - Carlos"
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Cant. Pistas</label>
+                        <input id="task-count" type="number" min="1" max="30" value="1"
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-sky-300 font-bold outline-none">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Etapa Inicial</label>
+                        <select id="task-stage"
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                            <option value="Por crear">Por crear</option>
+                            <option value="Por mezclar">Por mezclar</option>
+                            <option value="Por analizar">Por analizar</option>
+                            <option value="Por masterizar">Por masterizar</option>
+                            <option value="Lista">Lista</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-6">
+                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Nombre de la pista o tarea</label>
+                        <input id="task-text" type="text" placeholder="Ej: Beat Trap oscuro o Mezcla voz..."
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Categoría</label>
+                        <select id="task-cat"
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                            <option value="Pista">Pista</option>
+                            <option value="Proyecto">Proyecto</option>
+                            <option value="Mezcla / Master">Mezcla / Master</option>
+                            <option value="Cliente / Venta">Cliente / Venta</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Prioridad</label>
+                        <select id="task-priority"
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                            <option value="Alta">Alta</option>
+                            <option value="Media" selected>Media</option>
+                            <option value="Baja">Baja</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-sky-500 hover:bg-sky-400 text-black font-black uppercase text-xs tracking-widest py-3 rounded-xl transition flex items-center justify-center gap-2">
+                    <i class="fas fa-plus"></i> Agregar Pendiente / EP
+                </button>
+            </form>
+        </section>
+
+        <!-- Filtros -->
+        <section class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 bg-zinc-900 p-1 rounded-2xl border border-zinc-800">
+                <button type="button" data-filter="todas" class="btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase bg-sky-500 text-black">Todas</button>
+                <button type="button" data-filter="pendientes" class="btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase text-zinc-400 hover:text-white">Pendientes</button>
+                <button type="button" data-filter="listas" class="btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase text-zinc-400 hover:text-white">Listas</button>
+            </div>
+            <button id="btn-clear-done" type="button"
+                class="text-[10px] font-black uppercase tracking-wider text-zinc-500 hover:text-red-400 transition">
+                <i class="fas fa-broom mr-1"></i> Limpiar completadas
             </button>
-            <div class="bg-white/5 px-4 py-2 rounded-xl border border-white/10">
-                <p class="text-[8px] text-neutral-500 font-bold uppercase tracking-widest">Estado del Sistema</p>
-                <p id="system-status" class="text-[10px] font-black text-green-500 uppercase">● Online / Sincronizado</p>
-            </div>
-        </div>
-    </header>
-
-    <main class="max-w-6xl mx-auto space-y-12">
-
-        <!-- SECCIÓN 1: FINANZAS Y RENTABILIDAD -->
-        <section>
-            <h2 class="dept-title text-xs font-black uppercase tracking-widest text-neutral-400 mb-6">Finanzas y Reportes Globales</h2>
-            <div class="card-module p-8 rounded-[2.5rem] flex flex-col md:flex-row items-center gap-8 border-orange-500/30">
-                <div class="w-20 h-20 bg-orange-500/10 rounded-3xl flex items-center justify-center text-orange-500">
-                    <i data-lucide="trending-up" class="w-10 h-10"></i>
-                </div>
-                <div class="flex-1 text-center md:text-left">
-                    <h3 class="text-xl font-black italic uppercase mb-2">Panel Jaddy CORE</h3>
-                    <p class="text-neutral-500 text-sm max-w-md">Control de rentabilidad, ingresos de todas tus Apps y registro de gastos operativos.</p>
-                </div>
-                <a href="./admin-core.html" class="px-8 py-4 bg-orange-500 text-black font-black uppercase text-[10px] tracking-widest rounded-2xl hover:bg-white transition-all shadow-lg shadow-orange-500/20 text-center">
-                    Abrir Dashboard Core
-                </a>
-            </div>
         </section>
 
-        <!-- SECCIÓN 2: PRODUCCIÓN Y VENTAS -->
-        <section>
-            <h2 class="dept-title text-xs font-black uppercase tracking-widest text-neutral-400 mb-6">Operaciones y Marketplace</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Lista de Tareas y Pistas -->
+        <section id="tasks-list" class="space-y-3"></section>
+    </div>
 
-                <!-- PANEL GESTOR DE VENTAS -->
-                <a href="./jaddy-inc.html" class="card-module p-6 rounded-[2rem] group border-orange-500/40 shadow-[0_0_20px_rgba(234,88,12,0.05)]">
-                    <div class="w-12 h-12 bg-orange-600 rounded-2xl flex items-center justify-center text-black mb-6 shadow-lg shadow-orange-500/20">
-                        <i data-lucide="shield-check" class="w-6 h-6"></i>
-                    </div>
-                    <h3 class="text-lg font-black italic uppercase mb-2">Panel Gestor de Ventas</h3>
-                    <p class="text-neutral-500 text-[10px] leading-relaxed mb-6">Activa, bloquea y administra los accesos de vendedores y comercios afiliados.</p>
-                    <span class="text-orange-500 text-[10px] font-black uppercase tracking-widest flex items-center gap-2">Administrar Accesos <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
-                </a>
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-zinc-900 border border-sky-400/50 text-white text-[11px] font-bold px-5 py-2.5 rounded-full shadow-2xl z-50">
+        <span id="toast-msg">Guardado</span>
+    </div>
 
-                <!-- CONTROL DE ARTISTAS Y CÓDIGOS -->
-                <a href="./artists-control.html" class="card-module p-6 rounded-[2rem] group border-amber-500/40 shadow-[0_0_20px_rgba(212,175,55,0.08)]">
-                    <div class="w-12 h-12 bg-amber-500/15 rounded-2xl flex items-center justify-center text-amber-400 mb-6 border border-amber-500/30">
-                        <i data-lucide="users" class="w-6 h-6"></i>
-                    </div>
-                    <h3 class="text-lg font-black italic uppercase mb-2">Control de Artistas</h3>
-                    <p class="text-neutral-500 text-[10px] leading-relaxed mb-6">Revisa registrados, bloquea o activa cuentas, cambia niveles y genera códigos mensuales.</p>
-                    <span class="text-amber-400 text-[10px] font-black uppercase tracking-widest flex items-center gap-2">Abrir Panel <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
-                </a>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-                <!-- MARKETPLACE ADMIN -->
-                <a href="./AdminBeats.html" class="card-module p-6 rounded-[2rem] group">
-                    <div class="w-12 h-12 bg-orange-500/10 rounded-2xl flex items-center justify-center text-orange-500 mb-6">
-                        <i data-lucide="music" class="w-6 h-6"></i>
-                    </div>
-                    <h3 class="text-lg font-black italic uppercase mb-2">Marketplace Admin</h3>
-                    <p class="text-neutral-500 text-[10px] leading-relaxed mb-6">Sube y gestiona las pistas que tus clientes ven en la tienda principal.</p>
-                    <span class="text-orange-500 text-[10px] font-black uppercase tracking-widest flex items-center gap-2">Abrir Módulo <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
-                </a>
+        // Misma base de datos Firestore que AdminBeats.html (jaddy-estudio)
+        const firebaseConfig = {
+            apiKey: "AIzaSyDIaAvpJZrJjQUKsh6KGD7gALJNskto8A8",
+            authDomain: "jaddy-estudio.firebaseapp.com",
+            projectId: "jaddy-estudio",
+            storageBucket: "jaddy-estudio.firebasestorage.app",
+            messagingSenderId: "968903268866",
+            appId: "1:968903268866:web:e2b6895e8acff18178e51b",
+            measurementId: "G-SBBXXDD3TV"
+        };
 
-                <!-- ASISTENTE DE VENTAS -->
-                <a href="./AsistenteVentas.html" class="card-module p-6 rounded-[2rem] group border-blue-500/20">
-                    <div class="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center text-blue-500 mb-6">
-                        <i data-lucide="badge-dollar-sign" class="w-6 h-6"></i>
-                    </div>
-                    <h3 class="text-lg font-black italic uppercase mb-2">Asistente de Ventas</h3>
-                    <p class="text-neutral-500 text-[10px] leading-relaxed mb-6">Genera licencias de uso, contratos PDF y gestiona los derechos de autor.</p>
-                    <span class="text-blue-500 text-[10px] font-black uppercase tracking-widest flex items-center gap-2">Abrir Módulo <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
-                </a>
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const TASKS_COLLECTION = 'tareas_produccion';
 
-            </div>
+        const STORAGE_KEY = 'jaddy_tasks_v1';
+        let tasks = [];
+        let filter = 'todas';
+        let toastTimer = null;
+        let isCloudOnline = false;
 
-            <!-- ACCESO AL CATÁLOGO -->
-            <div class="mt-6">
-                <a href="./catalogo.html" class="card-module p-6 rounded-[2rem] flex items-center gap-6 border-emerald-500/30 group">
-                    <div class="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-emerald-500">
-                        <i data-lucide="shopping-bag" class="w-6 h-6"></i>
-                    </div>
-                    <div class="flex-1">
-                        <h3 class="text-lg font-black italic uppercase mb-1">Catálogo Productos LS</h3>
-                        <p class="text-neutral-500 text-[10px]">Gestión de inventario de perfumes, fotos y precios.</p>
-                    </div>
-                    <span class="text-emerald-500 text-[10px] font-black uppercase tracking-widest flex items-center gap-2">Abrir Catálogo <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
-                </a>
-            </div>
-        </section>
+        const form = document.getElementById('task-form');
+        const projectInput = document.getElementById('task-project');
+        const countInput = document.getElementById('task-count');
+        const stageSelect = document.getElementById('task-stage');
+        const textInput = document.getElementById('task-text');
+        const catSelect = document.getElementById('task-cat');
+        const prioritySelect = document.getElementById('task-priority');
+        const listEl = document.getElementById('tasks-list');
+        const counterEl = document.getElementById('counter-pending');
+        const cloudStatusEl = document.getElementById('cloud-status');
+        const toastEl = document.getElementById('toast');
+        const toastMsgEl = document.getElementById('toast-msg');
 
-        <!-- SECCIÓN 3: DOCUMENTACIÓN -->
-        <section>
-            <h2 class="dept-title text-xs font-black uppercase tracking-widest text-neutral-400 mb-6">Archivo Legal</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- ADMIN CATÁLOGO PERFUMES -->
-                <a href="./admin-catalogo.html" class="card-module p-6 rounded-[2rem] group border-amber-500/20">
-                    <div class="w-12 h-12 bg-amber-500/10 rounded-2xl flex items-center justify-center text-amber-500 mb-6">
-                        <i data-lucide="sparkles" class="w-6 h-6"></i>
-                    </div>
-                    <div class="flex flex-col">
-                        <h3 class="text-lg font-black italic uppercase mb-2">Admin Catálogo</h3>
-                        <p class="text-neutral-500 text-[10px] leading-relaxed mb-6">Inventario de perfumes, fotos y precios.</p>
-                        <span class="text-amber-500 text-[10px] font-black uppercase tracking-widest flex items-center gap-2">Abrir Módulo <i data-lucide="chevron-right" class="w-4 h-4"></i></span>
-                    </div>
-                </a>
+        function showToast(msg) {
+            toastMsgEl.textContent = msg;
+            toastEl.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2400);
+        }
 
-                <div class="card-module p-6 rounded-[2rem] opacity-50 border-dashed flex items-center gap-6">
-                    <div class="w-12 h-12 bg-neutral-800 rounded-2xl flex items-center justify-center text-neutral-500">
-                        <i data-lucide="file-text" class="w-6 h-6"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-sm font-black italic uppercase">Generador de Contratos PDF</h3>
-                        <p class="text-neutral-600 text-[10px] leading-relaxed italic">Integrado próximamente con Asistente de Ventas</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        function setCloudBadge(label, ok) {
+            if (!cloudStatusEl) return;
+            cloudStatusEl.textContent = label;
+            cloudStatusEl.className = ok
+                ? 'text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                : 'text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        }
 
-    </main>
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
-    <footer class="max-w-6xl mx-auto py-12 text-center text-neutral-700 text-[10px] font-bold uppercase tracking-[0.5em]">
-        Jaddy INC Business Management System &copy; 2026
-    </footer>
+        function saveTasks() {
+            const json = JSON.stringify(tasks);
+            try { localStorage.setItem(STORAGE_KEY, json); } catch (_) {}
+            try { sessionStorage.setItem(STORAGE_KEY, json); } catch (_) {}
+            try { window.name = 'JADDY_TASKS:' + json; } catch (_) {}
+        }
 
-    <script>
-        lucide.createIcons();
-        document.getElementById('btn-force-reload')?.addEventListener('click', () => {
-            const url = new URL(window.location.href);
-            url.searchParams.set('v', Date.now().toString());
-            window.location.replace(url.toString());
+        function loadTasks() {
+            let raw = null;
+            try { raw = localStorage.getItem(STORAGE_KEY); } catch (_) {}
+            if (!raw) {
+                try { raw = sessionStorage.getItem(STORAGE_KEY); } catch (_) {}
+            }
+            if (!raw && typeof window.name === 'string' && window.name.startsWith('JADDY_TASKS:')) {
+                raw = window.name.slice('JADDY_TASKS:'.length);
+            }
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) tasks = parsed;
+                } catch (_) {}
+            }
+        }
+
+        function priorityClass(p) {
+            if (p === 'Alta') return 'text-red-400 border-red-500/30 bg-red-500/10';
+            if (p === 'Baja') return 'text-zinc-400 border-zinc-700 bg-zinc-800/50';
+            return 'text-amber-300 border-amber-500/30 bg-amber-500/10';
+        }
+
+        function render() {
+            const pendingCount = tasks.filter(t => !t.done).length;
+            counterEl.textContent = `${pendingCount} ${pendingCount === 1 ? 'pendiente' : 'pendientes'}`;
+
+            const filtered = tasks.filter(t => {
+                if (filter === 'pendientes') return !t.done;
+                if (filter === 'listas') return t.done;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="glass-card rounded-2xl p-10 text-center text-zinc-500 text-xs font-bold uppercase tracking-wider border-dashed border-zinc-800">
+                        No hay tareas en esta vista.
+                    </div>`;
+                return;
+            }
+
+            const stages = ['Por crear', 'Por mezclar', 'Por analizar', 'Por masterizar', 'Lista'];
+            listEl.innerHTML = filtered.map(t => {
+                const currentStage = t.stage || (t.done ? 'Lista' : 'Por crear');
+                return `
+                    <article class="glass-card p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${t.done ? 'opacity-55' : ''}">
+                        <div class="flex items-start gap-3 min-w-0 flex-1">
+                            <button type="button" onclick="window.toggleTask('${t.id}')"
+                                class="mt-0.5 w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition ${
+                                    t.done ? 'bg-emerald-500 border-emerald-500 text-black' : 'border-zinc-700 text-transparent hover:border-sky-400'
+                                }">
+                                <i class="fas fa-check text-[10px]"></i>
+                            </button>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    ${t.project ? `<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(t.project)}</span>` : ''}
+                                    <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border ${priorityClass(t.priority)}">${escapeHtml(t.priority || 'Media')}</span>
+                                    <span class="text-[9px] font-bold uppercase text-zinc-500">${escapeHtml(t.category || 'Pista')}</span>
+                                </div>
+                                <h3 class="text-sm font-bold text-white mt-1 ${t.done ? 'line-through text-zinc-400' : ''}">${escapeHtml(t.text)}</h3>
+                                <p class="text-[10px] text-zinc-500 mt-0.5">${escapeHtml(t.date || '')}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <select onchange="window.updateTaskStage('${t.id}', this.value)"
+                                class="bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-2.5 py-2 text-[10px] font-bold text-white outline-none">
+                                ${stages.map(s => `<option value="${s}" ${currentStage === s ? 'selected' : ''}>${s}</option>`).join('')}
+                            </select>
+                            <button type="button" onclick="window.deleteTask('${t.id}')" title="Eliminar"
+                                class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-red-400 flex items-center justify-center transition">
+                                <i class="fas fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        window.updateTaskStage = async (id, stage) => {
+            const t = tasks.find(x => x.id === id);
+            if (!t) return;
+            t.stage = stage;
+            t.done = stage === 'Lista';
+            saveTasks();
+            render();
+            if (isCloudOnline) {
+                try {
+                    await updateDoc(doc(db, TASKS_COLLECTION, id), {
+                        stage: t.stage,
+                        done: t.done,
+                        updatedAt: serverTimestamp()
+                    });
+                } catch (err) {
+                    console.error('Error actualizando etapa en Firestore:', err);
+                }
+            }
+        };
+
+        window.toggleTask = async (id) => {
+            const t = tasks.find(x => x.id === id);
+            if (!t) return;
+            t.done = !t.done;
+            t.stage = t.done ? 'Lista' : (t.stage === 'Lista' ? 'Por crear' : (t.stage || 'Por crear'));
+            saveTasks();
+            render();
+            if (isCloudOnline) {
+                try {
+                    await updateDoc(doc(db, TASKS_COLLECTION, id), {
+                        done: t.done,
+                        stage: t.stage,
+                        updatedAt: serverTimestamp()
+                    });
+                } catch (err) {
+                    console.error('Error actualizando estado en Firestore:', err);
+                }
+            }
+        };
+
+        window.deleteTask = async (id) => {
+            tasks = tasks.filter(x => x.id !== id);
+            saveTasks();
+            render();
+            showToast('Tarea eliminada');
+            if (isCloudOnline) {
+                try {
+                    await deleteDoc(doc(db, TASKS_COLLECTION, id));
+                } catch (err) {
+                    console.error('Error eliminando en Firestore:', err);
+                }
+            }
+        };
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const project = projectInput.value.trim();
+            const count = Math.max(1, Math.min(30, parseInt(countInput.value, 10) || 1));
+            const stage = stageSelect.value;
+            const rawText = textInput.value.trim();
+
+            if (!rawText && !project) {
+                showToast('Escribe el nombre del EP o de la pista');
+                return;
+            }
+
+            const dateStr = new Date().toLocaleDateString('es-VE');
+            const nowMs = Date.now();
+            const newItems = [];
+            for (let i = 1; i <= count; i++) {
+                const label = count > 1
+                    ? `${rawText || (project ? `Pista ${i} - ${project}` : `Pista ${i}`)}${rawText ? ` #${i}` : ''}`
+                    : (rawText || `Pista 1 - ${project}`);
+                newItems.push({
+                    id: 't_' + nowMs + '_' + i,
+                    project,
+                    text: label,
+                    category: catSelect.value,
+                    stage,
+                    priority: prioritySelect.value,
+                    done: stage === 'Lista',
+                    date: dateStr,
+                    createdAtMs: nowMs + (count - i)
+                });
+            }
+
+            tasks = [...newItems, ...tasks];
+            textInput.value = '';
+            countInput.value = '1';
+            saveTasks();
+            render();
+            showToast(count > 1 ? `${count} pistas agregadas` : 'Pendiente agregado');
+
+            if (isCloudOnline) {
+                try {
+                    await Promise.all(newItems.map(item =>
+                        setDoc(doc(db, TASKS_COLLECTION, item.id), {
+                            ...item,
+                            createdAt: serverTimestamp(),
+                            updatedAt: serverTimestamp()
+                        }, { merge: true })
+                    ));
+                } catch (err) {
+                    console.error('Error guardando en Firestore:', err);
+                    showToast('Guardado local (sin permiso en nube)');
+                }
+            }
         });
+
+        document.querySelectorAll('.btn-filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+                filter = btn.dataset.filter || 'todas';
+                document.querySelectorAll('.btn-filter').forEach(b => {
+                    b.className = b === btn
+                        ? 'btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase bg-sky-500 text-black'
+                        : 'btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase text-zinc-400 hover:text-white';
+                });
+                render();
+            });
+        });
+
+        document.getElementById('btn-clear-done').addEventListener('click', async () => {
+            const doneIds = tasks.filter(t => t.done).map(t => t.id);
+            tasks = tasks.filter(t => !t.done);
+            saveTasks();
+            render();
+            showToast('Completadas limpiadas');
+            if (isCloudOnline && doneIds.length > 0) {
+                try {
+                    await Promise.all(doneIds.map(id => deleteDoc(doc(db, TASKS_COLLECTION, id))));
+                } catch (err) {
+                    console.error('Error limpiando completadas en Firestore:', err);
+                }
+            }
+        });
+
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'respaldo-tareas-jaddy.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Respaldo JSON descargado');
+        });
+
+        document.getElementById('input-import-json').addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async () => {
+                try {
+                    const imported = JSON.parse(String(reader.result || '[]'));
+                    if (Array.isArray(imported)) {
+                        tasks = imported;
+                        saveTasks();
+                        render();
+                        showToast('Respaldo restaurado');
+                    }
+                } catch (_) {
+                    showToast('Archivo JSON inválido');
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        loadTasks();
+        render();
+
+        // Conexión en tiempo real con Firestore (jaddy-estudio / tareas_produccion)
+        signInAnonymously(auth)
+            .then(() => {
+                onSnapshot(collection(db, TASKS_COLLECTION), (snap) => {
+                    isCloudOnline = true;
+                    setCloudBadge('Nube OK', true);
+                    if (!snap.empty) {
+                        const cloudTasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                        cloudTasks.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                        tasks = cloudTasks;
+                        saveTasks();
+                        render();
+                    }
+                }, (err) => {
+                    console.error('Error escuchando tareas_produccion:', err);
+                    isCloudOnline = false;
+                    setCloudBadge('Solo Local', false);
+                });
+            })
+            .catch((err) => {
+                console.error('Error auth anónima en tareas:', err);
+                isCloudOnline = false;
+                setCloudBadge('Solo Local', false);
+            });
     </script>
 </body>
 </html>
