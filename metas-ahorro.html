@@ -47,6 +47,10 @@
                 <span id="cloud-badge" class="text-[9px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-white/5 text-zinc-400 border border-white/10">
                     Local
                 </span>
+                <button id="btn-retry-cloud" type="button" title="Reintentar conexión con la nube"
+                    class="px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-300 text-[9px] font-black uppercase tracking-wider transition">
+                    <i class="fas fa-rotate-right"></i>
+                </button>
             </div>
         </header>
 
@@ -92,6 +96,28 @@
                     </select>
                 </div>
                 <div>
+                    <label class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Plataforma / Dónde ahorras</label>
+                    <div class="flex gap-1.5">
+                        <select id="goal-platform"
+                            class="flex-1 bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+                            <option value="Dólares en efectivo">Dólares en efectivo</option>
+                            <option value="Binance">Binance</option>
+                        </select>
+                        <button id="btn-toggle-custom-platform" type="button" title="Agregar nueva plataforma o método"
+                            class="px-3 rounded-xl bg-white/10 hover:bg-emerald-500 hover:text-black text-emerald-300 text-xs font-black transition shrink-0">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <div id="custom-platform-box" class="hidden flex gap-1.5 mt-2">
+                        <input id="new-platform-name" type="text" placeholder="Ej: Zelle, Zinli, Banco..."
+                            class="flex-1 bg-black/80 border border-emerald-500/40 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                        <button id="btn-add-platform" type="button"
+                            class="px-3 py-2 rounded-xl bg-emerald-500 text-black text-[10px] font-black uppercase">
+                            Añadir
+                        </button>
+                    </div>
+                </div>
+                <div>
                     <label id="lbl-unit-amount" class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Ahorro por día ($)</label>
                     <input id="goal-unit-amount" type="number" min="0" step="0.01" value="5"
                         class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-emerald-300 font-bold outline-none">
@@ -114,15 +140,20 @@
                     <p id="sim-total" class="text-2xl font-black text-white italic mt-1">$150.00</p>
                 </div>
                 <div class="bg-black/50 border border-white/10 rounded-2xl p-4">
-                    <p class="text-[9px] font-black uppercase text-zinc-400">Unidades para meta</p>
-                    <p id="sim-units-needed" class="text-2xl font-black text-amber-300 italic mt-1">300</p>
+                    <p class="text-[9px] font-black uppercase text-zinc-400">Para completar meta</p>
+                    <p id="sim-units-needed" class="text-sm font-black text-emerald-300 mt-2">300 días</p>
                 </div>
             </div>
-
-            <button id="btn-save-goal" type="button"
-                class="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-black uppercase text-xs tracking-widest py-3.5 rounded-xl transition">
-                <i class="fas fa-plus mr-1"></i> Guardar Meta de Ahorro
-            </button>
+            <div class="flex flex-wrap gap-2">
+                <button id="btn-save-goal" type="button"
+                    class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-black font-black uppercase text-xs tracking-widest py-3.5 rounded-xl transition">
+                    <i class="fas fa-plus mr-1"></i> Guardar Meta de Ahorro
+                </button>
+                <button id="btn-cancel-edit-goal" type="button"
+                    class="hidden px-4 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-zinc-200 font-black uppercase text-xs tracking-wider transition">
+                    Cancelar
+                </button>
+            </div>
         </section>
 
         <!-- Metas guardadas -->
@@ -140,8 +171,8 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDIaAvpJZrJjQUKsh6KGD7gALJNskto8A8",
@@ -155,20 +186,29 @@
 
         const COLLECTION_NAME = 'metas_ahorro';
         const STORAGE_KEY = 'jaddy_metas_ahorro_v1';
+        const PLATFORMS_KEY = 'jaddy_metas_platforms_v1';
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
 
         let goals = [];
+        let platforms = ['Dólares en efectivo', 'Binance'];
+        let editingGoalId = null;
         let isCloudOnline = false;
         let toastTimer = null;
+        let unsubscribeGoals = null;
 
         const els = {
             name: document.getElementById('goal-name'),
             target: document.getElementById('goal-target'),
             saved: document.getElementById('goal-saved'),
             method: document.getElementById('goal-method'),
+            platform: document.getElementById('goal-platform'),
+            customPlatformBox: document.getElementById('custom-platform-box'),
+            newPlatformName: document.getElementById('new-platform-name'),
+            btnTogglePlatform: document.getElementById('btn-toggle-custom-platform'),
+            btnAddPlatform: document.getElementById('btn-add-platform'),
             unitAmount: document.getElementById('goal-unit-amount'),
             volume: document.getElementById('goal-volume'),
             lblUnit: document.getElementById('lbl-unit-amount'),
@@ -176,9 +216,12 @@
             simProj: document.getElementById('sim-projected'),
             simTotal: document.getElementById('sim-total'),
             simUnits: document.getElementById('sim-units-needed'),
+            btnSaveGoal: document.getElementById('btn-save-goal'),
+            btnCancelEdit: document.getElementById('btn-cancel-edit-goal'),
             list: document.getElementById('goals-list'),
             count: document.getElementById('goals-count'),
             cloud: document.getElementById('cloud-badge'),
+            btnRetryCloud: document.getElementById('btn-retry-cloud'),
             toast: document.getElementById('toast'),
             toastMsg: document.getElementById('toast-msg')
         };
@@ -188,6 +231,14 @@
             els.toast.classList.remove('hidden');
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => els.toast.classList.add('hidden'), 2400);
+        }
+
+        function setCloudStatus(label, ok, title = '') {
+            els.cloud.textContent = label;
+            els.cloud.title = title;
+            els.cloud.className = ok
+                ? 'text-[9px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                : 'text-[9px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
         }
 
         function escapeHtml(str) {
@@ -209,14 +260,77 @@
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed)) goals = parsed;
                 }
+                const rawPlatforms = localStorage.getItem(PLATFORMS_KEY);
+                if (rawPlatforms) {
+                    const parsedP = JSON.parse(rawPlatforms);
+                    if (Array.isArray(parsedP) && parsedP.length > 0) {
+                        platforms = Array.from(new Set([...platforms, ...parsedP]));
+                    }
+                }
             } catch (_) {}
         }
 
+        function savePlatforms() {
+            try { localStorage.setItem(PLATFORMS_KEY, JSON.stringify(platforms)); } catch (_) {}
+        }
+
+        function renderPlatformOptions(selectedValue = '') {
+            const current = selectedValue || els.platform.value || platforms[0];
+            els.platform.innerHTML = platforms
+                .map(p => `<option value="${escapeHtml(p)}" ${p === current ? 'selected' : ''}>${escapeHtml(p)}</option>`)
+                .join('');
+        }
+
+        els.btnTogglePlatform?.addEventListener('click', () => {
+            els.customPlatformBox.classList.toggle('hidden');
+            if (!els.customPlatformBox.classList.contains('hidden')) {
+                els.newPlatformName.focus();
+            }
+        });
+
+        els.btnAddPlatform?.addEventListener('click', () => {
+            const name = (els.newPlatformName.value || '').trim();
+            if (!name) return showToast('Escribe el nombre de la plataforma o método');
+            if (!platforms.some(p => p.toLowerCase() === name.toLowerCase())) {
+                platforms.push(name);
+                savePlatforms();
+            }
+            renderPlatformOptions(name);
+            els.newPlatformName.value = '';
+            els.customPlatformBox.classList.add('hidden');
+            showToast(`Método "${name}" añadido`);
+        });
+
+        // Corrección rápida de acentos en el nombre de la meta
+        const GOAL_ACCENTS = {
+            grabacion: 'grabación', cabina: 'cabina', estudio: 'estudio', equipo: 'equipo',
+            vehiculo: 'vehículo', casa: 'casa', inversion: 'inversión', meta: 'meta'
+        };
+        document.getElementById('btn-fix-goal-accents')?.addEventListener('click', () => {
+            const fixed = (els.name.value || '').replace(/\b([a-záéíóúñü]+)\b/gi, (m, w) => {
+                const rep = GOAL_ACCENTS[w.toLowerCase()];
+                if (!rep) return m;
+                return w[0] === w[0].toUpperCase() ? rep[0].toUpperCase() + rep.slice(1) : rep;
+            });
+            if (fixed !== els.name.value) {
+                els.name.value = fixed;
+                showToast('Acentos corregidos');
+            } else {
+                showToast('Sin acentos pendientes');
+            }
+        });
+
         function methodLabels(method) {
-            if (method === 'perfume') return { unit: 'Ahorro por perfume ($)', vol: 'Perfumes estimados', noun: 'perfumes' };
-            if (method === 'beat') return { unit: 'Ahorro por pista ($)', vol: 'Pistas estimadas', noun: 'pistas' };
-            if (method === 'weekly') return { unit: 'Ahorro por semana ($)', vol: 'Semanas', noun: 'semanas' };
-            return { unit: 'Ahorro por día ($)', vol: 'Días', noun: 'días' };
+            switch (method) {
+                case 'perfume':
+                    return { unit: 'Ahorro por perfume ($)', vol: 'Perfumes a vender', noun: 'perfumes' };
+                case 'beat':
+                    return { unit: 'Ahorro por pista / licencia ($)', vol: 'Pistas a vender', noun: 'pistas' };
+                case 'weekly':
+                    return { unit: 'Ahorro por semana ($)', vol: 'Semanas del período', noun: 'semanas' };
+                default:
+                    return { unit: 'Ahorro por día ($)', vol: 'Días del período', noun: 'días' };
+            }
         }
 
         function updateSim() {
@@ -224,65 +338,116 @@
             els.lblUnit.textContent = labels.unit;
             els.lblVol.textContent = labels.vol;
 
-            const target = Math.max(0, parseFloat(els.target.value) || 0);
+            const target = Math.max(1, parseFloat(els.target.value) || 0);
             const saved = Math.max(0, parseFloat(els.saved.value) || 0);
-            const unitAmt = Math.max(0, parseFloat(els.unitAmount.value) || 0);
-            const vol = Math.max(1, parseInt(els.volume.value, 10) || 1);
+            const unitAmount = Math.max(0, parseFloat(els.unitAmount.value) || 0);
+            const volume = Math.max(1, parseInt(els.volume.value, 10) || 1);
 
-            const projected = unitAmt * vol;
+            const projected = unitAmount * volume;
             const total = saved + projected;
-            const remaining = Math.max(0, target - saved);
-            const unitsNeeded = unitAmt > 0 ? Math.ceil(remaining / unitAmt) : 0;
 
             els.simProj.textContent = `$${projected.toFixed(2)}`;
             els.simTotal.textContent = `$${total.toFixed(2)}`;
-            els.simUnits.textContent = unitAmt > 0 ? `${unitsNeeded} ${labels.noun}` : '—';
+
+            const remaining = Math.max(0, target - saved);
+            if (remaining <= 0) {
+                els.simUnits.textContent = '¡Meta alcanzada!';
+            } else if (unitAmount <= 0) {
+                els.simUnits.textContent = 'Define un monto';
+            } else {
+                const unitsNeeded = Math.ceil(remaining / unitAmount);
+                els.simUnits.textContent = `${unitsNeeded} ${labels.noun}`;
+            }
         }
 
-        ['target', 'saved', 'method', 'unitAmount', 'volume'].forEach(k => {
-            els[k].addEventListener('input', updateSim);
-            els[k].addEventListener('change', updateSim);
+        [els.target, els.saved, els.method, els.unitAmount, els.volume].forEach(el => {
+            el?.addEventListener('input', updateSim);
+            el?.addEventListener('change', updateSim);
         });
 
-        document.getElementById('btn-fix-goal-accents').addEventListener('click', () => {
-            const map = { grabacion: 'grabación', estudio: 'estudio', musica: 'música', vehiculo: 'vehículo', inversion: 'inversión' };
-            els.name.value = els.name.value.replace(/\b([a-záéíóúñü]+)\b/gi, (m, w) => map[w.toLowerCase()] || m);
-            showToast('Acentos revisados');
-        });
+        function resetGoalForm() {
+            editingGoalId = null;
+            els.name.value = '';
+            els.target.value = '1500';
+            els.saved.value = '0';
+            els.method.value = 'daily';
+            renderPlatformOptions(platforms[0]);
+            els.unitAmount.value = '5';
+            els.volume.value = '30';
+            els.btnSaveGoal.innerHTML = '<i class="fas fa-plus mr-1"></i> Guardar Meta de Ahorro';
+            els.btnCancelEdit.classList.add('hidden');
+            updateSim();
+        }
 
-        document.getElementById('btn-save-goal').addEventListener('click', async () => {
+        els.btnCancelEdit?.addEventListener('click', resetGoalForm);
+
+        els.btnSaveGoal.addEventListener('click', async () => {
             const name = els.name.value.trim() || 'Meta sin nombre';
             const target = Math.max(1, parseFloat(els.target.value) || 0);
             const saved = Math.max(0, parseFloat(els.saved.value) || 0);
             const method = els.method.value;
+            const platform = els.platform.value || 'Dólares en efectivo';
             const unitAmount = Math.max(0, parseFloat(els.unitAmount.value) || 0);
             const volume = Math.max(1, parseInt(els.volume.value, 10) || 1);
 
+            const existing = editingGoalId ? goals.find(x => x.id === editingGoalId) : null;
             const goal = {
-                id: 'goal_' + Date.now(),
+                id: editingGoalId || ('goal_' + Date.now()),
                 name,
                 target,
                 saved,
                 method,
+                platform,
                 unitAmount,
                 volume,
-                createdAtMs: Date.now()
+                createdAtMs: existing?.createdAtMs || Date.now()
             };
 
-            goals.unshift(goal);
+            if (existing) {
+                goals = goals.map(g => g.id === goal.id ? goal : g);
+            } else {
+                goals.unshift(goal);
+            }
+
             saveLocal();
             renderGoals();
-            els.name.value = '';
-            showToast('Meta guardada');
+            resetGoalForm();
 
-            if (isCloudOnline) {
+            if (isCloudOnline || auth.currentUser) {
                 try {
                     await setDoc(doc(db, COLLECTION_NAME, goal.id), { ...goal, updatedAt: serverTimestamp() }, { merge: true });
+                    setCloudStatus('Nube OK', true, 'Guardado en Firestore');
+                    showToast(existing ? 'Meta actualizada en la nube' : 'Meta guardada en la nube');
                 } catch (err) {
                     console.error('Error guardando meta en Firestore:', err);
+                    setCloudStatus('Error Nube', false, err?.code || err?.message || 'Error');
+                    showToast(`Guardado local (${err?.code || 'sin permiso en nube'})`);
                 }
+            } else {
+                showToast(existing ? 'Meta actualizada localmente' : 'Meta guardada localmente');
             }
         });
+
+        window.editGoal = (id) => {
+            const g = goals.find(x => x.id === id);
+            if (!g) return;
+            editingGoalId = g.id;
+            els.name.value = g.name || '';
+            els.target.value = String(g.target ?? 0);
+            els.saved.value = String(g.saved ?? 0);
+            els.method.value = g.method || 'daily';
+            if (g.platform && !platforms.includes(g.platform)) {
+                platforms.push(g.platform);
+                savePlatforms();
+            }
+            renderPlatformOptions(g.platform || platforms[0]);
+            els.unitAmount.value = String(g.unitAmount ?? 0);
+            els.volume.value = String(g.volume ?? 1);
+            els.btnSaveGoal.innerHTML = '<i class="fas fa-check mr-1"></i> Actualizar Meta';
+            els.btnCancelEdit.classList.remove('hidden');
+            updateSim();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
 
         window.addDeposit = async (id) => {
             const g = goals.find(x => x.id === id);
@@ -290,9 +455,15 @@
             g.saved = Number((g.saved + g.unitAmount).toFixed(2));
             saveLocal();
             renderGoals();
-            showToast(`+$${g.unitAmount.toFixed(2)} abonados`);
-            if (isCloudOnline) {
-                try { await setDoc(doc(db, COLLECTION_NAME, id), { saved: g.saved, updatedAt: serverTimestamp() }, { merge: true }); } catch (_) {}
+            if (isCloudOnline || auth.currentUser) {
+                try {
+                    await setDoc(doc(db, COLLECTION_NAME, id), { saved: g.saved, updatedAt: serverTimestamp() }, { merge: true });
+                    showToast(`+$${g.unitAmount.toFixed(2)} abonados en nube`);
+                } catch (err) {
+                    showToast(`Abonado local (${err?.code || 'error nube'})`);
+                }
+            } else {
+                showToast(`+$${g.unitAmount.toFixed(2)} abonados`);
             }
         };
 
@@ -300,9 +471,15 @@
             goals = goals.filter(x => x.id !== id);
             saveLocal();
             renderGoals();
-            showToast('Meta eliminada');
-            if (isCloudOnline) {
-                try { await deleteDoc(doc(db, COLLECTION_NAME, id)); } catch (_) {}
+            if (isCloudOnline || auth.currentUser) {
+                try {
+                    await deleteDoc(doc(db, COLLECTION_NAME, id));
+                    showToast('Meta eliminada de la nube');
+                } catch (err) {
+                    showToast(`Eliminada local (${err?.code || 'error nube'})`);
+                }
+            } else {
+                showToast('Meta eliminada');
             }
         };
 
@@ -316,14 +493,21 @@
             els.list.innerHTML = goals.map(g => {
                 const pct = Math.min(100, Math.round(((g.saved || 0) / Math.max(1, g.target || 1)) * 100));
                 const labels = methodLabels(g.method);
+                const platformLabel = g.platform || 'Dólares en efectivo';
                 return `
                     <article class="glass-card rounded-2xl p-5 space-y-3">
                         <div class="flex flex-wrap items-start justify-between gap-2">
                             <div>
-                                <h3 class="text-base font-black text-white">${escapeHtml(g.name)}</h3>
-                                <p class="text-[11px] text-emerald-300 font-bold">$${Number(g.saved || 0).toFixed(2)} / $${Number(g.target || 0).toFixed(2)} (${pct}%) • $${Number(g.unitAmount || 0).toFixed(2)} por ${labels.noun.slice(0, -1)}</p>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-base font-black text-white">${escapeHtml(g.name)}</h3>
+                                    <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${escapeHtml(platformLabel)}</span>
+                                </div>
+                                <p class="text-[11px] text-emerald-300 font-bold mt-0.5">$${Number(g.saved || 0).toFixed(2)} / $${Number(g.target || 0).toFixed(2)} (${pct}%) • $${Number(g.unitAmount || 0).toFixed(2)} por ${labels.noun.slice(0, -1)}</p>
                             </div>
                             <div class="flex items-center gap-2">
+                                <button type="button" onclick="window.editGoal('${g.id}')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[10px] font-black uppercase">
+                                    <i class="fas fa-pen mr-1"></i>Editar
+                                </button>
                                 <button type="button" onclick="window.addDeposit('${g.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-black text-[10px] font-black uppercase">
                                     +$${Number(g.unitAmount || 0).toFixed(0)} Abonar
                                 </button>
@@ -342,28 +526,70 @@
 
         updateSim();
         loadLocal();
+        renderPlatformOptions();
         renderGoals();
 
-        signInAnonymously(auth)
-            .then(() => {
-                onSnapshot(collection(db, COLLECTION_NAME), (snap) => {
-                    isCloudOnline = true;
-                    els.cloud.textContent = 'Nube OK';
-                    els.cloud.className = 'text-[9px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
-                    if (!snap.empty) {
-                        goals = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-                        saveLocal();
-                        renderGoals();
-                    }
-                }, () => {
-                    isCloudOnline = false;
-                    els.cloud.textContent = 'Local';
-                });
-            })
-            .catch(() => {
-                isCloudOnline = false;
-                els.cloud.textContent = 'Local';
+        function mergeCloudGoals(cloudItems) {
+            const byId = new Map(goals.map(g => [g.id, g]));
+            cloudItems.forEach(item => {
+                const prev = byId.get(item.id);
+                if (!prev || (item.createdAtMs || 0) >= (prev.createdAtMs || 0)) {
+                    byId.set(item.id, { ...prev, ...item });
+                }
             });
+            goals = Array.from(byId.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            saveLocal();
+            renderGoals();
+        }
+
+        async function connectCloud(showFeedback = false) {
+            setCloudStatus('Conectando...', false, 'Autenticando con Firebase');
+            try {
+                if (!auth.currentUser) {
+                    await signInAnonymously(auth);
+                }
+
+                // Lectura inicial para confirmar conexión de Firestore
+                const initialSnap = await getDocs(collection(db, COLLECTION_NAME));
+                isCloudOnline = true;
+                setCloudStatus('Nube OK', true, 'Conectado a Firestore');
+                if (!initialSnap.empty) {
+                    mergeCloudGoals(initialSnap.docs.map(d => ({ id: d.id, ...d.data() })));
+                }
+
+                if (unsubscribeGoals) unsubscribeGoals();
+                unsubscribeGoals = onSnapshot(collection(db, COLLECTION_NAME), (snap) => {
+                    isCloudOnline = true;
+                    setCloudStatus('Nube OK', true, 'Sincronizado en tiempo real');
+                    if (!snap.empty) {
+                        mergeCloudGoals(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+                    }
+                }, (err) => {
+                    console.error('Error escuchando metas_ahorro:', err);
+                    isCloudOnline = false;
+                    setCloudStatus('Sin Permiso', false, err?.code || err?.message || 'Error');
+                    if (showFeedback) showToast(`Firestore: ${err?.code || 'revisa reglas'}`);
+                });
+
+                if (showFeedback) showToast('Conectado a la nube');
+            } catch (err) {
+                console.error('Error conectando a Firestore en metas-ahorro:', err);
+                isCloudOnline = false;
+                const code = err?.code || 'auth/error';
+                setCloudStatus('Local', false, code);
+                if (showFeedback) showToast(`No se pudo conectar (${code})`);
+            }
+        }
+
+        els.btnRetryCloud?.addEventListener('click', () => connectCloud(true));
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                connectCloud(false);
+            }
+        });
+
+        connectCloud(false);
     </script>
 </body>
 </html>
