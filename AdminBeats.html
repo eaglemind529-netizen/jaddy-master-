@@ -151,8 +151,8 @@
                 </form>
             </section>
 
-            <!-- Formulario de Configuración de Pista -->
-            <section id="beatForm" class="hidden bg-[#0a0a0a] border border-white/5 p-6 rounded-3xl shadow-2xl mb-8">
+            <!-- Formulario Completo y Unido de Configuración de Pista -->
+            <section id="beatForm" class="hidden bg-[#0a0a0a] border border-orange-500/30 p-6 rounded-3xl shadow-2xl mb-8">
                 <div class="flex justify-between items-center mb-6 border-b border-white/5 pb-3">
                     <h2 id="formTitle" class="text-sm font-black uppercase italic tracking-tighter text-white flex items-center gap-2">
                         <i data-lucide="settings" class="text-orange-500 w-4 h-4"></i> Configurar Pista
@@ -220,7 +220,7 @@
                             </select>
                             <input type="number" id="price" step="0.01" placeholder="Precio Total ($)" required>
 
-                            <div id="creditConfig" class="space-y-3 bg-orange-600/5 p-4 rounded-2xl border border-orange-500/10">
+                            <div id="creditConfig" class="hidden space-y-3 bg-orange-600/5 p-4 rounded-2xl border border-orange-500/10">
                                 <label class="text-[9px] font-bold text-orange-500 uppercase">Ajustes de Crédito</label>
                                 <div class="grid grid-cols-2 gap-2">
                                     <input type="number" id="downPayment" placeholder="Inicial $">
@@ -341,6 +341,49 @@
             if (toast) toast.classList.add('hidden');
         };
 
+        // --- FUNCIONES QUE FALTABAN ---
+        window.togglePortalFields = () => {
+            const portal = document.getElementById('targetPortal')?.value;
+            const artistContainer = document.getElementById('artistContainer');
+            if (artistContainer) {
+                artistContainer.classList.toggle('hidden', portal !== 'vip');
+            }
+        };
+
+        window.toggleCreditFields = () => {
+            const saleType = document.getElementById('saleType')?.value;
+            const creditConfig = document.getElementById('creditConfig');
+            if (creditConfig) {
+                creditConfig.classList.toggle('hidden', saleType === 'contado');
+            }
+        };
+
+        window.prepareCreate = () => {
+            const uploadFormEl = document.getElementById('uploadForm');
+            if (uploadFormEl) uploadFormEl.reset();
+            const editingId = document.getElementById('editingId');
+            if (editingId) editingId.value = '';
+            const isVisible = document.getElementById('isVisible');
+            if (isVisible) isVisible.checked = true;
+            const formTitle = document.getElementById('formTitle');
+            if (formTitle) {
+                formTitle.innerHTML = `<i data-lucide="plus-circle" class="text-orange-500 w-4 h-4"></i> Agregar Nueva Pista`;
+            }
+            const submitBtnText = document.getElementById('submitBtnText');
+            if (submitBtnText) submitBtnText.innerText = 'PUBLICAR BEAT';
+
+            const beatForm = document.getElementById('beatForm');
+            if (beatForm) {
+                beatForm.classList.remove('hidden');
+                beatForm.classList.add('active');
+            }
+
+            window.togglePortalFields();
+            window.toggleCreditFields();
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
         signInAnonymously(auth)
             .then(async () => {
                 onSnapshot(collection(db, 'beats'), (snap) => {
@@ -378,9 +421,9 @@
                 if (selectMsgArtist) selectMsgArtist.innerHTML = '<option value="">Seleccionar Artista VIP</option>';
 
                 artistsList.forEach(name => {
-                    if (selectAssigned) selectAssigned.innerHTML += `<option value="${name}">${name}</option>`;
-                    if (selectFilter) selectFilter.innerHTML += `<option value="${name}">${name}</option>`;
-                    if (selectMsgArtist) selectMsgArtist.innerHTML += `<option value="${name}">${name}</option>`;
+                    if (selectAssigned) selectAssigned.innerHTML += `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`;
+                    if (selectFilter) selectFilter.innerHTML += `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`;
+                    if (selectMsgArtist) selectMsgArtist.innerHTML += `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`;
                 });
             } catch (err) {
                 console.error('Error cargando artistas VIP:', err);
@@ -463,6 +506,7 @@
             form.classList.toggle('hidden');
             form.classList.toggle('active');
         };
+
         function isCommunityFreeBeat(b) {
             return Boolean(b.sendToCommunity || b.communityFree || b.showInCommunityFree);
         }
@@ -621,7 +665,11 @@
 
             document.getElementById('formTitle').innerHTML = `Editando: ${escapeHtml(b.title)}`;
             document.getElementById('submitBtnText').innerText = 'ACTUALIZAR BEAT';
-            if (!document.getElementById('beatForm').classList.contains('active')) window.toggleForm();
+            const beatForm = document.getElementById('beatForm');
+            if (beatForm && !beatForm.classList.contains('active')) {
+                beatForm.classList.remove('hidden');
+                beatForm.classList.add('active');
+            }
             window.togglePortalFields();
             window.toggleCreditFields();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -709,6 +757,8 @@
             };
         }
 
+        window.togglePortalFields();
+        window.toggleCreditFields();
         lucide.createIcons();
     </script>
 </body>
