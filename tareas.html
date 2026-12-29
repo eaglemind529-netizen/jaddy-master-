@@ -36,11 +36,27 @@
 
         <!-- Formulario para agregar tarea -->
         <form id="task-form" class="glass-card p-5 rounded-3xl space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input id="task-project" type="text" placeholder="EP / Proyecto (ej: EP Fulano)"
+                    class="bg-black border border-zinc-800 focus:border-orange-500 rounded-2xl px-4 py-3 text-xs font-bold text-amber-300 outline-none">
+                <input id="task-count" type="number" min="1" max="30" value="1" placeholder="Cant. pistas"
+                    title="Cantidad de pistas a crear para este EP"
+                    class="bg-black border border-zinc-800 focus:border-orange-500 rounded-2xl px-4 py-3 text-xs font-bold text-white outline-none">
+                <select id="task-stage"
+                    class="bg-black border border-zinc-800 focus:border-orange-500 rounded-2xl px-3.5 py-3 text-xs font-bold text-sky-300 outline-none">
+                    <option value="Por crear">Por crear</option>
+                    <option value="Por mezclar">Por mezclar</option>
+                    <option value="Por analizar">Por analizar</option>
+                    <option value="Por masterizar">Por masterizar</option>
+                    <option value="Lista">Lista</option>
+                </select>
+            </div>
             <div class="flex flex-col sm:flex-row gap-3">
-                <input id="task-text" type="text" required placeholder="Ej: Terminar beat de Trap para VIP, mezclar coro..."
+                <input id="task-text" type="text" placeholder="Nombre de la pista o nota (opcional si pones EP y cantidad)"
                     class="flex-1 bg-black border border-zinc-800 focus:border-orange-500 rounded-2xl px-4 py-3 text-sm text-white outline-none">
                 <select id="task-cat"
                     class="bg-black border border-zinc-800 focus:border-orange-500 rounded-2xl px-3.5 py-3 text-xs font-bold text-orange-300 outline-none">
+                    <option value="EP / Álbum">EP / Álbum</option>
                     <option value="Pista">Pista</option>
                     <option value="Proyecto">Proyecto</option>
                     <option value="Mezcla">Mezcla / Master</option>
@@ -91,6 +107,9 @@
         let toastTimer = null;
 
         const form = document.getElementById('task-form');
+        const projectInput = document.getElementById('task-project');
+        const countInput = document.getElementById('task-count');
+        const stageSelect = document.getElementById('task-stage');
         const textInput = document.getElementById('task-text');
         const catSelect = document.getElementById('task-cat');
         const prioritySelect = document.getElementById('task-priority');
@@ -166,7 +185,14 @@
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-bold leading-snug ${t.done ? 'line-through text-zinc-500' : 'text-white'}">${escapeHtml(t.text)}</p>
                         <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                            ${t.project ? `<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">${escapeHtml(t.project)}</span>` : ''}
                             <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/25">${escapeHtml(t.category || 'Otro')}</span>
+                            <select onchange="updateTaskStage('${t.id}', this.value)"
+                                class="bg-black border border-sky-500/30 rounded-full px-2 py-0.5 text-[9px] font-black uppercase text-sky-300 outline-none">
+                                ${['Por crear', 'Por mezclar', 'Por analizar', 'Por masterizar', 'Lista'].map(s =>
+                                    `<option value="${s}" ${(t.stage || (t.done ? 'Lista' : 'Por crear')) === s ? 'selected' : ''}>${s}</option>`
+                                ).join('')}
+                            </select>
                             ${priorityBadge(t.priority)}
                             <span class="text-[10px] text-zinc-500">${escapeHtml(t.date || '')}</span>
                         </div>
@@ -179,10 +205,20 @@
             `).join('');
         }
 
+        window.updateTaskStage = (id, stage) => {
+            const t = tasks.find(x => x.id === id);
+            if (!t) return;
+            t.stage = stage;
+            t.done = stage === 'Lista';
+            saveTasks();
+            render();
+        };
+
         window.toggleTask = (id) => {
             const t = tasks.find(x => x.id === id);
             if (!t) return;
             t.done = !t.done;
+            t.stage = t.done ? 'Lista' : (t.stage === 'Lista' ? 'Por crear' : (t.stage || 'Por crear'));
             saveTasks();
             render();
         };
@@ -196,16 +232,41 @@
 
         form.addEventListener('submit', (e) => {
             e.preventDefault();
-            const text = textInput.value.trim();
-            if (!text) return;
-            tasks.unshift({
-                id: 't_' + Date.now(),
-                text,
-                category: catSelect.value,
-                priority: prioritySelect.value,
-                done: false,
-                date: new Date().toLocaleDateString('es-VE')
-            });
+            const project = projectInput.value.trim();
+            const count = Math.max(1, Math.min(30, parseInt(countInput.value, 10) || 1));
+            const stage = stageSelect.value;
+            const rawText = textInput.value.trim();
+
+            if (!rawText && !project) {
+                showToast('Escribe el nombre del EP o de la pista');
+                return;
+            }
+
+            const dateStr = new Date().toLocaleDateString('es-VE');
+            const newItems = [];
+            for (let i = 1; i <= count; i++) {
+                const label = count > 1
+                    ? `${rawText || (project ? `Pista ${i} - ${project}` : `Pista ${i}`)}${rawText ? ` #${i}` : ''}`
+                    : (rawText || `Pista 1 - ${project}`);
+                newItems.push({
+                    id: 't_' + Date.now() + '_' + i,
+                    project,
+                    text: label,
+                    category: catSelect.value,
+                    stage,
+                    priority: prioritySelect.value,
+                    done: stage === 'Lista',
+                    date: dateStr
+                });
+            }
+
+            tasks = [...newItems, ...tasks];
+            textInput.value = '';
+            countInput.value = '1';
+            saveTasks();
+            render();
+            showToast(count > 1 ? `${count} pistas agregadas` : 'Pendiente agregado');
+        });
             textInput.value = '';
             saveTasks();
             render();
