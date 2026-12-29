@@ -32,6 +32,15 @@
             <span id="counter-pending" class="text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30">
                 0 pendientes
             </span>
+            <button id="btn-export-json" type="button" title="Descargar respaldo"
+                class="text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-emerald-400 transition">
+                Respaldar
+            </button>
+            <label title="Restaurar respaldo JSON"
+                class="cursor-pointer text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-sky-300 transition">
+                Restaurar
+                <input id="input-import-json" type="file" accept=".json,application/json" class="hidden">
+            </label>
         </header>
 
         <!-- Formulario para agregar tarea -->
@@ -135,17 +144,25 @@
 
         function loadTasks() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
+                const raw = localStorage.getItem(STORAGE_KEY)
+                    || sessionStorage.getItem(STORAGE_KEY)
+                    || (window.name && window.name.startsWith('JADDY_TASKS:') ? window.name.slice(12) : '');
                 tasks = raw ? JSON.parse(raw) : [];
                 if (!Array.isArray(tasks)) tasks = [];
+                saveTasks();
             } catch (_) {
                 tasks = [];
             }
         }
 
         function saveTasks() {
+            const serialized = JSON.stringify(tasks);
+            try { localStorage.setItem(STORAGE_KEY, serialized); } catch (_) {}
+            try { sessionStorage.setItem(STORAGE_KEY, serialized); } catch (_) {}
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+                if (serialized.length < 400000) {
+                    window.name = 'JADDY_TASKS:' + serialized;
+                }
             } catch (_) {}
         }
 
@@ -285,6 +302,36 @@
             saveTasks();
             render();
             showToast('Completadas limpiadas');
+        });
+
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'respaldo-eps-jaddy.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Respaldo JSON descargado');
+        });
+
+        document.getElementById('input-import-json').addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                const parsed = JSON.parse(await file.text());
+                if (!Array.isArray(parsed)) throw new Error('Formato inválido');
+                const existingIds = new Set(tasks.map(t => t.id));
+                const merged = [...parsed.filter(t => t && !existingIds.has(t.id)), ...tasks];
+                tasks = merged;
+                saveTasks();
+                render();
+                showToast('Respaldo restaurado');
+            } catch (_) {
+                showToast('Archivo de respaldo no válido');
+            } finally {
+                e.target.value = '';
+            }
         });
 
         loadTasks();
