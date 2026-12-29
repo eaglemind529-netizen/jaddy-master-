@@ -259,6 +259,58 @@
             showToast('Acentos corregidos');
         });
 
+        function loadTasks() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) tasks = parsed;
+                }
+            } catch (_) {}
+        }
+
+        function saveTasks() {
+            const json = JSON.stringify(tasks);
+            try { localStorage.setItem(STORAGE_KEY, json); } catch (_) {}
+            try { sessionStorage.setItem(STORAGE_KEY, json); } catch (_) {}
+        }
+
+        function priorityClass(priority) {
+            switch (priority) {
+                case 'Alta':
+                    return 'bg-red-500/15 text-red-300 border-red-500/30';
+                case 'Baja':
+                    return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+                default:
+                    return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+            }
+        }
+
+        function mergeCloudTasks(cloudTasks) {
+            const byId = new Map(tasks.map(t => [t.id, t]));
+            cloudTasks.forEach(item => {
+                const prev = byId.get(item.id);
+                if (!prev || (item.createdAtMs || 0) >= (prev.createdAtMs || 0)) {
+                    byId.set(item.id, { ...prev, ...item });
+                }
+            });
+            tasks = Array.from(byId.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            saveTasks();
+            render();
+        }
+
+        function render() {
+            const pendingCount = tasks.filter(t => !t.done).length;
+            if (counterEl) {
+                counterEl.textContent = `${pendingCount} ${pendingCount === 1 ? 'pendiente' : 'pendientes'}`;
+            }
+
+            const filtered = tasks.filter(t => {
+                if (filter === 'pendientes') return !t.done;
+                if (filter === 'listas') return !!t.done;
+                return true;
+            });
+
             if (filtered.length === 0) {
                 listEl.innerHTML = `
                     <div class="glass-card rounded-2xl p-10 text-center text-zinc-500 text-xs font-bold uppercase tracking-wider border-dashed border-zinc-800">
@@ -475,30 +527,44 @@
         loadTasks();
         render();
 
-        // Conexión en tiempo real con Firestore (jaddy-estudio / tareas_produccion)
-        signInAnonymously(auth)
-            .then(() => {
-                onSnapshot(collection(db, TASKS_COLLECTION), (snap) => {
+        let unsubscribeTasks = null;
+
+        async function connectTasksCloud() {
+            setCloudBadge('Conectando...', false);
+            try {
+                if (!auth.currentUser) {
+                    await signInAnonymously(auth);
+                }
+
+                const { getDocs } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js");
+                const initialSnap = await getDocs(collection(db, TASKS_COLLECTION));
+                isCloudOnline = true;
+                setCloudBadge('Nube OK', true);
+                if (!initialSnap.empty) {
+                    mergeCloudTasks(initialSnap.docs.map(d => ({ id: d.id, ...d.data() })));
+                }
+
+                if (unsubscribeTasks) unsubscribeTasks();
+                unsubscribeTasks = onSnapshot(collection(db, TASKS_COLLECTION), (snap) => {
                     isCloudOnline = true;
                     setCloudBadge('Nube OK', true);
                     if (!snap.empty) {
                         const cloudTasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                        cloudTasks.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-                        tasks = cloudTasks;
-                        saveTasks();
-                        render();
+                        mergeCloudTasks(cloudTasks);
                     }
                 }, (err) => {
                     console.error('Error escuchando tareas_produccion:', err);
                     isCloudOnline = false;
-                    setCloudBadge('Solo Local', false);
+                    setCloudBadge('Sin Permiso', false);
                 });
-            })
-            .catch((err) => {
+            } catch (err) {
                 console.error('Error auth anónima en tareas:', err);
                 isCloudOnline = false;
                 setCloudBadge('Solo Local', false);
-            });
+            }
+        }
+
+        connectTasksCloud();
     </script>
 </body>
 </html>
