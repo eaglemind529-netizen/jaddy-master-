@@ -267,11 +267,6 @@
             render();
             showToast(count > 1 ? `${count} pistas agregadas` : 'Pendiente agregado');
         });
-            textInput.value = '';
-            saveTasks();
-            render();
-            showToast('Pendiente agregado');
-        });
 
         document.querySelectorAll('.filter-btn').forEach(btn => {
             btn.addEventListener('click', () => {
