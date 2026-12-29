@@ -35,6 +35,10 @@
                     class="px-3 py-1.5 rounded-full bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/35 text-violet-300 text-[9px] font-black uppercase tracking-wider transition flex items-center gap-1.5">
                     <i class="fas fa-book-open"></i> Devocional y Oraciones
                 </a>
+                <a href="./metas-ahorro.html"
+                    class="px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-[9px] font-black uppercase tracking-wider transition flex items-center gap-1.5">
+                    <i class="fas fa-piggy-bank"></i> Meta de Ahorro
+                </a>
                 <span id="counter-pending" class="text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30">
                     0 pendientes
                 </span>
@@ -82,8 +86,15 @@
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                     <div class="sm:col-span-6">
                         <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Nombre de la pista o tarea</label>
-                        <input id="task-text" type="text" placeholder="Ej: Beat Trap oscuro o Mezcla voz..."
+                        <input id="task-text" type="text" spellcheck="true" lang="es" placeholder="Ej: Beat Trap oscuro o Mezcla voz..."
                             class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            <button id="btn-fix-task-accents" type="button"
+                                class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-sky-300 text-[9px] font-black uppercase transition">
+                                <i class="fas fa-spell-check mr-1"></i> Corregir Acentos
+                            </button>
+                            <div id="task-smart-chips" class="flex flex-wrap gap-1"></div>
+                        </div>
                     </div>
                     <div class="sm:col-span-3">
                         <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Categoría</label>
@@ -199,45 +210,50 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function saveTasks() {
-            const json = JSON.stringify(tasks);
-            try { localStorage.setItem(STORAGE_KEY, json); } catch (_) {}
-            try { sessionStorage.setItem(STORAGE_KEY, json); } catch (_) {}
-            try { window.name = 'JADDY_TASKS:' + json; } catch (_) {}
-        }
+        const TASK_ACCENTS = {
+            cancion: 'canción', melodia: 'melodía', mezcla: 'mezcla', grabacion: 'grabación',
+            produccion: 'producción', masterizacion: 'masterización', edicion: 'edición',
+            revision: 'revisión', artista: 'artista', acustica: 'acústica', armonia: 'armonía',
+            acustico: 'acústico', electronica: 'electrónica', dinamica: 'dinámica'
+        };
 
-        function loadTasks() {
-            let raw = null;
-            try { raw = localStorage.getItem(STORAGE_KEY); } catch (_) {}
-            if (!raw) {
-                try { raw = sessionStorage.getItem(STORAGE_KEY); } catch (_) {}
-            }
-            if (!raw && typeof window.name === 'string' && window.name.startsWith('JADDY_TASKS:')) {
-                raw = window.name.slice('JADDY_TASKS:'.length);
-            }
-            if (raw) {
-                try {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) tasks = parsed;
-                } catch (_) {}
-            }
-        }
-
-        function priorityClass(p) {
-            if (p === 'Alta') return 'text-red-400 border-red-500/30 bg-red-500/10';
-            if (p === 'Baja') return 'text-zinc-400 border-zinc-700 bg-zinc-800/50';
-            return 'text-amber-300 border-amber-500/30 bg-amber-500/10';
-        }
-
-        function render() {
-            const pendingCount = tasks.filter(t => !t.done).length;
-            counterEl.textContent = `${pendingCount} ${pendingCount === 1 ? 'pendiente' : 'pendientes'}`;
-
-            const filtered = tasks.filter(t => {
-                if (filter === 'pendientes') return !t.done;
-                if (filter === 'listas') return t.done;
-                return true;
+        function fixTaskAccents(text) {
+            return String(text || '').replace(/\b([a-záéíóúñü]+)\b/gi, (match, word) => {
+                const lower = word.toLowerCase();
+                const rep = TASK_ACCENTS[lower];
+                if (!rep) return match;
+                return word[0] === word[0].toUpperCase() ? rep[0].toUpperCase() + rep.slice(1) : rep;
             });
+        }
+
+        function updateTaskChips() {
+            const chipsEl = document.getElementById('task-smart-chips');
+            if (!chipsEl || !textInput) return;
+            const match = textInput.value.match(/(?:^|[\s\n])([a-záéíóúñü]*)$/i);
+            const token = (match ? match[1] : '').toLowerCase();
+            if (token && TASK_ACCENTS[token] && TASK_ACCENTS[token] !== token) {
+                const fixed = TASK_ACCENTS[token];
+                chipsEl.innerHTML = `<button type="button" id="task-chip-fix" class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-200 text-[9px] font-bold">↳ ${escapeHtml(fixed)}</button>`;
+                document.getElementById('task-chip-fix')?.addEventListener('click', () => {
+                    const start = textInput.value.length - token.length;
+                    textInput.value = textInput.value.slice(0, start) + fixed + ' ';
+                    textInput.focus();
+                    updateTaskChips();
+                });
+            } else {
+                chipsEl.innerHTML = '';
+            }
+        }
+
+        textInput?.addEventListener('input', updateTaskChips);
+        document.getElementById('btn-fix-task-accents')?.addEventListener('click', () => {
+            if (!textInput) return;
+            const fixed = fixTaskAccents(textInput.value);
+            if (fixed === textInput.value) return showToast('Sin acentos pendientes');
+            textInput.value = fixed;
+            updateTaskChips();
+            showToast('Acentos corregidos');
+        });
 
             if (filtered.length === 0) {
                 listEl.innerHTML = `
