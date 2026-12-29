@@ -23,19 +23,22 @@
         <!-- Encabezado -->
         <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-900 pb-5">
             <div class="flex items-center gap-3">
-                <a href="./index.html" class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-amber-400 hover:bg-zinc-800 transition">
-                    <i class="fas fa-arrow-left"></i>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="./tareas.html"
+                    class="px-3 py-1.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 text-[9px] font-black uppercase tracking-wider transition">
+                    Tareas
                 </a>
-                <div>
-                    <h1 class="text-xl font-black italic uppercase tracking-tight text-white">
-                        Notas de <span class="text-amber-400">Canciones</span>
-                    </h1>
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
-                        Dictado por voz y guardado local • notas.html
-                    </p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2">
+                <a href="./devocional.html"
+                    class="px-3 py-1.5 rounded-full bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/35 text-violet-300 text-[9px] font-black uppercase tracking-wider transition">
+                    Devocional
+                </a>
+                <a href="./metas-ahorro.html"
+                    class="px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-[9px] font-black uppercase tracking-wider transition">
+                    Meta de Ahorro
+                </a>
+                <span id="cloud-status" class="text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-800">
+                    Conectando...
+                </span>
                 <span id="save-status" class="text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
                     Listo
                 </span>
@@ -50,6 +53,38 @@
                         class="flex-1 min-w-[200px] bg-black border border-zinc-800 focus:border-amber-400 rounded-2xl px-4 py-3 text-sm font-bold text-white outline-none">
                     <input type="text" id="song-bpm" placeholder="BPM / Nota (ej: 98 BPM)"
                         class="w-36 bg-black border border-zinc-800 focus:border-amber-400 rounded-2xl px-4 py-3 text-xs font-bold text-amber-300 outline-none">
+                </div>
+
+                <!-- Enlace de Pista (Hypeedit / Audio) -->
+                <div class="bg-black/70 border border-zinc-800/90 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="url" id="song-beat-url" placeholder="Pega aquí el enlace de tu pista (Hypeedit o MP3/WAV directo)..."
+                            class="flex-1 bg-zinc-950 border border-zinc-800 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs text-amber-200 outline-none">
+                        <button id="btn-load-beat" type="button"
+                            class="px-4 py-2.5 rounded-xl bg-amber-400/15 hover:bg-amber-400 hover:text-black border border-amber-400/40 text-amber-300 text-[11px] font-black uppercase tracking-wider transition shrink-0">
+                            Cargar Pista
+                        </button>
+                    </div>
+                    <div id="beat-player-box" class="hidden space-y-1.5">
+                        <audio id="beat-audio" controls preload="metadata" class="w-full h-10 rounded-xl"></audio>
+                        <div class="flex items-center justify-between text-[10px] text-zinc-400">
+                            <span id="beat-status">Pista lista</span>
+                            <a id="beat-external-link" href="#" target="_blank" rel="noopener noreferrer"
+                                class="text-amber-400 hover:underline font-bold">
+                                Abrir enlace externo
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estructura rápida de canción -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-zinc-500 mr-1">Estructura:</span>
+                    <button type="button" data-section="[INTRO]" class="btn-section px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-amber-400 hover:text-black border border-zinc-800 text-[10px] font-black uppercase text-zinc-200 transition">Intro</button>
+                    <button type="button" data-section="[VERSO 1]" class="btn-section px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-amber-400 hover:text-black border border-zinc-800 text-[10px] font-black uppercase text-zinc-200 transition">Verso</button>
+                    <button type="button" data-section="[CORO]" class="btn-section px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-amber-400 hover:text-black border border-zinc-800 text-[10px] font-black uppercase text-amber-300 transition">Coro</button>
+                    <button type="button" data-section="[PUENTE]" class="btn-section px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-amber-400 hover:text-black border border-zinc-800 text-[10px] font-black uppercase text-zinc-200 transition">Puente</button>
+                    <button type="button" data-section="[OUTRO]" class="btn-section px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-amber-400 hover:text-black border border-zinc-800 text-[10px] font-black uppercase text-zinc-200 transition">Outro</button>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5">
@@ -77,7 +112,46 @@
                     Tip: toca <strong class="text-zinc-300">Hablar Canción</strong> y dicta tus versos o coro. Se añadirán al texto.
                 </p>
 
-                <textarea id="song-lyrics" rows="13" placeholder="Escribe o dicta aquí tus versos, coro, ideas de melodía..."
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-fix-lyrics-accents" type="button"
+                        class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-amber-300 text-[10px] font-black uppercase tracking-wider transition">
+                        <i class="fas fa-spell-check mr-1"></i> Corregir Acentos
+                    </button>
+                    <button id="btn-fix-lyrics-ai" type="button"
+                        class="px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-200 text-[10px] font-black uppercase tracking-wider transition">
+                        <i class="fas fa-wand-magic-sparkles mr-1"></i> Mejorar con IA
+                    </button>
+                    <span id="lyrics-ai-status" class="text-[10px] font-bold text-amber-300/90"></span>
+                    <div id="lyrics-smart-chips" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- Buscador de Rimas en vivo -->
+                <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-rhombus text-amber-400 text-xs"></i>
+                            <span class="text-[10px] font-black uppercase tracking-widest text-amber-300">Rimas al vuelo</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input id="rhyme-query" type="text" placeholder="Palabra (o toma la última)"
+                                class="w-36 sm:w-44 bg-black border border-zinc-800 focus:border-amber-400 rounded-xl px-3 py-1.5 text-xs text-white outline-none">
+                            <button id="btn-find-rhymes" type="button"
+                                class="px-3 py-1.5 rounded-xl bg-amber-400 text-black hover:bg-white text-[10px] font-black uppercase tracking-wider transition">
+                                Rimar
+                            </button>
+                            <button id="btn-rhymes-ai" type="button"
+                                class="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-[10px] font-black uppercase tracking-wider transition"
+                                title="Buscar rimas creativas con IA">
+                                IA
+                            </button>
+                        </div>
+                    </div>
+                    <div id="rhyme-results" class="flex flex-wrap gap-1.5 min-h-[28px] items-center">
+                        <span class="text-[11px] text-zinc-500">Escribe o selecciona una palabra en tu letra para ver rimas.</span>
+                    </div>
+                </div>
+
+                <textarea id="song-lyrics" rows="13" spellcheck="true" lang="es" placeholder="Escribe o dicta aquí tus versos, coro, ideas de melodía..."
                     class="w-full bg-black border border-zinc-800 focus:border-amber-400 rounded-2xl p-4 text-sm leading-relaxed text-zinc-100 outline-none resize-y"></textarea>
             </section>
 
@@ -115,6 +189,12 @@
         const els = {
             title: document.getElementById('song-title'),
             bpm: document.getElementById('song-bpm'),
+            beatUrl: document.getElementById('song-beat-url'),
+            btnLoadBeat: document.getElementById('btn-load-beat'),
+            beatBox: document.getElementById('beat-player-box'),
+            beatAudio: document.getElementById('beat-audio'),
+            beatStatus: document.getElementById('beat-status'),
+            beatLink: document.getElementById('beat-external-link'),
             lyrics: document.getElementById('song-lyrics'),
             btnMic: document.getElementById('btn-mic'),
             micIcon: document.getElementById('mic-icon'),
@@ -127,6 +207,7 @@
             search: document.getElementById('search-notes'),
             list: document.getElementById('notes-list'),
             count: document.getElementById('notes-count'),
+            cloudStatus: document.getElementById('cloud-status'),
             status: document.getElementById('save-status'),
             toast: document.getElementById('toast'),
             toastMsg: document.getElementById('toast-msg')
@@ -136,42 +217,141 @@
         let activeId = null;
         let recognition = null;
         let isRecording = false;
-        let toastTimeout = null;
+        let toastTimer = null;
 
-        function showToast(message) {
-            els.toastMsg.textContent = message;
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(msg) {
+            els.toastMsg.textContent = msg;
             els.toast.classList.remove('hidden');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => els.toast.classList.add('hidden'), 2400);
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => els.toast.classList.add('hidden'), 2400);
         }
 
         function loadNotes() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                notes = raw ? JSON.parse(raw) : [];
-                if (!Array.isArray(notes)) notes = [];
-            } catch (err) {
-                console.error('Error cargando notas:', err);
-                notes = [];
-            }
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) notes = parsed;
+                }
+            } catch (_) {}
         }
 
         function persistNotes() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
-                els.status.textContent = 'Guardado';
-            } catch (err) {
-                console.error('Error guardando notas:', err);
-                showToast('No se pudo guardar en el navegador');
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(notes)); } catch (_) {}
+        }
+
+        function setCloudBadge(label, ok) {
+            if (!els.cloudStatus) return;
+            els.cloudStatus.textContent = label;
+            els.cloudStatus.className = ok
+                ? 'text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                : 'text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        }
+
+        function mergeCloudNotes(cloudNotes) {
+            const byId = new Map(notes.map(n => [n.id, n]));
+            cloudNotes.forEach(item => {
+                const prev = byId.get(item.id);
+                if (!prev || (item.updatedAtMs || 0) >= (prev.updatedAtMs || 0)) {
+                    byId.set(item.id, { ...prev, ...item });
+                }
+            });
+            notes = Array.from(byId.values()).sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+            persistNotes();
+            renderNotes();
+        }
+        window.deleteNote = async function(event, id) {
+            event.stopPropagation();
+            notes = notes.filter(n => n.id !== id);
+            if (activeId === id) {
+                activeId = null;
+                els.title.value = '';
+                els.bpm.value = '';
+                els.beatUrl.value = '';
+                els.lyrics.value = '';
+                applyBeatUrl('', false);
+            }
+            persistNotes();
+            renderNotes();
+            showToast('Canción eliminada');
+            if (window.__notesCloud?.deleteNote) {
+                try { await window.__notesCloud.deleteNote(id); } catch (e) { console.error(e); }
+            }
+        };
+
+        async function saveCurrentNote() {
+            const title = els.title.value.trim() || 'Canción sin título';
+            const bpm = els.bpm.value.trim();
+            const beatUrl = els.beatUrl.value.trim();
+            const lyrics = els.lyrics.value.trim();
+
+            if (!lyrics && !els.title.value.trim() && !beatUrl) {
+                showToast('Escribe, dicta o pega una pista primero');
+                return;
+            }
+
+            const nowMs = Date.now();
+            const now = new Date(nowMs).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' });
+            let savedNote = null;
+
+            if (activeId) {
+                const idx = notes.findIndex(n => n.id === activeId);
+                if (idx !== -1) {
+                    savedNote = { ...notes[idx], title, bpm, beatUrl, lyrics, updatedAt: now, updatedAtMs: nowMs };
+                    notes[idx] = savedNote;
+                }
+            }
+            if (!savedNote) {
+                savedNote = {
+                    id: 'song_' + nowMs,
+                    title,
+                    bpm,
+                    beatUrl,
+                    lyrics,
+                    updatedAt: now,
+                    updatedAtMs: nowMs
+                };
+                activeId = savedNote.id;
+                notes.unshift(savedNote);
+            }
+
+            persistNotes();
+            renderNotes();
+            showToast('Canción guardada');
+
+            if (window.__notesCloud?.saveNote) {
+                try {
+                    await window.__notesCloud.saveNote(savedNote);
+                    showToast('Guardada en la nube');
+                } catch (e) {
+                    console.error(e);
+                    showToast('Guardada local (sin permiso en nube)');
+                }
             }
         }
 
-        function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+        function insertStructureTag(tag) {
+            const ta = els.lyrics;
+            const start = ta.selectionStart ?? ta.value.length;
+            const end = ta.selectionEnd ?? ta.value.length;
+            const before = ta.value.slice(0, start);
+            const after = ta.value.slice(end);
+            const prefix = before && !before.endsWith('\n\n') ? (before.endsWith('\n') ? '\n' : '\n\n') : '';
+            const block = `${prefix}${tag}\n`;
+            ta.value = `${before}${block}${after}`;
+            const nextPos = before.length + block.length;
+            ta.focus();
+            ta.setSelectionRange(nextPos, nextPos);
+            persistDraft();
         }
 
         function renderNotes() {
@@ -208,6 +388,7 @@
                                 <i class="fas fa-trash text-xs"></i>
                             </button>
                         </div>
+                        ${n.beatUrl ? `<p class="text-[10px] text-emerald-400 truncate mt-1.5"><i class="fas fa-music mr-1"></i>${escapeHtml(n.beatUrl)}</p>` : ''}
                         <p class="text-xs text-zinc-400 line-clamp-2 mt-2 whitespace-pre-line">${escapeHtml(n.lyrics || '')}</p>
                     </article>`;
             }).join('');
@@ -219,7 +400,9 @@
             activeId = note.id;
             els.title.value = note.title || '';
             els.bpm.value = note.bpm || '';
+            els.beatUrl.value = note.beatUrl || '';
             els.lyrics.value = note.lyrics || '';
+            applyBeatUrl(note.beatUrl || '', false);
             els.status.textContent = 'Editando';
             renderNotes();
         };
@@ -231,7 +414,9 @@
                 activeId = null;
                 els.title.value = '';
                 els.bpm.value = '';
+                els.beatUrl.value = '';
                 els.lyrics.value = '';
+                applyBeatUrl('', false);
             }
             persistNotes();
             renderNotes();
@@ -241,10 +426,11 @@
         function saveCurrentNote() {
             const title = els.title.value.trim() || 'Canción sin título';
             const bpm = els.bpm.value.trim();
+            const beatUrl = els.beatUrl.value.trim();
             const lyrics = els.lyrics.value.trim();
 
-            if (!lyrics && !els.title.value.trim()) {
-                showToast('Escribe o dicta algo primero');
+            if (!lyrics && !els.title.value.trim() && !beatUrl) {
+                showToast('Escribe, dicta o pega una pista primero');
                 return;
             }
 
@@ -253,13 +439,14 @@
             if (activeId) {
                 const idx = notes.findIndex(n => n.id === activeId);
                 if (idx !== -1) {
-                    notes[idx] = { ...notes[idx], title, bpm, lyrics, updatedAt: now };
+                    notes[idx] = { ...notes[idx], title, bpm, beatUrl, lyrics, updatedAt: now };
                 }
             } else {
                 const newNote = {
                     id: 'song_' + Date.now(),
                     title,
                     bpm,
+                    beatUrl,
                     lyrics,
                     updatedAt: now
                 };
@@ -344,10 +531,26 @@
             if (!activeId) return;
             const idx = notes.findIndex(n => n.id === activeId);
             if (idx !== -1) {
+                const nowMs = Date.now();
                 notes[idx].lyrics = els.lyrics.value;
+                notes[idx].beatUrl = els.beatUrl.value.trim();
+                notes[idx].updatedAtMs = nowMs;
                 persistNotes();
+                if (window.__notesCloud?.saveNote) {
+                    clearTimeout(window.__draftCloudTimer);
+                    window.__draftCloudTimer = setTimeout(() => {
+                        window.__notesCloud.saveNote(notes[idx]).catch(() => {});
+                    }, 900);
+                }
             }
         }
+
+        els.btnLoadBeat.addEventListener('click', () => applyBeatUrl(els.beatUrl.value, true));
+        els.beatUrl.addEventListener('change', () => applyBeatUrl(els.beatUrl.value, false));
+
+        document.querySelectorAll('.btn-section').forEach((btn) => {
+            btn.addEventListener('click', () => insertStructureTag(btn.dataset.section || '[SECCIÓN]'));
+        });
 
         els.btnMic.addEventListener('click', () => {
             if (!recognition) return;
@@ -366,14 +569,16 @@
             activeId = null;
             els.title.value = '';
             els.bpm.value = '';
+            els.beatUrl.value = '';
             els.lyrics.value = '';
+            applyBeatUrl('', false);
             els.status.textContent = 'Nueva nota';
             renderNotes();
         });
 
         els.btnCopy.addEventListener('click', async () => {
-            const text = `${els.title.value.trim()}\n${els.lyrics.value.trim()}`.trim();
-            if (!text) return showToast('Nada para copiar');
+            const beatLine = els.beatUrl.value.trim() ? `Pista: ${els.beatUrl.value.trim()}\n` : '';
+            const text = `${els.title.value.trim()}\n${beatLine}${els.lyrics.value.trim()}`.trim();
             try {
                 await navigator.clipboard.writeText(text);
                 showToast('Letra copiada');
@@ -385,7 +590,7 @@
         els.btnExport.addEventListener('click', () => {
             if (notes.length === 0) return showToast('No hay notas para exportar');
             const content = notes.map(n =>
-                `=== ${n.title || 'Sin título'} (${n.bpm || 'Sin BPM'}) ===\n${n.lyrics || ''}\n`
+                `=== ${n.title || 'Sin título'} (${n.bpm || 'Sin BPM'}) ===\n${n.beatUrl ? `Pista: ${n.beatUrl}\n` : ''}${n.lyrics || ''}\n`
             ).join('\n');
             const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
@@ -399,9 +604,375 @@
 
         els.search.addEventListener('input', renderNotes);
 
+        const LYRICS_ACCENTS = {
+            cancion: 'canción', corazon: 'corazón', melodia: 'melodía', pasion: 'pasión',
+            noche: 'noche', mas: 'más', tambien: 'también', despues: 'después',
+            sueno: 'sueño', suenos: 'sueños', fe: 'fe', bendicion: 'bendición',
+            coro: 'coro', ritmo: 'ritmo', voz: 'voz', alma: 'alma', destino: 'destino'
+        };
+
+        function fixLyricsAccents(text) {
+            return String(text || '').replace(/\b([a-záéíóúñü]+)\b/gi, (match, word) => {
+                const rep = LYRICS_ACCENTS[word.toLowerCase()];
+                if (!rep) return match;
+                return word[0] === word[0].toUpperCase() ? rep[0].toUpperCase() + rep.slice(1) : rep;
+            });
+        }
+
+        function updateLyricsChips() {
+            const chipsEl = document.getElementById('lyrics-smart-chips');
+            if (!chipsEl) return;
+            const match = els.lyrics.value.match(/(?:^|[\s\n])([a-záéíóúñü]*)$/i);
+            const token = (match ? match[1] : '').toLowerCase();
+            if (token && LYRICS_ACCENTS[token] && LYRICS_ACCENTS[token] !== token) {
+                const fixed = LYRICS_ACCENTS[token];
+                chipsEl.innerHTML = `<button type="button" id="lyrics-chip-fix" class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-200 text-[10px] font-bold">↳ ${escapeHtml(fixed)}</button>`;
+                document.getElementById('lyrics-chip-fix')?.addEventListener('click', () => {
+                    const start = els.lyrics.value.length - token.length;
+                    els.lyrics.value = els.lyrics.value.slice(0, start) + fixed + ' ';
+                    els.lyrics.focus();
+                    persistDraft();
+                    updateLyricsChips();
+                });
+            } else {
+                chipsEl.innerHTML = '';
+            }
+        }
+
+        els.lyrics.addEventListener('input', () => {
+            persistDraft();
+            updateLyricsChips();
+        });
+
+        document.getElementById('btn-fix-lyrics-accents')?.addEventListener('click', () => {
+            const fixed = fixLyricsAccents(els.lyrics.value);
+            if (fixed === els.lyrics.value) return showToast('Sin acentos pendientes');
+            els.lyrics.value = fixed;
+            persistDraft();
+            updateLyricsChips();
+            showToast('Acentos corregidos');
+        });
+
+        // --- MEJORA DE LETRA CON IA (CON RESPALDO LOCAL) ---
+        const lyricsAiStatus = document.getElementById('lyrics-ai-status');
+        document.getElementById('btn-fix-lyrics-ai')?.addEventListener('click', async () => {
+            const text = els.lyrics.value.trim();
+            if (!text) return showToast('Escribe o dicta algo primero');
+            if (lyricsAiStatus) lyricsAiStatus.textContent = 'Puliendo con IA...';
+
+            const apiKey = '';
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const payload = {
+                systemInstruction: {
+                    parts: [{
+                        text: 'Corrige ortografía, acentos y puntuación de esta letra de canción en español manteniendo exactamente su métrica, jerga, emoción y etiquetas como [CORO] o [VERSO]. Devuelve solo la letra corregida.'
+                    }]
+                },
+                contents: [{ parts: [{ text }] }]
+            };
+
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const res = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    const improved = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                    if (improved) {
+                        els.lyrics.value = improved;
+                        persistDraft();
+                        updateLyricsChips();
+                        if (lyricsAiStatus) lyricsAiStatus.textContent = 'IA lista';
+                        showToast('Letra pulida con IA');
+                        return;
+                    }
+                    throw new Error('Respuesta vacía');
+                } catch (_) {
+                    await new Promise(r => setTimeout(r, 900 * (2 ** attempt)));
+                }
+            }
+
+            els.lyrics.value = fixLyricsAccents(text);
+            persistDraft();
+            if (lyricsAiStatus) lyricsAiStatus.textContent = 'Modo local';
+            showToast('Sin conexión IA: se aplicó corrección local');
+        });
+
+        // --- BUSCADOR DE RIMAS (LOCAL + IA) ---
+        const RHYME_BANK = [
+            'corazón', 'canción', 'pasión', 'razón', 'ilusión', 'emoción', 'bendición', 'prisión', 'conexión', 'dirección',
+            'noche', 'derroche', 'reproche', 'coche', 'nochecita', 'alboroche',
+            'vida', 'herida', 'salida', 'partida', 'medida', 'caída', 'subida', 'encendida', 'querida', 'latida',
+            'alma', 'calma', 'palma', 'arma', 'desarma',
+            'fuego', 'juego', 'ruego', 'ciego', 'luego', 'entrego', 'fuego',
+            'calle', 'detalle', 'estalle', 'calleje', 'falle',
+            'mente', 'gente', 'siente', 'presente', 'frente', 'caliente', 'demente', 'siempre',
+            'mar', 'amar', 'cantar', 'soñar', 'volar', 'llorar', 'bailar', 'llegar', 'brillar', 'quedar',
+            'destino', 'camino', 'divino', 'vecino', 'vino', 'atino', 'domino',
+            'hora', 'ahora', 'adora', 'llora', 'mejora', 'devora', 'aurora', 'señora',
+            'sueño', 'dueño', 'pequeño', 'empeño', 'diseño', 'risueño'
+        ];
+
+        const rhymeQueryInput = document.getElementById('rhyme-query');
+        const rhymeResultsEl = document.getElementById('rhyme-results');
+        let lastRhymeWord = '';
+        let seenRhymesByWord = new Map();
+        let rhymeCycle = 0;
+
+        function normalizeRhymeKey(word) {
+            const clean = String(word || '').toLowerCase().replace(/[^a-záéíóúüñ]/g, '');
+            if (!clean) return '';
+            const vowels = 'aáeéiíoóuúü';
+            let lastVowelIdx = -1;
+            for (let i = clean.length - 1; i >= 0; i--) {
+                if (vowels.includes(clean[i])) {
+                    lastVowelIdx = i;
+                    break;
+                }
+            }
+            if (lastVowelIdx === -1) return clean.slice(-2);
+            const suffix = clean.slice(lastVowelIdx)
+                .replace(/á/g, 'a').replace(/é/g, 'e').replace(/í/g, 'i').replace(/ó/g, 'o').replace(/[úü]/g, 'u');
+            return suffix;
+        }
+
+        function getActiveWordFromLyrics() {
+            const ta = els.lyrics;
+            const start = ta.selectionStart ?? ta.value.length;
+            const end = ta.selectionEnd ?? ta.value.length;
+            if (start !== end) {
+                const selected = ta.value.slice(start, end).trim().split(/\s+/).pop();
+                if (selected) return selected;
+            }
+            const before = ta.value.slice(0, start);
+            const match = before.match(/([a-záéíóúüñ]+)\s*$/i);
+            return match ? match[1] : '';
+        }
+
+        function pickNextBatch(word, candidates, batchSize = 10) {
+            const key = word.toLowerCase();
+            if (lastRhymeWord !== key) {
+                lastRhymeWord = key;
+                seenRhymesByWord.set(key, new Set());
+            }
+            const seen = seenRhymesByWord.get(key);
+            const unique = Array.from(new Set(candidates.map(w => w.trim()).filter(Boolean)))
+                .filter(w => w.toLowerCase() !== key);
+
+            let fresh = unique.filter(w => !seen.has(w.toLowerCase()));
+            if (fresh.length === 0 && unique.length > 0) {
+                // Si ya se mostraron todas, reinicia el ciclo para seguir rotando
+                seen.clear();
+                fresh = [...unique];
+                showToast('Ciclo reiniciado: nuevas combinaciones');
+            }
+
+            // Mezcla suave para que cada clic traiga un orden fresco
+            rhymeCycle += 1;
+            const rotated = fresh.map((w, idx) => ({ w, score: ((idx * 7 + rhymeCycle * 13) % (fresh.length + 3)) }))
+                .sort((a, b) => a.score - b.score)
+                .map(x => x.w);
+
+            const batch = rotated.slice(0, batchSize);
+            batch.forEach(w => seen.add(w.toLowerCase()));
+            return batch;
+        }
+
+        function buildMorphologicalRhymes(word) {
+            const clean = String(word || '').toLowerCase().replace(/[^a-záéíóúüñ]/g, '');
+            if (clean.length < 3) return [];
+            const base = clean.replace(/(ar|er|ir|ado|ido|ando|endo|cion|ción|dad|mente|ero|era|or|ora|oso|osa|ito|ita)$/i, '');
+            const root = base.length >= 2 ? base : clean.slice(0, -1);
+            const endings = [
+                'ión', 'ón', 'al', 'ar', 'er', 'ir', 'ado', 'ida', 'ente', 'ante',
+                'ero', 'era', 'dor', 'dora', 'mente', 'oso', 'osa', 'ura', 'anza'
+            ];
+            const prefs = ['re', 'des', 'en', 'con', 'sobre', 'sin', 'mal'];
+            const generated = [];
+
+            endings.forEach(end => {
+                if (clean.endsWith(end.replace(/ó/g, 'o')) || normalizeRhymeKey(clean) === normalizeRhymeKey(root + end)) {
+                    generated.push(root + end);
+                }
+            });
+            prefs.forEach(pre => {
+                if (!clean.startsWith(pre)) generated.push(pre + clean);
+            });
+            return generated;
+        }
+
+        function renderRhymeChips(word, words, modeLabel = 'local') {
+            if (!rhymeResultsEl) return;
+            const batch = pickNextBatch(word, words || [], 10);
+            if (batch.length === 0) {
+                rhymeResultsEl.innerHTML = `<span class="text-[11px] text-zinc-500">No encontré rimas directas para "${escapeHtml(word)}". Prueba con el botón IA.</span>`;
+                return;
+            }
+            rhymeResultsEl.innerHTML = `
+                <div class="w-full flex items-center justify-between text-[10px] text-zinc-400 mb-1">
+                    <span>Rimas para <strong class="text-amber-300">${escapeHtml(word)}</strong> (${escapeHtml(modeLabel)} • ronda ${rhymeCycle})</span>
+                    <button type="button" id="btn-more-rhymes" class="text-amber-400 hover:underline font-bold">Otras más ↻</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5 w-full">
+                    ${batch.map(w => `
+                        <button type="button" data-rhyme="${escapeHtml(w)}"
+                            class="rhyme-chip px-2.5 py-1 rounded-full bg-amber-400/15 hover:bg-amber-400 text-amber-200 hover:text-black border border-amber-400/35 text-[11px] font-bold transition">
+                            ${escapeHtml(w)}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            document.getElementById('btn-more-rhymes')?.addEventListener('click', () => {
+                if (modeLabel === 'IA') document.getElementById('btn-rhymes-ai')?.click();
+                else document.getElementById('btn-find-rhymes')?.click();
+            });
+
+            rhymeResultsEl.querySelectorAll('.rhyme-chip').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const chosen = btn.dataset.rhyme || '';
+                    const ta = els.lyrics;
+                    const pos = ta.selectionEnd ?? ta.value.length;
+                    const sep = ta.value && !/\s$/.test(ta.value.slice(0, pos)) ? ' ' : '';
+                    ta.value = ta.value.slice(0, pos) + sep + chosen + ' ' + ta.value.slice(pos);
+                    ta.focus();
+                    persistDraft();
+                    showToast(`Insertada: ${chosen}`);
+                });
+            });
+        }
+
+        function findLocalRhymes(word) {
+            const targetKey = normalizeRhymeKey(word);
+            const cleanWord = word.toLowerCase();
+            if (!targetKey) return [];
+            const matches = RHYME_BANK.filter(w => w !== cleanWord && normalizeRhymeKey(w) === targetKey);
+            const ending2 = cleanWord.slice(-2);
+            const softMatches = RHYME_BANK.filter(w => w !== cleanWord && w.endsWith(ending2));
+            const morph = buildMorphologicalRhymes(cleanWord);
+            return [...matches, ...softMatches, ...morph];
+        }
+
+        document.getElementById('btn-find-rhymes')?.addEventListener('click', () => {
+            const word = (rhymeQueryInput?.value || '').trim() || getActiveWordFromLyrics();
+            if (!word) return showToast('Escribe o selecciona una palabra para rimar');
+            if (rhymeQueryInput) rhymeQueryInput.value = word;
+            renderRhymeChips(word, findLocalRhymes(word), 'local');
+        });
+
+        document.getElementById('btn-rhymes-ai')?.addEventListener('click', async () => {
+            const word = (rhymeQueryInput?.value || '').trim() || getActiveWordFromLyrics();
+            if (!word) return showToast('Escribe o selecciona una palabra para rimar');
+            if (rhymeQueryInput) rhymeQueryInput.value = word;
+            const prevSeen = Array.from(seenRhymesByWord.get(word.toLowerCase()) || []).slice(-18);
+            rhymeResultsEl.innerHTML = `<span class="text-[11px] text-amber-300">Buscando rimas nuevas con IA para "${escapeHtml(word)}"...</span>`;
+
+            const apiKey = '';
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const payload = {
+                systemInstruction: {
+                    parts: [{
+                        text: `Devuelve únicamente una lista separada por comas de 16 palabras o frases cortas en español que rimen (consonante o asonante) con la palabra dada, ideales para composición musical. NO repitas ninguna de estas palabras ya usadas: ${prevSeen.join(', ') || 'ninguna'}. Ronda ${rhymeCycle + 1}. Sin numeración ni explicaciones.`
+                    }]
+                },
+                contents: [{ parts: [{ text: word }] }]
+            };
+
+            try {
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('IA no disponible');
+                const data = await res.json();
+                const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const list = raw.split(/[,\n]+/).map(s => s.trim()).filter(Boolean);
+                renderRhymeChips(word, list.length ? list : findLocalRhymes(word), 'IA');
+            } catch (_) {
+                renderRhymeChips(word, findLocalRhymes(word), 'local');
+                showToast('Mostrando nuevas rimas locales');
+            }
+        });
+
+        els.lyrics.addEventListener('keyup', () => {
+            const word = getActiveWordFromLyrics();
+            if (word && word.length >= 3 && rhymeQueryInput && document.activeElement !== rhymeQueryInput && word.toLowerCase() !== lastRhymeWord) {
+                rhymeQueryInput.value = word;
+                renderRhymeChips(word, findLocalRhymes(word), 'local');
+            }
+        });
+
+        els.lyrics.addEventListener('keyup', () => {
+            const word = getActiveWordFromLyrics();
+            if (word && word.length >= 3 && rhymeQueryInput && document.activeElement !== rhymeQueryInput) {
+                rhymeQueryInput.value = word;
+                renderRhymeChips(word, findLocalRhymes(word));
+            }
+        });
+
         loadNotes();
         setupVoice();
         renderNotes();
+        updateLyricsChips();
+    </script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDIaAvpJZrJjQUKsh6KGD7gALJNskto8A8",
+            authDomain: "jaddy-estudio.firebaseapp.com",
+            projectId: "jaddy-estudio",
+            storageBucket: "jaddy-estudio.firebasestorage.app",
+            messagingSenderId: "968903268866",
+            appId: "1:968903268866:web:e2b6895e8acff18178e51b",
+            measurementId: "G-SBBXXDD3TV"
+        };
+
+        const NOTES_COLLECTION = 'notas_canciones';
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        let online = false;
+
+        window.__notesCloud = {
+            async saveNote(note) {
+                if (!online) return;
+                await setDoc(doc(db, NOTES_COLLECTION, note.id), {
+                    ...note,
+                    cloudUpdatedAt: serverTimestamp()
+                }, { merge: true });
+            },
+            async deleteNote(id) {
+                if (!online) return;
+                await deleteDoc(doc(db, NOTES_COLLECTION, id));
+            }
+        };
+
+        signInAnonymously(auth)
+            .then(() => {
+                onSnapshot(collection(db, NOTES_COLLECTION), (snap) => {
+                    online = true;
+                    setCloudBadge('Nube OK', true);
+                    if (!snap.empty) {
+                        const cloudNotes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                        mergeCloudNotes(cloudNotes);
+                    }
+                }, (err) => {
+                    console.error('Error escuchando notas_canciones:', err);
+                    online = false;
+                    setCloudBadge('Solo Local', false);
+                });
+            })
+            .catch(() => {
+                online = false;
+                setCloudBadge('Solo Local', false);
+            });
     </script>
 </body>
 </html>
