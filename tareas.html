@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tareas y Proyectos - Jaddy INC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #020202; color: #e4e4e7; }
+        .glass-card { background: linear-gradient(145deg, #0f0f0f 0%, #070707 100%); border: 1px solid rgba(255,255,255,0.07); }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+    <div class="max-w-3xl mx-auto space-y-6">
+        <!-- Encabezado -->
+        <header class="flex items-center justify-between gap-4 border-b border-zinc-900 pb-5">
+            <div class="flex items-center gap-3">
+                <a href="./index.html" class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-orange-500 hover:bg-zinc-800 transition">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <div>
+                    <h1 class="text-xl font-black italic uppercase tracking-tight text-white">
+                        Tareas & <span class="text-orange-500">Proyectos</span>
+                    </h1>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+                        Pistas por hacer y pendientes • tareas.html
+                    </p>
+                </div>
+            </div>
+            <span id="counter-pending" class="text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30">
+                0 pendientes
+            </span>
+        </header>
+
+        <!-- Formulario para agregar tarea -->
+        <form id="task-form" class="glass-card p-5 rounded-3xl space-y-3">
+            <div class="flex flex-col sm:flex-row gap-3">
+                <input id="task-text" type="text" required placeholder="Ej: Terminar beat de Trap para VIP, mezclar coro..."
+                    class="flex-1 bg-black border border-zinc-800 focus:border-orange-500 rounded-2xl px-4 py-3 text-sm text-white outline-none">
+                <select id="task-cat"
+                    class="bg-black border border-zinc-800 focus:border-orange-500 rounded-2xl px-3.5 py-3 text-xs font-bold text-orange-300 outline-none">
+                    <option value="Pista">Pista</option>
+                    <option value="Proyecto">Proyecto</option>
+                    <option value="Mezcla">Mezcla / Master</option>
+                    <option value="Cliente">Cliente / Venta</option>
+                    <option value="Otro">Otro</option>
+                </select>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+                <select id="task-priority"
+                    class="bg-black border border-zinc-800 focus:border-orange-500 rounded-xl px-3 py-2 text-[11px] font-bold text-zinc-300 outline-none">
+                    <option value="normal">Prioridad Normal</option>
+                    <option value="alta">Prioridad Alta</option>
+                    <option value="baja">Prioridad Baja</option>
+                </select>
+                <button type="submit"
+                    class="px-5 py-2.5 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-black uppercase tracking-wider flex items-center gap-2 transition active:scale-95">
+                    <i class="fas fa-plus"></i>
+                    Agregar Pendiente
+                </button>
+            </div>
+        </form>
+
+        <!-- Filtros -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex gap-2">
+                <button type="button" data-filter="todas" class="filter-btn px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider bg-orange-600 text-white">Todas</button>
+                <button type="button" data-filter="pendientes" class="filter-btn px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider bg-zinc-900 text-zinc-400 border border-zinc-800">Pendientes</button>
+                <button type="button" data-filter="listas" class="filter-btn px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider bg-zinc-900 text-zinc-400 border border-zinc-800">Listas</button>
+            </div>
+            <button id="btn-clear-done" type="button" class="text-[10px] font-black uppercase tracking-wider text-zinc-500 hover:text-red-400 transition">
+                Limpiar completadas
+            </button>
+        </div>
+
+        <!-- Lista de tareas -->
+        <section id="tasks-list" class="space-y-3"></section>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-zinc-900 border border-orange-500/40 text-white text-[11px] font-bold px-5 py-2.5 rounded-full shadow-2xl z-50">
+        <span id="toast-msg">Guardado</span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'jaddy_tasks_v1';
+        let tasks = [];
+        let filter = 'todas';
+        let toastTimer = null;
+
+        const form = document.getElementById('task-form');
+        const textInput = document.getElementById('task-text');
+        const catSelect = document.getElementById('task-cat');
+        const prioritySelect = document.getElementById('task-priority');
+        const listEl = document.getElementById('tasks-list');
+        const counterEl = document.getElementById('counter-pending');
+        const toastEl = document.getElementById('toast');
+        const toastMsgEl = document.getElementById('toast-msg');
+
+        function showToast(msg) {
+            toastMsgEl.textContent = msg;
+            toastEl.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2200);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function loadTasks() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                tasks = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(tasks)) tasks = [];
+            } catch (_) {
+                tasks = [];
+            }
+        }
+
+        function saveTasks() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            } catch (_) {}
+        }
+
+        function priorityBadge(p) {
+            if (p === 'alta') return '<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30">Alta</span>';
+            if (p === 'baja') return '<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">Baja</span>';
+            return '<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Normal</span>';
+        }
+
+        function render() {
+            const pendingCount = tasks.filter(t => !t.done).length;
+            counterEl.textContent = `${pendingCount} ${pendingCount === 1 ? 'pendiente' : 'pendientes'}`;
+
+            const filtered = tasks.filter(t => {
+                if (filter === 'pendientes') return !t.done;
+                if (filter === 'listas') return t.done;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-10 text-zinc-600 text-xs font-semibold border border-dashed border-zinc-800 rounded-2xl">
+                        No hay tareas en esta vista. Agrega tu primera pista o proyecto arriba.
+                    </div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(t => `
+                <article class="glass-card p-4 rounded-2xl flex items-start justify-between gap-3 ${t.done ? 'opacity-55' : ''}">
+                    <button type="button" onclick="toggleTask('${t.id}')" class="mt-0.5 w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition ${
+                        t.done
+                            ? 'bg-emerald-500 border-emerald-500 text-black'
+                            : 'bg-black border-zinc-700 hover:border-orange-500 text-transparent'
+                    }">
+                        <i class="fas fa-check text-[10px]"></i>
+                    </button>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-bold leading-snug ${t.done ? 'line-through text-zinc-500' : 'text-white'}">${escapeHtml(t.text)}</p>
+                        <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                            <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/25">${escapeHtml(t.category || 'Otro')}</span>
+                            ${priorityBadge(t.priority)}
+                            <span class="text-[10px] text-zinc-500">${escapeHtml(t.date || '')}</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="deleteTask('${t.id}')" title="Eliminar"
+                        class="text-zinc-500 hover:text-red-400 p-2 rounded-xl transition shrink-0">
+                        <i class="fas fa-trash text-xs"></i>
+                    </button>
+                </article>
+            `).join('');
+        }
+
+        window.toggleTask = (id) => {
+            const t = tasks.find(x => x.id === id);
+            if (!t) return;
+            t.done = !t.done;
+            saveTasks();
+            render();
+        };
+
+        window.deleteTask = (id) => {
+            tasks = tasks.filter(x => x.id !== id);
+            saveTasks();
+            render();
+            showToast('Tarea eliminada');
+        };
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = textInput.value.trim();
+            if (!text) return;
+            tasks.unshift({
+                id: 't_' + Date.now(),
+                text,
+                category: catSelect.value,
+                priority: prioritySelect.value,
+                done: false,
+                date: new Date().toLocaleDateString('es-VE')
+            });
+            textInput.value = '';
+            saveTasks();
+            render();
+            showToast('Pendiente agregado');
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                filter = btn.dataset.filter;
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.className = b.dataset.filter === filter
+                        ? 'filter-btn px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider bg-orange-600 text-white'
+                        : 'filter-btn px-3.5 py-2 rounded-xl text-[10px] font-black uppercase tracking-wider bg-zinc-900 text-zinc-400 border border-zinc-800';
+                });
+                render();
+            });
+        });
+
+        document.getElementById('btn-clear-done').addEventListener('click', () => {
+            tasks = tasks.filter(t => !t.done);
+            saveTasks();
+            render();
+            showToast('Completadas limpiadas');
+        });
+
+        loadTasks();
+        render();
+    </script>
+</body>
+</html>
