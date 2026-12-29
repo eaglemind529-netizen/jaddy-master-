@@ -83,22 +83,39 @@
         <!-- SECCIÓN 1: DEVOCIONALES -->
         <section id="panel-devocionales" class="space-y-6">
             <form id="form-devocional" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 class="text-xs font-black uppercase tracking-widest text-violet-300 flex items-center gap-2">
                         <i class="fas fa-pen-nib"></i> Escribir Devocional
                     </h2>
-                    <button id="btn-cancel-edit" type="button" class="hidden text-[10px] font-bold uppercase text-zinc-400 hover:text-white">
-                        Cancelar edición
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-correct-target="dev-body" data-status-target="dev-ai-status"
+                            class="btn-fix-local px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-violet-200 text-[10px] font-black uppercase tracking-wider transition">
+                            <i class="fas fa-spell-check mr-1"></i> Corregir Acentos
+                        </button>
+                        <button type="button" data-correct-target="dev-body" data-status-target="dev-ai-status"
+                            class="btn-fix-ai px-3 py-1.5 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-violet-200 text-[10px] font-black uppercase tracking-wider transition">
+                            <i class="fas fa-wand-magic-sparkles mr-1"></i> Mejorar con IA
+                        </button>
+                        <button id="btn-cancel-edit-dev" type="button" class="hidden text-[10px] font-bold uppercase text-zinc-400 hover:text-white">
+                            Cancelar edición
+                        </button>
+                    </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input id="dev-title" type="text" placeholder="Título del devocional" required
+                    <input id="dev-title" type="text" spellcheck="true" lang="es" placeholder="Título del devocional" required
                         class="w-full bg-black/50 border border-white/10 focus:border-violet-400 rounded-xl px-4 py-3 text-sm font-bold text-white outline-none">
-                    <input id="dev-verse" type="text" placeholder="Versículo o pasaje (ej: Salmos 23:1)"
+                    <input id="dev-verse" type="text" spellcheck="true" lang="es" placeholder="Versículo o pasaje (ej: Salmos 23:1)"
                         class="w-full bg-black/50 border border-white/10 focus:border-violet-400 rounded-xl px-4 py-3 text-sm text-amber-200 outline-none">
                 </div>
-                <textarea id="dev-body" rows="7" placeholder="Escribe aquí tu reflexión, lo que aprendiste hoy y cómo aplicarlo..." required
+                <textarea id="dev-body" rows="7" spellcheck="true" lang="es" placeholder="Escribe aquí tu reflexión, lo que aprendiste hoy y cómo aplicarlo..." required
                     class="w-full bg-black/50 border border-white/10 focus:border-violet-400 rounded-2xl p-4 text-sm sm:text-base font-reading leading-relaxed text-zinc-100 outline-none resize-y"></textarea>
+                <div data-smart-for="dev-body" class="bg-black/40 border border-white/10 rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="smart-hint text-[10px] font-bold text-zinc-400">Autocorrector activo en devocionales.</span>
+                        <span id="dev-ai-status" class="text-[9px] font-black uppercase text-violet-300"></span>
+                    </div>
+                    <div class="smart-chips flex flex-wrap gap-1.5"></div>
+                </div>
                 <button id="btn-save-dev" type="submit"
                     class="w-full bg-violet-600 hover:bg-violet-500 text-white font-black uppercase text-xs tracking-widest py-3.5 rounded-xl transition shadow-lg shadow-violet-900/30">
                     Guardar Devocional
@@ -119,11 +136,33 @@
         <!-- SECCIÓN 2: ORACIONES / PETICIONES -->
         <section id="panel-oraciones" class="hidden space-y-6">
             <form id="form-oracion" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-                <h2 class="text-xs font-black uppercase tracking-widest text-amber-300 flex items-center gap-2">
-                    <i class="fas fa-plus-circle"></i> Nueva Petición de Oración
-                </h2>
-                <textarea id="ora-text" rows="3" placeholder="Escribe tu petición de oración..." required
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-xs font-black uppercase tracking-widest text-amber-300 flex items-center gap-2">
+                        <i class="fas fa-plus-circle"></i> Nueva Petición de Oración
+                    </h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-correct-target="ora-text" data-status-target="ora-ai-status"
+                            class="btn-fix-local px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-amber-200 text-[10px] font-black uppercase tracking-wider transition">
+                            <i class="fas fa-spell-check mr-1"></i> Corregir Acentos
+                        </button>
+                        <button type="button" data-correct-target="ora-text" data-status-target="ora-ai-status"
+                            class="btn-fix-ai px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase tracking-wider transition">
+                            <i class="fas fa-wand-magic-sparkles mr-1"></i> Mejorar con IA
+                        </button>
+                        <button id="btn-cancel-edit-ora" type="button" class="hidden text-[10px] font-bold uppercase text-zinc-400 hover:text-white">
+                            Cancelar edición
+                        </button>
+                    </div>
+                </div>
+                <textarea id="ora-text" rows="3" spellcheck="true" lang="es" placeholder="Escribe tu petición de oración..." required
                     class="w-full bg-black/50 border border-white/10 focus:border-amber-400 rounded-2xl p-4 text-sm text-white outline-none resize-y"></textarea>
+                <div data-smart-for="ora-text" class="bg-black/40 border border-white/10 rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="smart-hint text-[10px] font-bold text-zinc-400">Autocorrector activo en oraciones.</span>
+                        <span id="ora-ai-status" class="text-[9px] font-black uppercase text-amber-300"></span>
+                    </div>
+                    <div class="smart-chips flex flex-wrap gap-1.5"></div>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <select id="ora-category"
                         class="w-full bg-black/50 border border-white/10 focus:border-amber-400 rounded-xl px-4 py-3 text-xs text-white outline-none">
@@ -133,7 +172,7 @@
                         <option value="Trabajo / Música">Trabajo / Música</option>
                         <option value="Gratitud">Gratitud</option>
                     </select>
-                    <button type="submit"
+                    <button id="btn-save-ora" type="submit"
                         class="w-full bg-amber-400 hover:bg-white text-black font-black uppercase text-xs tracking-widest py-3 rounded-xl transition">
                         Agregar Petición
                     </button>
@@ -162,13 +201,16 @@
                         <i class="fas fa-lightbulb"></i> Guardar Pensamiento o Nota Rápida
                     </h2>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button id="btn-fix-local" type="button"
-                            class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-emerald-200 text-[10px] font-black uppercase tracking-wider transition">
+                        <button type="button" data-correct-target="pen-text" data-status-target="pen-ai-status"
+                            class="btn-fix-local px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-emerald-200 text-[10px] font-black uppercase tracking-wider transition">
                             <i class="fas fa-spell-check mr-1"></i> Corregir Acentos
                         </button>
-                        <button id="btn-fix-ai" type="button"
-                            class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase tracking-wider transition">
+                        <button type="button" data-correct-target="pen-text" data-status-target="pen-ai-status"
+                            class="btn-fix-ai px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase tracking-wider transition">
                             <i class="fas fa-wand-magic-sparkles mr-1"></i> Mejorar con IA
+                        </button>
+                        <button id="btn-cancel-edit-pen" type="button" class="hidden text-[10px] font-bold uppercase text-zinc-400 hover:text-white">
+                            Cancelar edición
                         </button>
                     </div>
                 </div>
@@ -177,18 +219,17 @@
                     placeholder="Escribe un pensamiento, recordatorio o frase que quieras conservar..." required
                     class="w-full bg-black/50 border border-white/10 focus:border-emerald-400 rounded-2xl p-4 text-sm sm:text-base font-reading leading-relaxed text-zinc-100 outline-none resize-y"></textarea>
 
-                <!-- Barra de sugerencias en vivo (autocorrector + secuencia) -->
-                <div id="smart-suggestions-box" class="bg-black/40 border border-white/10 rounded-2xl p-3 space-y-2">
+                <div data-smart-for="pen-text" class="bg-black/40 border border-white/10 rounded-2xl p-3 space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                        <span id="smart-hint" class="text-[10px] font-bold text-zinc-400">
+                        <span class="smart-hint text-[10px] font-bold text-zinc-400">
                             Autocorrector activo: escribe una palabra y verás sugerencias de acentos o continuación.
                         </span>
-                        <span id="ai-status" class="text-[9px] font-black uppercase text-emerald-400"></span>
+                        <span id="pen-ai-status" class="text-[9px] font-black uppercase text-emerald-400"></span>
                     </div>
-                    <div id="smart-chips" class="flex flex-wrap gap-1.5"></div>
+                    <div class="smart-chips flex flex-wrap gap-1.5"></div>
                 </div>
 
-                <button type="submit"
+                <button id="btn-save-pen" type="submit"
                     class="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-black uppercase text-xs tracking-widest py-3.5 rounded-xl transition">
                     Guardar Pensamiento
                 </button>
@@ -230,7 +271,6 @@
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
         import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-        // Misma base de datos Firestore que AdminBeats.html y tareas.html (jaddy-estudio)
         const firebaseConfig = {
             apiKey: "AIzaSyDIaAvpJZrJjQUKsh6KGD7gALJNskto8A8",
             authDomain: "jaddy-estudio.firebaseapp.com",
@@ -252,6 +292,8 @@
         let activeTab = 'devocionales';
         let prayerFilter = 'todas';
         let editingDevId = null;
+        let editingOraId = null;
+        let editingPenId = null;
         let isCloudOnline = false;
         let toastTimer = null;
 
@@ -366,9 +408,9 @@
                                 class="px-3 py-1.5 rounded-xl bg-violet-500/20 hover:bg-violet-500 text-violet-200 hover:text-white text-[10px] font-black uppercase transition">
                                 Leer
                             </button>
-                            <button type="button" onclick="window.editDevocional('${d.id}')" title="Editar"
-                                class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 flex items-center justify-center">
-                                <i class="fas fa-pen text-[10px]"></i>
+                            <button type="button" onclick="window.editDevocional('${d.id}')" title="Editar o continuar"
+                                class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-200 text-[10px] font-bold uppercase">
+                                <i class="fas fa-pen mr-1"></i>Editar
                             </button>
                             <button type="button" onclick="window.deleteEntryById('${d.id}')" title="Eliminar"
                                 class="w-8 h-8 rounded-xl bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 flex items-center justify-center">
@@ -415,10 +457,16 @@
                             <p class="text-sm text-zinc-100 leading-relaxed whitespace-pre-line ${p.answered ? 'line-through text-zinc-400' : ''}">${escapeHtml(p.body || '')}</p>
                         </div>
                     </div>
-                    <button type="button" onclick="window.deleteEntryById('${p.id}')" title="Eliminar"
-                        class="w-8 h-8 rounded-xl bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 flex items-center justify-center shrink-0">
-                        <i class="fas fa-trash text-[10px]"></i>
-                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="window.editOracion('${p.id}')" title="Editar o continuar"
+                            class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-200 text-[10px] font-bold uppercase">
+                            <i class="fas fa-pen mr-1"></i>Editar
+                        </button>
+                        <button type="button" onclick="window.deleteEntryById('${p.id}')" title="Eliminar"
+                            class="w-8 h-8 rounded-xl bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 flex items-center justify-center">
+                            <i class="fas fa-trash text-[10px]"></i>
+                        </button>
+                    </div>
                 </article>
             `).join('');
         }
@@ -438,7 +486,8 @@
                     <p class="font-reading text-sm text-zinc-100 leading-relaxed whitespace-pre-line">${escapeHtml(t.body || '')}</p>
                     <div class="flex items-center justify-between pt-2 border-t border-white/5">
                         <span class="text-[10px] font-bold uppercase text-zinc-500">${escapeHtml(t.date || '')}</span>
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="window.editPensamiento('${t.id}')" class="text-[10px] font-black uppercase text-zinc-300 hover:text-emerald-300">Editar</button>
                             <button type="button" onclick="window.openReader('${t.id}')" class="text-[10px] font-black uppercase text-emerald-300 hover:underline">Leer</button>
                             <button type="button" onclick="window.deleteEntryById('${t.id}')" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 flex items-center justify-center">
                                 <i class="fas fa-trash text-[10px]"></i>
@@ -455,23 +504,23 @@
             renderPensamientos();
         }
 
-        // Navegación por pestañas separadas
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                activeTab = btn.dataset.tab;
-                document.querySelectorAll('.tab-btn').forEach(b => {
-                    const active = b.dataset.tab === activeTab;
-                    b.className = active
-                        ? 'tab-btn tab-active py-3 px-2 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2'
-                        : 'tab-btn py-3 px-2 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wider text-zinc-400 hover:text-white transition flex items-center justify-center gap-2';
-                });
-                document.getElementById('panel-devocionales').classList.toggle('hidden', activeTab !== 'devocionales');
-                document.getElementById('panel-oraciones').classList.toggle('hidden', activeTab !== 'oraciones');
-                document.getElementById('panel-pensamientos').classList.toggle('hidden', activeTab !== 'pensamientos');
+        function switchToTab(tabName) {
+            activeTab = tabName;
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                const active = b.dataset.tab === activeTab;
+                b.className = active
+                    ? 'tab-btn tab-active py-3 px-2 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2'
+                    : 'tab-btn py-3 px-2 rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wider text-zinc-400 hover:text-white transition flex items-center justify-center gap-2';
             });
+            document.getElementById('panel-devocionales').classList.toggle('hidden', activeTab !== 'devocionales');
+            document.getElementById('panel-oraciones').classList.toggle('hidden', activeTab !== 'oraciones');
+            document.getElementById('panel-pensamientos').classList.toggle('hidden', activeTab !== 'pensamientos');
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchToTab(btn.dataset.tab));
         });
 
-        // Filtros de oraciones
         document.querySelectorAll('.pfilter-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 prayerFilter = btn.dataset.pfilter;
@@ -492,29 +541,32 @@
             const body = document.getElementById('dev-body').value.trim();
             if (!title || !body) return;
 
+            const existing = editingDevId ? entries.find(x => x.id === editingDevId) : null;
             const item = {
                 id: editingDevId || ('dev_' + Date.now()),
                 type: 'devocional',
                 title,
                 verse,
                 body,
-                date: new Date().toLocaleDateString('es-VE', { dateStyle: 'medium' }),
-                createdAtMs: Date.now()
+                date: existing?.date || new Date().toLocaleDateString('es-VE', { dateStyle: 'medium' }),
+                createdAtMs: existing?.createdAtMs || Date.now()
             };
 
             editingDevId = null;
-            document.getElementById('btn-cancel-edit').classList.add('hidden');
+            document.getElementById('btn-cancel-edit-dev').classList.add('hidden');
             document.getElementById('btn-save-dev').textContent = 'Guardar Devocional';
             e.target.reset();
+            updateSmartSuggestionsFor('dev-body');
             await upsertEntry(item);
             showToast('Devocional guardado');
         });
 
-        document.getElementById('btn-cancel-edit').addEventListener('click', () => {
+        document.getElementById('btn-cancel-edit-dev').addEventListener('click', () => {
             editingDevId = null;
             document.getElementById('form-devocional').reset();
-            document.getElementById('btn-cancel-edit').classList.add('hidden');
+            document.getElementById('btn-cancel-edit-dev').classList.add('hidden');
             document.getElementById('btn-save-dev').textContent = 'Guardar Devocional';
+            updateSmartSuggestionsFor('dev-body');
         });
 
         // Guardar Oración
@@ -524,17 +576,30 @@
             const category = document.getElementById('ora-category').value;
             if (!body) return;
 
+            const existing = editingOraId ? entries.find(x => x.id === editingOraId) : null;
             await upsertEntry({
-                id: 'ora_' + Date.now(),
+                id: editingOraId || ('ora_' + Date.now()),
                 type: 'oracion',
                 category,
                 body,
-                answered: false,
-                date: new Date().toLocaleDateString('es-VE', { dateStyle: 'medium' }),
-                createdAtMs: Date.now()
+                answered: existing?.answered || false,
+                date: existing?.date || new Date().toLocaleDateString('es-VE', { dateStyle: 'medium' }),
+                createdAtMs: existing?.createdAtMs || Date.now()
             });
+            editingOraId = null;
+            document.getElementById('btn-cancel-edit-ora').classList.add('hidden');
+            document.getElementById('btn-save-ora').textContent = 'Agregar Petición';
             e.target.reset();
-            showToast('Petición agregada');
+            updateSmartSuggestionsFor('ora-text');
+            showToast('Petición guardada');
+        });
+
+        document.getElementById('btn-cancel-edit-ora').addEventListener('click', () => {
+            editingOraId = null;
+            document.getElementById('form-oracion').reset();
+            document.getElementById('btn-cancel-edit-ora').classList.add('hidden');
+            document.getElementById('btn-save-ora').textContent = 'Agregar Petición';
+            updateSmartSuggestionsFor('ora-text');
         });
 
         // Guardar Pensamiento
@@ -543,24 +608,31 @@
             const body = document.getElementById('pen-text').value.trim();
             if (!body) return;
 
+            const existing = editingPenId ? entries.find(x => x.id === editingPenId) : null;
             await upsertEntry({
-                id: 'pen_' + Date.now(),
+                id: editingPenId || ('pen_' + Date.now()),
                 type: 'pensamiento',
                 body,
-                date: new Date().toLocaleDateString('es-VE', { dateStyle: 'medium' }),
-                createdAtMs: Date.now()
+                date: existing?.date || new Date().toLocaleDateString('es-VE', { dateStyle: 'medium' }),
+                createdAtMs: existing?.createdAtMs || Date.now()
             });
+            editingPenId = null;
+            document.getElementById('btn-cancel-edit-pen').classList.add('hidden');
+            document.getElementById('btn-save-pen').textContent = 'Guardar Pensamiento';
             e.target.reset();
-            updateSmartSuggestions();
+            updateSmartSuggestionsFor('pen-text');
             showToast('Pensamiento guardado');
         });
 
-        // --- AUTOCORRECTOR INTELIGENTE (LOCAL + GEMINI API) ---
-        const penTextarea = document.getElementById('pen-text');
-        const smartChipsEl = document.getElementById('smart-chips');
-        const smartHintEl = document.getElementById('smart-hint');
-        const aiStatusEl = document.getElementById('ai-status');
+        document.getElementById('btn-cancel-edit-pen').addEventListener('click', () => {
+            editingPenId = null;
+            document.getElementById('form-pensamiento').reset();
+            document.getElementById('btn-cancel-edit-pen').classList.add('hidden');
+            document.getElementById('btn-save-pen').textContent = 'Guardar Pensamiento';
+            updateSmartSuggestionsFor('pen-text');
+        });
 
+        // --- AUTOCORRECTOR INTELIGENTE GLOBAL (DEVOCIONAL, ORACIÓN, PENSAMIENTO) ---
         const SPANISH_CORRECTIONS = {
             oracion: 'oración', oraciones: 'oraciones', corazon: 'corazón', dios: 'Dios',
             perdon: 'perdón', proposito: 'propósito', bendicion: 'bendición', bendiciones: 'bendiciones',
@@ -599,31 +671,20 @@
             return { token, start };
         }
 
-        function applySuggestion(replacement, isContinuation = false) {
-            const current = penTextarea.value;
-            if (isContinuation) {
-                const sep = current && !/\s$/.test(current) ? ' ' : '';
-                penTextarea.value = current + sep + replacement + ' ';
-            } else {
-                const { start } = getCurrentTokenInfo(current);
-                penTextarea.value = current.slice(0, start) + replacement + ' ';
-            }
-            penTextarea.focus();
-            updateSmartSuggestions();
-        }
+        function updateSmartSuggestionsFor(textareaId) {
+            const ta = document.getElementById(textareaId);
+            const box = document.querySelector(`[data-smart-for="${textareaId}"]`);
+            if (!ta || !box) return;
 
-        function updateSmartSuggestions() {
-            const text = penTextarea.value || '';
+            const hintEl = box.querySelector('.smart-hint');
+            const chipsEl = box.querySelector('.smart-chips');
+            const text = ta.value || '';
             const { token } = getCurrentTokenInfo(text);
             const lowerToken = token.toLowerCase();
             const chips = [];
 
             if (lowerToken && SPANISH_CORRECTIONS[lowerToken] && SPANISH_CORRECTIONS[lowerToken] !== token) {
-                chips.push({
-                    label: `Corregir: ${SPANISH_CORRECTIONS[lowerToken]}`,
-                    value: SPANISH_CORRECTIONS[lowerToken],
-                    kind: 'fix'
-                });
+                chips.push({ label: `Corregir: ${SPANISH_CORRECTIONS[lowerToken]}`, value: SPANISH_CORRECTIONS[lowerToken], kind: 'fix' });
             }
 
             if (lowerToken.length >= 2) {
@@ -641,13 +702,13 @@
             });
 
             if (chips.length === 0) {
-                smartHintEl.textContent = 'Autocorrector activo: escribe una palabra y verás sugerencias de acentos o continuación.';
-                smartChipsEl.innerHTML = '';
+                hintEl.textContent = 'Autocorrector activo: escribe una palabra y verás sugerencias de acentos o continuación.';
+                chipsEl.innerHTML = '';
                 return;
             }
 
-            smartHintEl.textContent = 'Toca una sugerencia para aplicar:';
-            smartChipsEl.innerHTML = chips.slice(0, 6).map(c => `
+            hintEl.textContent = 'Toca una sugerencia para aplicar:';
+            chipsEl.innerHTML = chips.slice(0, 6).map(c => `
                 <button type="button" data-val="${escapeHtml(c.value)}" data-kind="${c.kind}"
                     class="smart-chip px-2.5 py-1 rounded-full text-[10px] font-bold border transition ${
                         c.kind === 'fix'
@@ -660,78 +721,96 @@
                 </button>
             `).join('');
 
-            smartChipsEl.querySelectorAll('.smart-chip').forEach(btn => {
+            chipsEl.querySelectorAll('.smart-chip').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    applySuggestion(btn.dataset.val || '', btn.dataset.kind === 'seq');
+                    const current = ta.value;
+                    const val = btn.dataset.val || '';
+                    if (btn.dataset.kind === 'seq') {
+                        const sep = current && !/\s$/.test(current) ? ' ' : '';
+                        ta.value = current + sep + val + ' ';
+                    } else {
+                        const { start } = getCurrentTokenInfo(current);
+                        ta.value = current.slice(0, start) + val + ' ';
+                    }
+                    ta.focus();
+                    updateSmartSuggestionsFor(textareaId);
                 });
             });
         }
 
-        penTextarea.addEventListener('input', updateSmartSuggestions);
-
-        document.getElementById('btn-fix-local').addEventListener('click', () => {
-            const fixed = correctSpanishTextLocal(penTextarea.value);
-            if (fixed === penTextarea.value) {
-                showToast('No se detectaron acentos pendientes');
-                return;
-            }
-            penTextarea.value = fixed;
-            updateSmartSuggestions();
-            showToast('Acentos y ortografía corregidos');
+        ['dev-body', 'ora-text', 'pen-text'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', () => updateSmartSuggestionsFor(id));
         });
 
-        document.getElementById('btn-fix-ai').addEventListener('click', async () => {
-            const text = penTextarea.value.trim();
-            if (!text) return showToast('Escribe un pensamiento primero');
-
-            const apiKey = '';
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-            aiStatusEl.textContent = 'Revisando...';
-
-            const payload = {
-                systemInstruction: {
-                    parts: [{
-                        text: 'Corrige ortografía, acentuación y fluidez en español manteniendo exactamente el tono, fe y sentido del autor. Devuelve solo el texto corregido, sin explicaciones.'
-                    }]
-                },
-                contents: [{ parts: [{ text }] }]
-            };
-
-            let lastErr = null;
-            for (let attempt = 0; attempt < 3; attempt++) {
-                try {
-                    const res = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    const data = await res.json();
-                    const improved = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-                    if (improved) {
-                        penTextarea.value = improved;
-                        updateSmartSuggestions();
-                        aiStatusEl.textContent = 'IA lista';
-                        showToast('Pensamiento mejorado con IA');
-                        return;
-                    }
-                    throw new Error('Respuesta vacía');
-                } catch (err) {
-                    lastErr = err;
-                    await new Promise(r => setTimeout(r, 1000 * (2 ** attempt)));
+        document.querySelectorAll('.btn-fix-local').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const ta = document.getElementById(btn.dataset.correctTarget || '');
+                if (!ta) return;
+                const fixed = correctSpanishTextLocal(ta.value);
+                if (fixed === ta.value) {
+                    showToast('No se detectaron acentos pendientes');
+                    return;
                 }
-            }
+                ta.value = fixed;
+                updateSmartSuggestionsFor(ta.id);
+                showToast('Acentos y ortografía corregidos');
+            });
+        });
 
-            console.error('Error IA autocorrector:', lastErr);
-            const fallback = correctSpanishTextLocal(text);
-            penTextarea.value = fallback;
-            aiStatusEl.textContent = 'Modo local';
-            showToast('Sin conexión IA: se aplicó corrección local');
+        document.querySelectorAll('.btn-fix-ai').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const ta = document.getElementById(btn.dataset.correctTarget || '');
+                const statusEl = document.getElementById(btn.dataset.statusTarget || '');
+                if (!ta) return;
+                const text = ta.value.trim();
+                if (!text) return showToast('Escribe un texto primero');
+
+                const apiKey = '';
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                if (statusEl) statusEl.textContent = 'Revisando...';
+
+                const payload = {
+                    systemInstruction: {
+                        parts: [{
+                            text: 'Corrige ortografía, acentuación y fluidez en español manteniendo exactamente el tono, fe y sentido del autor. Devuelve solo el texto corregido, sin explicaciones.'
+                        }]
+                    },
+                    contents: [{ parts: [{ text }] }]
+                };
+
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    try {
+                        const res = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        const data = await res.json();
+                        const improved = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                        if (improved) {
+                            ta.value = improved;
+                            updateSmartSuggestionsFor(ta.id);
+                            if (statusEl) statusEl.textContent = 'IA lista';
+                            showToast('Texto mejorado con IA');
+                            return;
+                        }
+                        throw new Error('Respuesta vacía');
+                    } catch (_) {
+                        await new Promise(r => setTimeout(r, 1000 * (2 ** attempt)));
+                    }
+                }
+
+                ta.value = correctSpanishTextLocal(text);
+                if (statusEl) statusEl.textContent = 'Modo local';
+                showToast('Sin conexión IA: se aplicó corrección local');
+            });
         });
 
         document.getElementById('search-dev').addEventListener('input', renderDevocionales);
 
-        // Funciones globales para botones
+        // Funciones globales para editar, leer y eliminar
         window.deleteEntryById = (id) => removeEntry(id);
 
         window.togglePrayer = async (id) => {
@@ -743,12 +822,39 @@
         window.editDevocional = (id) => {
             const item = entries.find(e => e.id === id);
             if (!item) return;
+            switchToTab('devocionales');
             editingDevId = id;
             document.getElementById('dev-title').value = item.title || '';
             document.getElementById('dev-verse').value = item.verse || '';
             document.getElementById('dev-body').value = item.body || '';
-            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+            document.getElementById('btn-cancel-edit-dev').classList.remove('hidden');
             document.getElementById('btn-save-dev').textContent = 'Actualizar Devocional';
+            updateSmartSuggestionsFor('dev-body');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.editOracion = (id) => {
+            const item = entries.find(e => e.id === id);
+            if (!item) return;
+            switchToTab('oraciones');
+            editingOraId = id;
+            document.getElementById('ora-text').value = item.body || '';
+            document.getElementById('ora-category').value = item.category || 'Personal';
+            document.getElementById('btn-cancel-edit-ora').classList.remove('hidden');
+            document.getElementById('btn-save-ora').textContent = 'Actualizar Petición';
+            updateSmartSuggestionsFor('ora-text');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.editPensamiento = (id) => {
+            const item = entries.find(e => e.id === id);
+            if (!item) return;
+            switchToTab('pensamientos');
+            editingPenId = id;
+            document.getElementById('pen-text').value = item.body || '';
+            document.getElementById('btn-cancel-edit-pen').classList.remove('hidden');
+            document.getElementById('btn-save-pen').textContent = 'Actualizar Pensamiento';
+            updateSmartSuggestionsFor('pen-text');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
@@ -756,7 +862,8 @@
             const item = entries.find(e => e.id === id);
             if (!item) return;
             document.getElementById('reader-meta').textContent =
-                (item.type === 'devocional' ? 'Devocional' : 'Pensamiento') + (item.date ? ` • ${item.date}` : '');
+                (item.type === 'devocional' ? 'Devocional' : (item.type === 'oracion' ? 'Oración' : 'Pensamiento')) +
+                (item.date ? ` • ${item.date}` : '');
             document.getElementById('reader-title').textContent = item.title || 'Reflexión';
             document.getElementById('reader-verse').textContent = item.verse || '';
             document.getElementById('reader-body').textContent = item.body || '';
