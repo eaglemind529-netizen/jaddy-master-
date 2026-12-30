@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -216,6 +215,36 @@
                     </div>
                 </div>
 
+                <!-- Interruptor de Aviso de Periodo de Prueba en Comunidad (config/comunidad) -->
+                <div class="rounded-2xl bg-black/65 border border-[#D4AF37]/30 p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-black uppercase tracking-wider text-[#fff2c6]">
+                                Aviso en Vivo para Comunidad (<code class="text-[#D4AF37]">config/comunidad</code>)
+                            </h3>
+                            <p class="text-xs text-neutral-400">
+                                Activa o desactiva el banner del periodo de prueba en <code class="text-[#D4AF37]">comunidad.html</code> sin tocar el código de la comunidad.
+                            </p>
+                        </div>
+                        <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+                            <input id="trialNoticeToggle" type="checkbox" class="sr-only peer">
+                            <div class="w-12 h-6 bg-white/15 rounded-full peer peer-checked:bg-[#D4AF37] relative transition">
+                                <span id="trialNoticeThumb" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition"></span>
+                            </div>
+                            <span id="trialNoticeBadge" class="text-[11px] font-black uppercase tracking-wider text-neutral-300">
+                                INACTIVO
+                            </span>
+                        </label>
+                    </div>
+
+                    <form id="trialNoticeForm" class="flex flex-col md:flex-row gap-3">
+                        <input id="trialNoticeMessage" type="text" required value="Estamos en el periodo de prueba. Pronto por una mensualidad podrás obtener tantas licencias instrumentales para usarlas para tus canciones." class="glass-input flex-1 rounded-xl px-4 py-3 text-sm">
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-[#D4AF37] text-black font-black text-xs uppercase tracking-widest hover:bg-[#e5c454] transition">
+                            Guardar aviso
+                        </button>
+                    </form>
+                </div>
+
                 <!-- Métricas -->
                 <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
                     <div class="rounded-2xl bg-black/70 border border-[#D4AF37]/25 p-4">
@@ -318,6 +347,7 @@
             doc,
             setDoc,
             getDoc,
+            getDocs,
             updateDoc,
             collection,
             onSnapshot,
@@ -337,6 +367,7 @@
         };
 
         const ADMIN_EMAIL = "Eaglemind529@gmail.com";
+        const DEFAULT_TRIAL_MESSAGE = "Estamos en el periodo de prueba. Pronto por una mensualidad podrás obtener tantas licencias instrumentales para usarlas para tus canciones.";
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -357,6 +388,7 @@
         let unsubArtists = null;
         let unsubLegacyArtists = null;
         let unsubCodes = null;
+        let unsubCommunityConfig = null;
         let artistsPrimary = [];
         let artistsLegacy = [];
         let artistsAuthFallback = [];
@@ -411,6 +443,58 @@
                 showToast(`Código: ${lastGeneratedCode}`);
             }
         };
+
+        // Sincroniza el estado visual del interruptor y el texto de config/comunidad
+        function syncTrialNoticeUI(enabled, message) {
+            const toggle = document.getElementById("trialNoticeToggle");
+            const thumb = document.getElementById("trialNoticeThumb");
+            const badge = document.getElementById("trialNoticeBadge");
+            const input = document.getElementById("trialNoticeMessage");
+            if (!toggle || !thumb || !badge || !input) return;
+
+            toggle.checked = Boolean(enabled);
+            thumb.style.transform = enabled ? "translateX(24px)" : "translateX(0px)";
+            badge.textContent = enabled ? "ACTIVO" : "INACTIVO";
+            badge.className = enabled
+                ? "text-[11px] font-black uppercase tracking-wider text-emerald-300"
+                : "text-[11px] font-black uppercase tracking-wider text-neutral-400";
+            if (document.activeElement !== input && typeof message === "string") {
+                input.value = message || DEFAULT_TRIAL_MESSAGE;
+            }
+        }
+
+        // Guarda el interruptor y el mensaje del periodo de prueba en config/comunidad
+        async function saveCommunityConfig(enabled, message) {
+            if (!isCurrentUserAdmin()) {
+                showToast("Solo el administrador puede cambiar el aviso de comunidad.", "error");
+                return;
+            }
+            const cleanMessage = (message || DEFAULT_TRIAL_MESSAGE).trim() || DEFAULT_TRIAL_MESSAGE;
+            try {
+                await setDoc(doc(db, "config", "comunidad"), {
+                    trialNoticeEnabled: Boolean(enabled),
+                    trialNoticeMessage: cleanMessage,
+                    updatedBy: currentUser.email,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                showToast(enabled ? "Aviso de periodo de prueba activado en Comunidad." : "Aviso de periodo de prueba desactivado.");
+            } catch (err) {
+                console.error(err);
+                showToast(err.message || "No se pudo guardar config/comunidad.", "error");
+            }
+        }
+
+        document.getElementById("trialNoticeToggle").addEventListener("change", (e) => {
+            const msg = document.getElementById("trialNoticeMessage")?.value || DEFAULT_TRIAL_MESSAGE;
+            saveCommunityConfig(e.target.checked, msg);
+        });
+
+        document.getElementById("trialNoticeForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const enabled = Boolean(document.getElementById("trialNoticeToggle")?.checked);
+            const msg = document.getElementById("trialNoticeMessage")?.value || DEFAULT_TRIAL_MESSAGE;
+            saveCommunityConfig(enabled, msg);
+        });
 
         function initTrialBeatSelectors() {
             const select = document.getElementById("codeBeatSelect");
@@ -804,8 +888,16 @@
             if (unsubArtists) unsubArtists();
             if (unsubLegacyArtists) unsubLegacyArtists();
             if (unsubCodes) unsubCodes();
+            if (unsubCommunityConfig) unsubCommunityConfig();
 
             document.getElementById("adminSection").classList.remove("hidden");
+
+            unsubCommunityConfig = onSnapshot(doc(db, "config", "comunidad"), (snap) => {
+                const data = snap.exists() ? snap.data() : {};
+                syncTrialNoticeUI(Boolean(data.trialNoticeEnabled), data.trialNoticeMessage ?? DEFAULT_TRIAL_MESSAGE);
+            }, () => {
+                syncTrialNoticeUI(false, DEFAULT_TRIAL_MESSAGE);
+            });
 
             unsubArtists = onSnapshot(collection(db, "artists"), (snap) => {
                 artistsPrimary = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -850,6 +942,7 @@
             if (unsubArtists) { unsubArtists(); unsubArtists = null; }
             if (unsubLegacyArtists) { unsubLegacyArtists(); unsubLegacyArtists = null; }
             if (unsubCodes) { unsubCodes(); unsubCodes = null; }
+            if (unsubCommunityConfig) { unsubCommunityConfig(); unsubCommunityConfig = null; }
             document.getElementById("adminSection").classList.add("hidden");
         }
 
