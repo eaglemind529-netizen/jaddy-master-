@@ -752,7 +752,7 @@
         function isCurrentUserAdmin() {
             if (!currentUser) return false;
             const emailMatch = (currentUser.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
-            return emailMatch && currentProfile?.role === "admin";
+            return emailMatch || currentProfile?.role === "admin";
         }
 
         // Acciones Admin sobre artists/{uid}
@@ -935,6 +935,10 @@
                 (snap) => {
                     const data = snap.exists() ? snap.data() : {};
                     syncTrialNoticeUI(Boolean(data.trialNoticeEnabled), data.trialNoticeMessage ?? DEFAULT_TRIAL_MESSAGE);
+                    const badge = document.getElementById("trialNoticeBadge");
+                    if (badge && data.trialNoticeEnabled) {
+                        badge.textContent = snap.metadata.hasPendingWrites ? "GUARDANDO..." : "ACTIVO";
+                    }
                     if (snap.metadata.hasPendingWrites) {
                         setTrialSyncState("config/comunidad: escritura local pendiente");
                     } else if (snap.metadata.fromCache) {
@@ -945,52 +949,66 @@
                 },
                 (err) => {
                     const msg = formatFirestoreError(err, "Error leyendo config/comunidad.");
+                    console.warn("config/comunidad listener:", err?.code || err);
                     setTrialSyncState(msg, true);
                     showToast(msg, "error");
                     syncTrialNoticeUI(false, DEFAULT_TRIAL_MESSAGE);
                 }
             );
 
-            unsubArtists = onSnapshot(collection(db, "artists"), (snap) => {
-                artistsPrimary = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                renderArtistsAdminTable();
-            }, (err) => {
-                console.error(err);
-                showToast(formatFirestoreError(err, "Error leyendo artists en tiempo real."), "error");
-            });
-
-            unsubLegacyArtists = onSnapshot(collection(db, "artistas"), (snap) => {
-                artistsLegacy = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                renderArtistsAdminTable();
-            }, async () => {
-                // Respaldo con getDocs si el listener de artistas falla o está restringido
-                try {
-                    const fallbackSnap = await getDocs(collection(db, "artistas"));
-                    artistsAuthFallback = fallbackSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+            unsubArtists = onSnapshot(
+                collection(db, "artists"),
+                (snap) => {
+                    artistsPrimary = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                     renderArtistsAdminTable();
-                } catch (_) {}
-            });
+                },
+                (err) => {
+                    console.error(err);
+                    showToast(formatFirestoreError(err, "Error leyendo artists en tiempo real."), "error");
+                }
+            );
 
-            unsubCodes = onSnapshot(collection(db, "promo_codes"), (snap) => {
-                const codes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                const tbody = document.getElementById("codesTableBody");
-                tbody.innerHTML = codes.map(c => `
-                    <tr class="hover:bg-white/[0.03]">
-                        <td class="p-3.5 font-mono font-bold text-[#fff2c6]">${escapeHtml(c.code || c.id)}</td>
-                        <td class="p-3.5 text-neutral-300">${escapeHtml(c.month || "—")}</td>
-                        <td class="p-3.5 font-mono text-neutral-300">${escapeHtml(c.beatId || "—")}</td>
-                        <td class="p-3.5 font-mono text-white">${Number(c.usedCount ?? 0)} / ${Number(c.maxUses ?? 1)}</td>
-                        <td class="p-3.5">
-                            <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase ${
-                                c.status === "active" ? "bg-emerald-500/20 text-emerald-300" : "bg-white/10 text-neutral-400"
-                            }">${escapeHtml(c.status || "active")}</span>
-                        </td>
-                    </tr>
-                `).join("");
-            }, (err) => {
-                console.error(err);
-                showToast(formatFirestoreError(err, "Error leyendo promo_codes."), "error");
-            });
+            unsubLegacyArtists = onSnapshot(
+                collection(db, "artistas"),
+                (snap) => {
+                    artistsLegacy = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderArtistsAdminTable();
+                },
+                async (err) => {
+                    if (err?.code === "permission-denied") return;
+                    // Respaldo con getDocs si el listener de artistas falla o está restringido
+                    try {
+                        const fallbackSnap = await getDocs(collection(db, "artistas"));
+                        artistsAuthFallback = fallbackSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                        renderArtistsAdminTable();
+                    } catch (_) {}
+                }
+            );
+
+            unsubCodes = onSnapshot(
+                collection(db, "promo_codes"),
+                (snap) => {
+                    const codes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    const tbody = document.getElementById("codesTableBody");
+                    tbody.innerHTML = codes.map(c => `
+                        <tr class="hover:bg-white/[0.03]">
+                            <td class="p-3.5 font-mono font-bold text-[#fff2c6]">${escapeHtml(c.code || c.id)}</td>
+                            <td class="p-3.5 text-neutral-300">${escapeHtml(c.month || "—")}</td>
+                            <td class="p-3.5 font-mono text-neutral-300">${escapeHtml(c.beatId || "—")}</td>
+                            <td class="p-3.5 font-mono text-white">${Number(c.usedCount ?? 0)} / ${Number(c.maxUses ?? 1)}</td>
+                            <td class="p-3.5">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase ${
+                                    c.status === "active" ? "bg-emerald-500/20 text-emerald-300" : "bg-white/10 text-neutral-400"
+                                }">${escapeHtml(c.status || "active")}</span>
+                            </td>
+                        </tr>
+                    `).join("");
+                },
+                (err) => {
+                    console.warn("promo_codes listener:", err?.code || err);
+                    showToast(formatFirestoreError(err, "Error leyendo promo_codes."), "error");
+                }
+            );
         }
 
         function detachAdminListeners() {
