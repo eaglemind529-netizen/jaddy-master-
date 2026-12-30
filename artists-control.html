@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <title>Jaddy Studio | Control de Artistas y Códigos</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -66,6 +67,9 @@
                 <a href="AdminBeats.html" class="px-3.5 py-2 rounded-xl border border-[#D4AF37]/30 text-xs font-bold uppercase tracking-wider text-[#D4AF37] hover:bg-[#D4AF37]/10">
                     Admin Beats
                 </a>
+                <button type="button" onclick="window.forceCacheReload()" title="Forzar actualización sin caché" class="px-3 py-2 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-xs font-bold uppercase tracking-wider text-[#fff2c6] hover:bg-[#D4AF37]/20">
+                    Actualizar
+                </button>
                 <div id="authStatusBar" class="flex items-center gap-2"></div>
             </div>
         </div>
@@ -213,6 +217,9 @@
                         <h2 class="text-2xl font-black text-[#fff2c6] mt-2">Gestión de Artistas y Códigos Mensuales</h2>
                         <p class="text-xs text-neutral-400">Sincronización en vivo con <code class="text-[#D4AF37]">onSnapshot</code>.</p>
                     </div>
+                    <span id="trialNoticeSyncState" class="text-[11px] font-mono text-neutral-400">
+                        config/comunidad: esperando sincronización
+                    </span>
                 </div>
 
                 <!-- Interruptor de Aviso de Periodo de Prueba en Comunidad (config/comunidad) -->
@@ -402,6 +409,11 @@
                 .replace(/"/g, "&quot;");
         }
 
+        function formatFirestoreError(err, fallback) {
+            const code = err?.code ? `[${err.code}] ` : "";
+            return `${code}${err?.message || fallback}`;
+        }
+
         function showToast(msg, type = "ok") {
             const banner = document.getElementById("toastBanner");
             const text = document.getElementById("toastText");
@@ -416,6 +428,19 @@
         }
 
         window.hideToast = () => document.getElementById("toastBanner")?.classList.add("hidden");
+
+        // Recarga forzada con cache-busting para evitar HTML/JS viejo en móvil o escritorio
+        window.forceCacheReload = async () => {
+            try {
+                if ("caches" in window) {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map((k) => caches.delete(k)));
+                }
+            } catch (_) {}
+            const url = new URL(window.location.href);
+            url.searchParams.set("v", String(Date.now()));
+            window.location.replace(url.toString());
+        };
 
         window.setAuthMode = (mode) => {
             const isReg = mode === "register";
@@ -463,6 +488,13 @@
             }
         }
 
+        function setTrialSyncState(label, isError = false) {
+            const el = document.getElementById("trialNoticeSyncState");
+            if (!el) return;
+            el.textContent = label;
+            el.className = `text-[11px] font-mono ${isError ? "text-red-300" : "text-emerald-300/90"}`;
+        }
+
         // Guarda el interruptor y el mensaje del periodo de prueba en config/comunidad
         async function saveCommunityConfig(enabled, message) {
             if (!isCurrentUserAdmin()) {
@@ -471,16 +503,20 @@
             }
             const cleanMessage = (message || DEFAULT_TRIAL_MESSAGE).trim() || DEFAULT_TRIAL_MESSAGE;
             try {
+                setTrialSyncState("config/comunidad: guardando...");
                 await setDoc(doc(db, "config", "comunidad"), {
                     trialNoticeEnabled: Boolean(enabled),
                     trialNoticeMessage: cleanMessage,
                     updatedBy: currentUser.email,
                     updatedAt: serverTimestamp()
                 }, { merge: true });
+                setTrialSyncState("config/comunidad: guardado en servidor");
                 showToast(enabled ? "Aviso de periodo de prueba activado en Comunidad." : "Aviso de periodo de prueba desactivado.");
             } catch (err) {
                 console.error(err);
-                showToast(err.message || "No se pudo guardar config/comunidad.", "error");
+                const msg = formatFirestoreError(err, "No se pudo guardar config/comunidad.");
+                setTrialSyncState(msg, true);
+                showToast(msg, "error");
             }
         }
 
@@ -581,7 +617,7 @@
                 e.target.reset();
             } catch (err) {
                 console.error(err);
-                showToast(err.message || "Error al registrar artista.", "error");
+                showToast(formatFirestoreError(err, "Error al registrar artista."), "error");
             }
         };
 
@@ -597,7 +633,7 @@
                 e.target.reset();
             } catch (err) {
                 console.error(err);
-                showToast(err.message || "Credenciales inválidas.", "error");
+                showToast(formatFirestoreError(err, "Credenciales inválidas."), "error");
             }
         };
 
@@ -635,7 +671,7 @@
                 showToast(`Código ${code} generado.`);
             } catch (err) {
                 console.error(err);
-                showToast(err.message || "No se pudo generar el código.", "error");
+                showToast(formatFirestoreError(err, "No se pudo generar el código."), "error");
             }
         };
 
@@ -709,7 +745,7 @@
                 showToast(`Código ${txResult.code} canjeado.`);
             } catch (err) {
                 console.error(err);
-                showToast(err.message || "Error en el canje atómico.", "error");
+                showToast(formatFirestoreError(err, "Error en el canje atómico."), "error");
             }
         };
 
@@ -729,7 +765,7 @@
                 });
                 showToast(`Estado actualizado a "${status}".`);
             } catch (err) {
-                showToast(err.message || "Error al actualizar estado.", "error");
+                showToast(formatFirestoreError(err, "Error al actualizar estado."), "error");
             }
         };
 
@@ -742,7 +778,7 @@
                 });
                 showToast(`Nivel actualizado a "${tier}".`);
             } catch (err) {
-                showToast(err.message || "Error al actualizar nivel.", "error");
+                showToast(formatFirestoreError(err, "Error al actualizar nivel."), "error");
             }
         };
 
@@ -891,20 +927,36 @@
             if (unsubCommunityConfig) unsubCommunityConfig();
 
             document.getElementById("adminSection").classList.remove("hidden");
+            setTrialSyncState("config/comunidad: conectando...");
 
-            unsubCommunityConfig = onSnapshot(doc(db, "config", "comunidad"), (snap) => {
-                const data = snap.exists() ? snap.data() : {};
-                syncTrialNoticeUI(Boolean(data.trialNoticeEnabled), data.trialNoticeMessage ?? DEFAULT_TRIAL_MESSAGE);
-            }, () => {
-                syncTrialNoticeUI(false, DEFAULT_TRIAL_MESSAGE);
-            });
+            unsubCommunityConfig = onSnapshot(
+                doc(db, "config", "comunidad"),
+                { includeMetadataChanges: true },
+                (snap) => {
+                    const data = snap.exists() ? snap.data() : {};
+                    syncTrialNoticeUI(Boolean(data.trialNoticeEnabled), data.trialNoticeMessage ?? DEFAULT_TRIAL_MESSAGE);
+                    if (snap.metadata.hasPendingWrites) {
+                        setTrialSyncState("config/comunidad: escritura local pendiente");
+                    } else if (snap.metadata.fromCache) {
+                        setTrialSyncState("config/comunidad: desde caché");
+                    } else {
+                        setTrialSyncState("config/comunidad: sincronizado con servidor");
+                    }
+                },
+                (err) => {
+                    const msg = formatFirestoreError(err, "Error leyendo config/comunidad.");
+                    setTrialSyncState(msg, true);
+                    showToast(msg, "error");
+                    syncTrialNoticeUI(false, DEFAULT_TRIAL_MESSAGE);
+                }
+            );
 
             unsubArtists = onSnapshot(collection(db, "artists"), (snap) => {
                 artistsPrimary = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 renderArtistsAdminTable();
             }, (err) => {
                 console.error(err);
-                showToast("Error leyendo artists en tiempo real.", "error");
+                showToast(formatFirestoreError(err, "Error leyendo artists en tiempo real."), "error");
             });
 
             unsubLegacyArtists = onSnapshot(collection(db, "artistas"), (snap) => {
@@ -935,6 +987,9 @@
                         </td>
                     </tr>
                 `).join("");
+            }, (err) => {
+                console.error(err);
+                showToast(formatFirestoreError(err, "Error leyendo promo_codes."), "error");
             });
         }
 
