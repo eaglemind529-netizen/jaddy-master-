@@ -35,7 +35,7 @@
                         Metas de <span class="text-emerald-400">Ahorro</span>
                     </h1>
                     <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-                        Simulador por día, perfume, pista o semana • metas-ahorro.html
+                        Simulador, metas y planificador de gastos • metas-ahorro.html
                     </p>
                 </div>
             </div>
@@ -54,115 +54,208 @@
             </div>
         </header>
 
-        <!-- Simulador y Creador de Meta -->
-        <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
-            <div class="flex items-center justify-between">
-                <h2 class="text-xs font-black uppercase tracking-widest text-emerald-300 flex items-center gap-2">
-                    <i class="fas fa-calculator"></i> Simulador de Ahorro
-                </h2>
-                <button id="btn-fix-goal-accents" type="button"
-                    class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-200 text-[9px] font-black uppercase">
-                    <i class="fas fa-spell-check mr-1"></i> Corregir Acentos
-                </button>
-            </div>
+        <!-- Selector de vista: Metas vs Presupuestos / Gastos -->
+        <nav class="flex rounded-2xl bg-black/50 border border-white/10 p-1 gap-1" role="tablist" aria-label="Secciones de finanzas">
+            <button id="tab-goals" type="button" role="tab" aria-selected="true"
+                class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500 text-black text-[11px] font-black uppercase tracking-wider transition cursor-pointer">
+                <i class="fas fa-piggy-bank mr-1.5"></i>Metas de Ahorro
+            </button>
+            <button id="tab-budgets" type="button" role="tab" aria-selected="false"
+                class="flex-1 py-2.5 px-3 rounded-xl text-zinc-300 hover:bg-white/5 text-[11px] font-black uppercase tracking-wider transition cursor-pointer">
+                <i class="fas fa-list-check mr-1.5"></i>Presupuestos y Gastos
+            </button>
+        </nav>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                    <label class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Nombre de la meta</label>
-                    <input id="goal-name" type="text" spellcheck="true" lang="es" placeholder="Ej: Cabina de grabación"
-                        class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+        <!-- VISTA 1: METAS DE AHORRO -->
+        <div id="view-goals" class="space-y-6">
+            <!-- Simulador y Creador de Meta -->
+            <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-black uppercase tracking-widest text-emerald-300 flex items-center gap-2">
+                        <i class="fas fa-calculator"></i> Simulador de Ahorro
+                    </h2>
+                    <button id="btn-fix-goal-accents" type="button"
+                        class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-emerald-200 text-[9px] font-black uppercase">
+                        <i class="fas fa-spell-check mr-1"></i> Corregir Acentos
+                    </button>
                 </div>
-                <div>
-                    <label class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Monto objetivo ($)</label>
-                    <input id="goal-target" type="number" min="1" step="0.01" value="1500"
-                        class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
-                </div>
-                <div>
-                    <label class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Ya ahorrado ($)</label>
-                    <input id="goal-saved" type="number" min="0" step="0.01" value="0"
-                        class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
-                </div>
-            </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                    <label class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Método de ahorro</label>
-                    <select id="goal-method"
-                        class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
-                        <option value="daily">Monto fijo por día</option>
-                        <option value="perfume">Por cada perfume vendido</option>
-                        <option value="beat">Por cada pista / licencia vendida</option>
-                        <option value="weekly">Monto fijo por semana</option>
-                    </select>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Nombre de la meta</label>
+                        <input id="goal-name" type="text" spellcheck="true" lang="es" placeholder="Ej: Cabina de grabación"
+                            class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Monto objetivo ($)</label>
+                        <input id="goal-target" type="number" min="1" step="0.01" value="1500"
+                            class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Ya ahorrado ($)</label>
+                        <input id="goal-saved" type="number" min="0" step="0.01" value="0"
+                            class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                    </div>
                 </div>
-                <div>
-                    <label class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Plataforma / Dónde ahorras</label>
-                    <div class="flex gap-1.5">
-                        <select id="goal-platform"
-                            class="flex-1 bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
-                            <option value="Dólares en efectivo">Dólares en efectivo</option>
-                            <option value="Binance">Binance</option>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Método de ahorro</label>
+                        <select id="goal-method"
+                            class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                            <option value="daily">Monto fijo por día</option>
+                            <option value="perfume">Por cada perfume vendido</option>
+                            <option value="beat">Por cada pista / licencia vendida</option>
+                            <option value="weekly">Monto fijo por semana</option>
                         </select>
-                        <button id="btn-toggle-custom-platform" type="button" title="Agregar nueva plataforma o método"
-                            class="px-3 rounded-xl bg-white/10 hover:bg-emerald-500 hover:text-black text-emerald-300 text-xs font-black transition shrink-0">
-                            <i class="fas fa-plus"></i>
-                        </button>
                     </div>
-                    <div id="custom-platform-box" class="hidden flex gap-1.5 mt-2">
-                        <input id="new-platform-name" type="text" placeholder="Ej: Zelle, Zinli, Banco..."
-                            class="flex-1 bg-black/80 border border-emerald-500/40 rounded-xl px-3 py-2 text-xs text-white outline-none">
-                        <button id="btn-add-platform" type="button"
-                            class="px-3 py-2 rounded-xl bg-emerald-500 text-black text-[10px] font-black uppercase">
-                            Añadir
-                        </button>
+                    <div>
+                        <label class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Plataforma / Dónde ahorras</label>
+                        <div class="flex gap-1.5">
+                            <select id="goal-platform"
+                                class="flex-1 bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-xs text-white outline-none">
+                                <option value="Dólares en efectivo">Dólares en efectivo</option>
+                                <option value="Binance">Binance</option>
+                            </select>
+                            <button id="btn-toggle-custom-platform" type="button" title="Agregar nueva plataforma o método"
+                                class="px-3 rounded-xl bg-white/10 hover:bg-emerald-500 hover:text-black text-emerald-300 text-xs font-black transition shrink-0">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                        <div id="custom-platform-box" class="hidden flex gap-1.5 mt-2">
+                            <input id="new-platform-name" type="text" placeholder="Ej: Zelle, Zinli, Banco..."
+                                class="flex-1 bg-black/80 border border-emerald-500/40 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                            <button id="btn-add-platform" type="button"
+                                class="px-3 py-2 rounded-xl bg-emerald-500 text-black text-[10px] font-black uppercase">
+                                Añadir
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label id="lbl-unit-amount" class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Ahorro por día ($)</label>
+                        <input id="goal-unit-amount" type="number" min="0" step="0.01" value="5"
+                            class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-emerald-300 font-bold outline-none">
+                    </div>
+                    <div>
+                        <label id="lbl-volume" class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Días del período</label>
+                        <input id="goal-volume" type="number" min="1" step="1" value="30"
+                            class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
                     </div>
                 </div>
-                <div>
-                    <label id="lbl-unit-amount" class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Ahorro por día ($)</label>
-                    <input id="goal-unit-amount" type="number" min="0" step="0.01" value="5"
-                        class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-emerald-300 font-bold outline-none">
-                </div>
-                <div>
-                    <label id="lbl-volume" class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Días del período</label>
-                    <input id="goal-volume" type="number" min="1" step="1" value="30"
-                        class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
-                </div>
-            </div>
 
-            <!-- Proyección en vivo -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                <div class="bg-black/50 border border-emerald-500/25 rounded-2xl p-4">
-                    <p class="text-[9px] font-black uppercase text-zinc-400">Proyección en período</p>
-                    <p id="sim-projected" class="text-2xl font-black text-emerald-400 italic mt-1">$150.00</p>
+                <!-- Proyección en vivo -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                    <div class="bg-black/50 border border-emerald-500/25 rounded-2xl p-4">
+                        <p class="text-[9px] font-black uppercase text-zinc-400">Proyección en período</p>
+                        <p id="sim-projected" class="text-2xl font-black text-emerald-400 italic mt-1">$150.00</p>
+                    </div>
+                    <div class="bg-black/50 border border-white/10 rounded-2xl p-4">
+                        <p class="text-[9px] font-black uppercase text-zinc-400">Total estimado</p>
+                        <p id="sim-total" class="text-2xl font-black text-white italic mt-1">$150.00</p>
+                    </div>
+                    <div class="bg-black/50 border border-white/10 rounded-2xl p-4">
+                        <p class="text-[9px] font-black uppercase text-zinc-400">Para completar meta</p>
+                        <p id="sim-units-needed" class="text-sm font-black text-emerald-300 mt-2">300 días</p>
+                    </div>
                 </div>
-                <div class="bg-black/50 border border-white/10 rounded-2xl p-4">
-                    <p class="text-[9px] font-black uppercase text-zinc-400">Total estimado</p>
-                    <p id="sim-total" class="text-2xl font-black text-white italic mt-1">$150.00</p>
+                <div class="flex flex-wrap gap-2">
+                    <button id="btn-save-goal" type="button"
+                        class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-black font-black uppercase text-xs tracking-widest py-3.5 rounded-xl transition">
+                        <i class="fas fa-plus mr-1"></i> Guardar Meta de Ahorro
+                    </button>
+                    <button id="btn-cancel-edit-goal" type="button"
+                        class="hidden px-4 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-zinc-200 font-black uppercase text-xs tracking-wider transition">
+                        Cancelar
+                    </button>
                 </div>
-                <div class="bg-black/50 border border-white/10 rounded-2xl p-4">
-                    <p class="text-[9px] font-black uppercase text-zinc-400">Para completar meta</p>
-                    <p id="sim-units-needed" class="text-sm font-black text-emerald-300 mt-2">300 días</p>
-                </div>
-            </div>
-            <div class="flex flex-wrap gap-2">
-                <button id="btn-save-goal" type="button"
-                    class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-black font-black uppercase text-xs tracking-widest py-3.5 rounded-xl transition">
-                    <i class="fas fa-plus mr-1"></i> Guardar Meta de Ahorro
-                </button>
-                <button id="btn-cancel-edit-goal" type="button"
-                    class="hidden px-4 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-zinc-200 font-black uppercase text-xs tracking-wider transition">
-                    Cancelar
-                </button>
-            </div>
-        </section>
+            </section>
 
-        <!-- Metas guardadas -->
-        <section class="space-y-3">
-            <h2 class="text-xs font-black uppercase tracking-widest text-zinc-400">
-                Mis Metas Guardadas (<span id="goals-count">0</span>)
-            </h2>
-            <div id="goals-list" class="space-y-3"></div>
-        </section>
+            <!-- Metas guardadas -->
+            <section class="space-y-3">
+                <h2 class="text-xs font-black uppercase tracking-widest text-zinc-400">
+                    Mis Metas Guardadas (<span id="goals-count">0</span>)
+                </h2>
+                <div id="goals-list" class="space-y-3"></div>
+            </section>
+        </div>
+
+        <!-- VISTA 2: PRESUPUESTOS Y PLANIFICADOR DE GASTOS -->
+        <div id="view-budgets" class="hidden space-y-6">
+            <!-- Barra de tasa de cambio Bs / $ -->
+            <section class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-emerald-500/25">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                        <i class="fas fa-money-bill-transfer"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-black uppercase tracking-wider text-emerald-300">Tasa de Cambio (Bs / $)</p>
+                        <p class="text-[10px] text-zinc-400">Todo se calcula automáticamente en dólares y bolívares.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-black text-zinc-400">1 USD =</span>
+                    <input id="exchange-rate" type="number" min="0.01" step="0.01" value="50"
+                        class="w-28 bg-black/70 border border-emerald-500/40 focus:border-emerald-400 rounded-xl px-3 py-2 text-sm font-black text-emerald-300 text-right outline-none">
+                    <span class="text-xs font-black text-zinc-400">Bs</span>
+                </div>
+            </section>
+
+            <!-- Resumen general de gastos -->
+            <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="glass-card rounded-2xl p-4 border border-emerald-500/20">
+                    <p class="text-[9px] font-black uppercase text-zinc-400">Total Pronosticado</p>
+                    <p id="budget-summary-total" class="text-2xl font-black text-white italic mt-1">$0.00</p>
+                    <p id="budget-summary-total-bs" class="text-[11px] font-bold text-zinc-400 mt-0.5">0.00 Bs</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 border border-emerald-500/30">
+                    <p class="text-[9px] font-black uppercase text-zinc-400">Ya Comprado / Gastado</p>
+                    <p id="budget-summary-spent" class="text-2xl font-black text-emerald-400 italic mt-1">$0.00</p>
+                    <p id="budget-summary-spent-bs" class="text-[11px] font-bold text-emerald-300/75 mt-0.5">0.00 Bs</p>
+                </div>
+                <div class="glass-card rounded-2xl p-4 border border-amber-500/25">
+                    <p class="text-[9px] font-black uppercase text-zinc-400">Falta por Gastar</p>
+                    <p id="budget-summary-pending" class="text-2xl font-black text-amber-300 italic mt-1">$0.00</p>
+                    <p id="budget-summary-pending-bs" class="text-[11px] font-bold text-amber-300/75 mt-0.5">0.00 Bs</p>
+                </div>
+            </section>
+
+            <!-- Crear nueva lista de gastos -->
+            <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+                <h2 class="text-xs font-black uppercase tracking-widest text-emerald-300 flex items-center gap-2">
+                    <i class="fas fa-folder-plus"></i> Nueva Lista de Gastos / Proyecto
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Nombre de la lista</label>
+                        <input id="budget-title" type="text" placeholder="Ej: Mercado mensual, Remodelación (cemento)..."
+                            class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="text-[9px] font-black uppercase text-zinc-400 block mb-1">Categoría</label>
+                        <select id="budget-category"
+                            class="w-full bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                            <option value="Mercado / Comida">Mercado / Comida</option>
+                            <option value="Casa / Materiales">Casa / Materiales</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Trabajo / Estudio">Trabajo / Estudio</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                </div>
+                <button id="btn-create-budget" type="button"
+                    class="w-full bg-emerald-500 hover:bg-emerald-400 text-black font-black uppercase text-xs tracking-widest py-3 rounded-xl transition cursor-pointer">
+                    <i class="fas fa-plus mr-1"></i> Crear Lista de Gastos
+                </button>
+            </section>
+
+            <!-- Listas de gastos -->
+            <section class="space-y-4">
+                <h2 class="text-xs font-black uppercase tracking-widest text-zinc-400">
+                    Mis Listas de Presupuesto (<span id="budgets-count">0</span>)
+                </h2>
+                <div id="budgets-list" class="space-y-4"></div>
+            </section>
+        </div>
     </div>
 
     <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-zinc-900 border border-emerald-400/50 text-white text-[11px] font-bold px-5 py-2.5 rounded-full shadow-2xl z-50">
@@ -185,7 +278,10 @@
         };
 
         const COLLECTION_NAME = 'metas_ahorro';
+        const BUDGETS_COLLECTION = 'presupuestos_gastos';
         const STORAGE_KEY = 'jaddy_metas_ahorro_v1';
+        const BUDGETS_STORAGE_KEY = 'jaddy_presupuestos_v1';
+        const EXCHANGE_RATE_KEY = 'jaddy_exchange_rate_v1';
         const PLATFORMS_KEY = 'jaddy_metas_platforms_v1';
 
         const app = initializeApp(firebaseConfig);
@@ -193,13 +289,20 @@
         const db = getFirestore(app);
 
         let goals = [];
+        let budgets = [];
+        let exchangeRate = 50;
         let platforms = ['Dólares en efectivo', 'Binance'];
         let editingGoalId = null;
         let isCloudOnline = false;
         let toastTimer = null;
         let unsubscribeGoals = null;
+        let unsubscribeBudgets = null;
 
         const els = {
+            tabGoals: document.getElementById('tab-goals'),
+            tabBudgets: document.getElementById('tab-budgets'),
+            viewGoals: document.getElementById('view-goals'),
+            viewBudgets: document.getElementById('view-budgets'),
             name: document.getElementById('goal-name'),
             target: document.getElementById('goal-target'),
             saved: document.getElementById('goal-saved'),
@@ -220,11 +323,41 @@
             btnCancelEdit: document.getElementById('btn-cancel-edit-goal'),
             list: document.getElementById('goals-list'),
             count: document.getElementById('goals-count'),
+            budgetTitle: document.getElementById('budget-title'),
+            budgetCategory: document.getElementById('budget-category'),
+            btnCreateBudget: document.getElementById('btn-create-budget'),
+            budgetsList: document.getElementById('budgets-list'),
+            budgetsCount: document.getElementById('budgets-count'),
+            budgetSummaryTotal: document.getElementById('budget-summary-total'),
+            budgetSummaryTotalBs: document.getElementById('budget-summary-total-bs'),
+            budgetSummarySpent: document.getElementById('budget-summary-spent'),
+            budgetSummarySpentBs: document.getElementById('budget-summary-spent-bs'),
+            budgetSummaryPending: document.getElementById('budget-summary-pending'),
+            budgetSummaryPendingBs: document.getElementById('budget-summary-pending-bs'),
+            exchangeRate: document.getElementById('exchange-rate'),
             cloud: document.getElementById('cloud-badge'),
             btnRetryCloud: document.getElementById('btn-retry-cloud'),
             toast: document.getElementById('toast'),
             toastMsg: document.getElementById('toast-msg')
         };
+
+        // Cambio de pestañas
+        function switchTab(tab) {
+            const isGoals = tab === 'goals';
+            els.viewGoals.classList.toggle('hidden', !isGoals);
+            els.viewBudgets.classList.toggle('hidden', isGoals);
+            els.tabGoals.setAttribute('aria-selected', String(isGoals));
+            els.tabBudgets.setAttribute('aria-selected', String(!isGoals));
+            els.tabGoals.className = isGoals
+                ? 'flex-1 py-2.5 px-3 rounded-xl bg-emerald-500 text-black text-[11px] font-black uppercase tracking-wider transition cursor-pointer'
+                : 'flex-1 py-2.5 px-3 rounded-xl text-zinc-300 hover:bg-white/5 text-[11px] font-black uppercase tracking-wider transition cursor-pointer';
+            els.tabBudgets.className = !isGoals
+                ? 'flex-1 py-2.5 px-3 rounded-xl bg-emerald-500 text-black text-[11px] font-black uppercase tracking-wider transition cursor-pointer'
+                : 'flex-1 py-2.5 px-3 rounded-xl text-zinc-300 hover:bg-white/5 text-[11px] font-black uppercase tracking-wider transition cursor-pointer';
+        }
+
+        els.tabGoals.addEventListener('click', () => switchTab('goals'));
+        els.tabBudgets.addEventListener('click', () => switchTab('budgets'));
 
         function showToast(msg) {
             els.toastMsg.textContent = msg;
@@ -253,12 +386,29 @@
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(goals)); } catch (_) {}
         }
 
+        function saveBudgetsLocal() {
+            try { localStorage.setItem(BUDGETS_STORAGE_KEY, JSON.stringify(budgets)); } catch (_) {}
+        }
+
+        function saveExchangeRate() {
+            try { localStorage.setItem(EXCHANGE_RATE_KEY, String(exchangeRate)); } catch (_) {}
+        }
+
         function loadLocal() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed)) goals = parsed;
+                }
+                const rawB = localStorage.getItem(BUDGETS_STORAGE_KEY);
+                if (rawB) {
+                    const parsedB = JSON.parse(rawB);
+                    if (Array.isArray(parsedB)) budgets = parsedB;
+                }
+                const rawRate = parseFloat(localStorage.getItem(EXCHANGE_RATE_KEY));
+                if (Number.isFinite(rawRate) && rawRate > 0) {
+                    exchangeRate = rawRate;
                 }
                 const rawPlatforms = localStorage.getItem(PLATFORMS_KEY);
                 if (rawPlatforms) {
@@ -301,7 +451,6 @@
             showToast(`Método "${name}" añadido`);
         });
 
-        // Corrección rápida de acentos en el nombre de la meta
         const GOAL_ACCENTS = {
             grabacion: 'grabación', cabina: 'cabina', estudio: 'estudio', equipo: 'equipo',
             vehiculo: 'vehículo', casa: 'casa', inversion: 'inversión', meta: 'meta'
@@ -393,13 +542,7 @@
             const existing = editingGoalId ? goals.find(x => x.id === editingGoalId) : null;
             const goal = {
                 id: editingGoalId || ('goal_' + Date.now()),
-                name,
-                target,
-                saved,
-                method,
-                platform,
-                unitAmount,
-                volume,
+                name, target, saved, method, platform, unitAmount, volume,
                 createdAtMs: existing?.createdAtMs || Date.now()
             };
 
@@ -419,7 +562,6 @@
                     setCloudStatus('Nube OK', true, 'Guardado en Firestore');
                     showToast(existing ? 'Meta actualizada en la nube' : 'Meta guardada en la nube');
                 } catch (err) {
-                    console.error('Error guardando meta en Firestore:', err);
                     setCloudStatus('Error Nube', false, err?.code || err?.message || 'Error');
                     showToast(`Guardado local (${err?.code || 'sin permiso en nube'})`);
                 }
@@ -524,10 +666,261 @@
             }).join('');
         }
 
+        // ==========================================
+        // MÓDULO DE PRESUPUESTOS Y PLANIFICADOR
+        // ==========================================
+        function itemSubtotalUSD(item) {
+            const qty = Math.max(0, Number(item.qty) || 0);
+            const price = Math.max(0, Number(item.price) || 0);
+            const rate = Math.max(0.01, Number(exchangeRate) || 1);
+            const currency = item.currency === 'BS' ? 'BS' : 'USD';
+            const unitUSD = currency === 'BS' ? (price / rate) : price;
+            return qty * unitUSD;
+        }
+
+        function formatBs(usdAmount) {
+            const rate = Math.max(0.01, Number(exchangeRate) || 1);
+            return (usdAmount * rate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        els.exchangeRate?.addEventListener('input', () => {
+            const val = parseFloat(els.exchangeRate.value);
+            if (Number.isFinite(val) && val > 0) {
+                exchangeRate = val;
+                saveExchangeRate();
+                renderBudgets();
+            }
+        });
+
+        async function syncBudgetToCloud(budget) {
+            if (!isCloudOnline && !auth.currentUser) return;
+            try {
+                await setDoc(doc(db, BUDGETS_COLLECTION, budget.id), { ...budget, updatedAt: serverTimestamp() }, { merge: true });
+            } catch (_) {}
+        }
+
+        els.btnCreateBudget.addEventListener('click', async () => {
+            const title = (els.budgetTitle.value || '').trim();
+            if (!title) return showToast('Escribe un nombre para la lista');
+            const category = els.budgetCategory.value || 'Mercado / Comida';
+            const budget = {
+                id: 'bud_' + Date.now(),
+                title,
+                category,
+                items: [],
+                createdAtMs: Date.now()
+            };
+            budgets.unshift(budget);
+            saveBudgetsLocal();
+            renderBudgets();
+            els.budgetTitle.value = '';
+            await syncBudgetToCloud(budget);
+            showToast(`Lista "${title}" creada`);
+        });
+
+        window.addBudgetItem = async (budgetId) => {
+            const b = budgets.find(x => x.id === budgetId);
+            if (!b) return;
+            const nameEl = document.getElementById(`item-name-${budgetId}`);
+            const qtyEl = document.getElementById(`item-qty-${budgetId}`);
+            const unitEl = document.getElementById(`item-unit-${budgetId}`);
+            const priceEl = document.getElementById(`item-price-${budgetId}`);
+            const currEl = document.getElementById(`item-currency-${budgetId}`);
+
+            const name = (nameEl?.value || '').trim();
+            const qty = Math.max(0.01, parseFloat(qtyEl?.value) || 1);
+            const unit = unitEl?.value || 'unid.';
+            const price = Math.max(0, parseFloat(priceEl?.value) || 0);
+            const currency = currEl?.value === 'BS' ? 'BS' : 'USD';
+
+            if (!name) return showToast('Escribe el nombre del producto o material');
+
+            b.items = Array.isArray(b.items) ? b.items : [];
+            b.items.push({
+                id: 'it_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                name,
+                qty,
+                unit,
+                price,
+                currency,
+                bought: false
+            });
+
+            saveBudgetsLocal();
+            renderBudgets();
+            await syncBudgetToCloud(b);
+            showToast(`"${name}" añadido al presupuesto`);
+        };
+
+        window.toggleBudgetItem = async (budgetId, itemId) => {
+            const b = budgets.find(x => x.id === budgetId);
+            if (!b || !Array.isArray(b.items)) return;
+            const item = b.items.find(i => i.id === itemId);
+            if (!item) return;
+            item.bought = !item.bought;
+            saveBudgetsLocal();
+            renderBudgets();
+            await syncBudgetToCloud(b);
+        };
+
+        window.deleteBudgetItem = async (budgetId, itemId) => {
+            const b = budgets.find(x => x.id === budgetId);
+            if (!b || !Array.isArray(b.items)) return;
+            b.items = b.items.filter(i => i.id !== itemId);
+            saveBudgetsLocal();
+            renderBudgets();
+            await syncBudgetToCloud(b);
+        };
+
+        window.deleteBudget = async (budgetId) => {
+            budgets = budgets.filter(x => x.id !== budgetId);
+            saveBudgetsLocal();
+            renderBudgets();
+            if (isCloudOnline || auth.currentUser) {
+                try { await deleteDoc(doc(db, BUDGETS_COLLECTION, budgetId)); } catch (_) {}
+            }
+            showToast('Lista eliminada');
+        };
+
+        function renderBudgets() {
+            els.budgetsCount.textContent = String(budgets.length);
+            let grandTotal = 0;
+            let grandSpent = 0;
+
+            budgets.forEach(b => {
+                (b.items || []).forEach(it => {
+                    const subUSD = itemSubtotalUSD(it);
+                    grandTotal += subUSD;
+                    if (it.bought) grandSpent += subUSD;
+                });
+            });
+
+            const grandPending = Math.max(0, grandTotal - grandSpent);
+            els.budgetSummaryTotal.textContent = `$${grandTotal.toFixed(2)}`;
+            els.budgetSummaryTotalBs.textContent = `${formatBs(grandTotal)} Bs`;
+            els.budgetSummarySpent.textContent = `$${grandSpent.toFixed(2)}`;
+            els.budgetSummarySpentBs.textContent = `${formatBs(grandSpent)} Bs`;
+            els.budgetSummaryPending.textContent = `$${grandPending.toFixed(2)}`;
+            els.budgetSummaryPendingBs.textContent = `${formatBs(grandPending)} Bs`;
+
+            if (budgets.length === 0) {
+                els.budgetsList.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-zinc-500 text-xs font-bold uppercase border-dashed border-white/10">Crea tu primera lista (ej. Mercado de la casa o Materiales).</div>`;
+                return;
+            }
+
+            els.budgetsList.innerHTML = budgets.map(b => {
+                const items = Array.isArray(b.items) ? b.items : [];
+                let listTotal = 0;
+                let listSpent = 0;
+                items.forEach(it => {
+                    const subUSD = itemSubtotalUSD(it);
+                    listTotal += subUSD;
+                    if (it.bought) listSpent += subUSD;
+                });
+                const listPending = Math.max(0, listTotal - listSpent);
+
+                const itemsHtml = items.length === 0
+                    ? `<p class="text-[11px] text-zinc-500 py-2">Sin renglones todavía. Agrega cantidad, unidad y precio abajo.</p>`
+                    : items.map(it => {
+                        const subUSD = itemSubtotalUSD(it);
+                        const qty = Number(it.qty || 1);
+                        const unit = it.unit || 'unid.';
+                        const curr = it.currency === 'BS' ? 'BS' : 'USD';
+                        const unitPriceLabel = curr === 'BS'
+                            ? `${Number(it.price || 0).toFixed(2)} Bs/${unit}`
+                            : `$${Number(it.price || 0).toFixed(2)}/${unit}`;
+
+                        return `
+                            <div class="flex items-center justify-between gap-2 py-2.5 border-b border-white/5 last:border-b-0">
+                                <button type="button" onclick="window.toggleBudgetItem('${b.id}', '${it.id}')" class="flex items-start gap-2.5 text-left flex-1 cursor-pointer min-w-0">
+                                    <span class="w-5 h-5 mt-0.5 rounded-md border flex items-center justify-center text-[10px] shrink-0 ${it.bought ? 'bg-emerald-500 border-emerald-400 text-black' : 'border-white/25 text-transparent'}">
+                                        <i class="fas fa-check"></i>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <p class="text-xs truncate ${it.bought ? 'line-through text-zinc-500' : 'text-white font-bold'}">
+                                            ${escapeHtml(it.name)}
+                                        </p>
+                                        <p class="text-[10px] text-zinc-400">
+                                            ${qty} ${escapeHtml(unit)} &bull; ${escapeHtml(unitPriceLabel)}
+                                        </p>
+                                    </div>
+                                </button>
+                                <div class="flex items-center gap-2 shrink-0 text-right">
+                                    <div>
+                                        <p class="text-xs font-black ${it.bought ? 'text-emerald-400' : 'text-white'}">$${subUSD.toFixed(2)}</p>
+                                        <p class="text-[10px] font-semibold text-zinc-400">${formatBs(subUSD)} Bs</p>
+                                    </div>
+                                    <button type="button" onclick="window.deleteBudgetItem('${b.id}', '${it.id}')" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 flex items-center justify-center cursor-pointer">
+                                        <i class="fas fa-xmark text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                return `
+                    <article class="glass-card rounded-2xl p-5 space-y-4">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-base font-black text-white">${escapeHtml(b.title)}</h3>
+                                    <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-white/10 text-emerald-300 border border-white/10">${escapeHtml(b.category || 'General')}</span>
+                                </div>
+                                <p class="text-[11px] text-zinc-400 mt-1">
+                                    Total: <span class="text-white font-bold">$${listTotal.toFixed(2)}</span> (${formatBs(listTotal)} Bs) &bull;
+                                    Gastado: <span class="text-emerald-400 font-bold">$${listSpent.toFixed(2)}</span> &bull;
+                                    Falta: <span class="text-amber-300 font-bold">$${listPending.toFixed(2)}</span>
+                                </p>
+                            </div>
+                            <button type="button" onclick="window.deleteBudget('${b.id}')" title="Eliminar lista" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 flex items-center justify-center cursor-pointer">
+                                <i class="fas fa-trash text-xs"></i>
+                            </button>
+                        </div>
+
+                        <div class="bg-black/40 border border-white/5 rounded-xl px-3.5 py-2">
+                            ${itemsHtml}
+                        </div>
+
+                        <!-- Formulario detallado de renglón -->
+                        <div class="grid grid-cols-12 gap-2">
+                            <input id="item-name-${b.id}" type="text" placeholder="Ej: Arroz, Pasta, Cemento, Arena..."
+                                class="col-span-12 sm:col-span-4 bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                            <input id="item-qty-${b.id}" type="number" min="0.01" step="0.01" value="1" title="Cantidad" placeholder="Cant."
+                                class="col-span-3 sm:col-span-2 bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-2 py-2 text-xs text-white text-center outline-none">
+                            <select id="item-unit-${b.id}" title="Unidad de medida"
+                                class="col-span-3 sm:col-span-2 bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-1.5 py-2 text-[11px] text-zinc-200 outline-none">
+                                <option value="kg">kg</option>
+                                <option value="g">g</option>
+                                <option value="saco">saco</option>
+                                <option value="m³">m³</option>
+                                <option value="litro">litro</option>
+                                <option value="paq.">paq.</option>
+                                <option value="caja">caja</option>
+                                <option value="unid.">unid.</option>
+                            </select>
+                            <input id="item-price-${b.id}" type="number" min="0" step="0.01" placeholder="Precio" title="Precio unitario"
+                                class="col-span-3 sm:col-span-2 bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-2 py-2 text-xs text-emerald-300 text-center outline-none">
+                            <select id="item-currency-${b.id}" title="Moneda del precio"
+                                class="col-span-2 sm:col-span-1 bg-black/60 border border-white/10 focus:border-emerald-400 rounded-xl px-1 py-2 text-[11px] font-bold text-emerald-300 outline-none">
+                                <option value="USD">$</option>
+                                <option value="BS">Bs</option>
+                            </select>
+                            <button type="button" onclick="window.addBudgetItem('${b.id}')" title="Agregar renglón"
+                                class="col-span-1 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs rounded-xl transition cursor-pointer">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
         updateSim();
         loadLocal();
+        if (els.exchangeRate) els.exchangeRate.value = String(exchangeRate);
         renderPlatformOptions();
         renderGoals();
+        renderBudgets();
 
         function mergeCloudGoals(cloudItems) {
             const byId = new Map(goals.map(g => [g.id, g]));
@@ -542,6 +935,19 @@
             renderGoals();
         }
 
+        function mergeCloudBudgets(cloudItems) {
+            const byId = new Map(budgets.map(b => [b.id, b]));
+            cloudItems.forEach(item => {
+                const prev = byId.get(item.id);
+                if (!prev || (item.createdAtMs || 0) >= (prev.createdAtMs || 0)) {
+                    byId.set(item.id, { ...prev, ...item });
+                }
+            });
+            budgets = Array.from(byId.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            saveBudgetsLocal();
+            renderBudgets();
+        }
+
         async function connectCloud(showFeedback = false) {
             setCloudStatus('Conectando...', false, 'Autenticando con Firebase');
             try {
@@ -549,31 +955,32 @@
                     await signInAnonymously(auth);
                 }
 
-                // Lectura inicial para confirmar conexión de Firestore
-                const initialSnap = await getDocs(collection(db, COLLECTION_NAME));
+                const [initialGoals, initialBudgets] = await Promise.all([
+                    getDocs(collection(db, COLLECTION_NAME)),
+                    getDocs(collection(db, BUDGETS_COLLECTION))
+                ]);
                 isCloudOnline = true;
                 setCloudStatus('Nube OK', true, 'Conectado a Firestore');
-                if (!initialSnap.empty) {
-                    mergeCloudGoals(initialSnap.docs.map(d => ({ id: d.id, ...d.data() })));
-                }
+                if (!initialGoals.empty) mergeCloudGoals(initialGoals.docs.map(d => ({ id: d.id, ...d.data() })));
+                if (!initialBudgets.empty) mergeCloudBudgets(initialBudgets.docs.map(d => ({ id: d.id, ...d.data() })));
 
                 if (unsubscribeGoals) unsubscribeGoals();
                 unsubscribeGoals = onSnapshot(collection(db, COLLECTION_NAME), (snap) => {
                     isCloudOnline = true;
                     setCloudStatus('Nube OK', true, 'Sincronizado en tiempo real');
-                    if (!snap.empty) {
-                        mergeCloudGoals(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-                    }
+                    if (!snap.empty) mergeCloudGoals(snap.docs.map(d => ({ id: d.id, ...d.data() })));
                 }, (err) => {
-                    console.error('Error escuchando metas_ahorro:', err);
                     isCloudOnline = false;
                     setCloudStatus('Sin Permiso', false, err?.code || err?.message || 'Error');
-                    if (showFeedback) showToast(`Firestore: ${err?.code || 'revisa reglas'}`);
                 });
+
+                if (unsubscribeBudgets) unsubscribeBudgets();
+                unsubscribeBudgets = onSnapshot(collection(db, BUDGETS_COLLECTION), (snap) => {
+                    if (!snap.empty) mergeCloudBudgets(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+                }, () => {});
 
                 if (showFeedback) showToast('Conectado a la nube');
             } catch (err) {
-                console.error('Error conectando a Firestore en metas-ahorro:', err);
                 isCloudOnline = false;
                 const code = err?.code || 'auth/error';
                 setCloudStatus('Local', false, code);
@@ -584,9 +991,7 @@
         els.btnRetryCloud?.addEventListener('click', () => connectCloud(true));
 
         onAuthStateChanged(auth, (user) => {
-            if (user) {
-                connectCloud(false);
-            }
+            if (user) connectCloud(false);
         });
 
         connectCloud(false);
