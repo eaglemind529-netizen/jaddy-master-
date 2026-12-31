@@ -58,6 +58,14 @@
                 <a href="./devocional.html" class="px-2.5 py-1.5 rounded-full bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/35 text-violet-300 text-[9px] font-black uppercase tracking-wider transition">Devocional</a>
                 <a href="./metas-ahorro.html" class="px-2.5 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-[9px] font-black uppercase tracking-wider transition">Ahorro</a>
                 <span id="cloud-status" class="text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-800">Local</span>
+                <span id="net-status" class="text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Offline Ready</span>
+                <button id="btn-backup-all" type="button" title="Descargar copia completa" class="px-2.5 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-[9px] font-black uppercase tracking-wider cursor-pointer">
+                    <i class="fas fa-download"></i>
+                </button>
+                <label class="px-2.5 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-[9px] font-black uppercase tracking-wider cursor-pointer" title="Restaurar copia completa">
+                    <i class="fas fa-upload"></i>
+                    <input id="input-restore-all" type="file" accept=".json,application/json" class="hidden">
+                </label>
                 <span id="save-status-desktop" class="hidden sm:inline-flex text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Listo</span>
             </div>
         </header>
@@ -1290,6 +1298,78 @@
             renderNotes();
             await renderLocalAudios();
         }).catch(() => {});
+
+        // Estado de red (Online / Sin señal)
+        const netStatusEl = document.getElementById('net-status');
+        function syncNetworkBadge() {
+            if (!netStatusEl) return;
+            const online = navigator.onLine !== false;
+            netStatusEl.textContent = online ? 'Offline Ready' : 'Sin Señal (Local)';
+            netStatusEl.className = online
+                ? 'text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                : 'text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        }
+        window.addEventListener('online', () => { syncNetworkBadge(); showToast('Conexión restaurada'); });
+        window.addEventListener('offline', () => { syncNetworkBadge(); showToast('Sin señal: trabajando 100% local'); });
+        syncNetworkBadge();
+
+        // Respaldo y restauración completa de letras e ideas (JSON)
+        document.getElementById('btn-backup-all')?.addEventListener('click', () => {
+            const payload = { version: 1, exportedAt: new Date().toISOString(), notes, ideas };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'respaldo-notas-jaddy.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Respaldo JSON guardado');
+        });
+
+        document.getElementById('input-restore-all')?.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async () => {
+                try {
+                    const data = JSON.parse(String(reader.result || '{}'));
+                    if (Array.isArray(data.notes)) { notes = data.notes; persistNotes(); }
+                    if (Array.isArray(data.ideas)) { ideas = data.ideas; persistIdeas(); }
+                    await refreshAudioCounts();
+                    renderNotes();
+                    renderIdeas();
+                    showToast('Respaldo restaurado');
+                } catch (_) {
+                    showToast('Archivo JSON inválido');
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        // Service Worker en línea para cachear la página cuando haya señal
+        if ('serviceWorker' in navigator && window.isSecureContext) {
+            const swCode = `
+                const CACHE = 'jaddy-notas-offline-v1';
+                self.addEventListener('install', (e) => {
+                    e.waitUntil(caches.open(CACHE).then((c) => c.addAll([self.location.href])).catch(() => {}));
+                    self.skipWaiting();
+                });
+                self.addEventListener('fetch', (e) => {
+                    if (e.request.method !== 'GET') return;
+                    e.respondWith(
+                        caches.match(e.request).then((cached) => cached || fetch(e.request).then((res) => {
+                            const copy = res.clone();
+                            caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
+                            return res;
+                        }).catch(() => cached))
+                    );
+                });
+            `;
+            try {
+                const swUrl = URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }));
+                navigator.serviceWorker.register(swUrl).catch(() => {});
+            } catch (_) {}
+        }
     </script>
 
     <!-- Sincronización en la nube para letras (opcional, no guarda audios) -->
