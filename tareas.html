@@ -4,20 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Tareas y Proyectos - Jaddy INC</title>
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome 6.4.0 CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
-        body { font-family: 'Inter', sans-serif; background-color: #020202; color: #e4e4e7; }
-        .glass-card { background: linear-gradient(145deg, #0f0f0f 0%, #070707 100%); border: 1px solid rgba(255,255,255,0.07); }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020202;
+            color: #e4e4e7;
+        }
+        .glass-card {
+            background: linear-gradient(145deg, #0f0f0f 0%, #070707 100%);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
     </style>
 </head>
 <body class="min-h-screen p-4 sm:p-8 pb-20">
     <div class="max-w-4xl mx-auto space-y-6">
-        <!-- Encabezado -->
+        <!-- Encabezado principal -->
         <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-900 pb-5">
             <div class="flex items-center gap-3">
-                <a href="./index.html" class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-sky-400 hover:bg-zinc-800 transition">
+                <a href="./index.html" class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-sky-400 hover:bg-zinc-800 transition shrink-0">
                     <i class="fas fa-arrow-left"></i>
                 </a>
                 <div>
@@ -46,8 +55,8 @@
                 <span id="counter-pending" class="text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/30">
                     0 pendientes
                 </span>
-                <span id="cloud-status" class="text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-zinc-900 text-zinc-400 border border-zinc-800">
-                    Conectando...
+                <span id="cloud-status" class="text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                    Vista Previa (Local)
                 </span>
                 <button id="btn-export-json" type="button" title="Descargar respaldo"
                     class="px-3 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-[9px] font-black uppercase tracking-wider transition">
@@ -60,24 +69,122 @@
             </div>
         </header>
 
+        <!-- Cronómetro de sesión / descansos (Web Audio API + reloj real) -->
+        <section class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div id="timer-mode-badge" class="px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                        Trabajo
+                    </div>
+                    <div>
+                        <div id="timer-display" class="text-2xl sm:text-3xl font-black tracking-tight text-white tabular-nums">25:00</div>
+                        <p id="timer-task-label" class="text-[10px] text-zinc-400 truncate max-w-[260px] sm:max-w-md">
+                            Sesión general (o elige "Enfocar" en una tarea)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-timer-toggle" type="button"
+                        class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-black text-[10px] font-black uppercase tracking-wider transition">
+                        <i class="fas fa-play mr-1"></i> Iniciar
+                    </button>
+                    <button id="btn-timer-reset" type="button"
+                        class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-[10px] font-black uppercase tracking-wider transition">
+                        <i class="fas fa-rotate-left mr-1"></i> Reiniciar
+                    </button>
+                    <button id="btn-timer-switch" type="button"
+                        class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-amber-300 text-[10px] font-black uppercase tracking-wider transition">
+                        Cambiar modo
+                    </button>
+                    <button id="btn-timer-quick-test" type="button" title="Probar cuenta regresiva de 5 segundos y alarma repetitiva"
+                        class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-[10px] font-black uppercase tracking-wider transition">
+                        <i class="fas fa-bolt mr-1"></i> Probar 5s
+                    </button>
+                </div>
+            </div>
+
+            <!-- Banner visible cuando la alarma está sonando -->
+            <div id="timer-alarm-banner" class="hidden rounded-2xl bg-red-500/15 border border-red-500/60 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-pulse">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-red-500/25 border border-red-400/50 text-red-300 flex items-center justify-center shrink-0">
+                        <i class="fas fa-bell text-base"></i>
+                    </div>
+                    <div>
+                        <p id="timer-alarm-title" class="text-xs font-black uppercase tracking-wider text-red-200">
+                            ¡Tiempo cumplido!
+                        </p>
+                        <p id="timer-alarm-countdown" class="text-[11px] font-bold text-red-300/90 tabular-nums">
+                            Alarma sonando... 30s
+                        </p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button id="btn-timer-stop-alarm" type="button"
+                        class="px-4 py-2.5 rounded-xl bg-red-500 hover:bg-red-400 text-black text-[10px] font-black uppercase tracking-wider transition shadow-lg shadow-red-500/20">
+                        <i class="fas fa-stop mr-1"></i> Detener alarma
+                    </button>
+                    <button id="btn-timer-start-next" type="button"
+                        class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-[10px] font-black uppercase tracking-wider transition">
+                        <i class="fas fa-play mr-1"></i> <span id="timer-next-label">Iniciar descanso</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-2 border-t border-zinc-900">
+                <div>
+                    <label for="timer-work-min" class="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">Trabajo (min)</label>
+                    <input id="timer-work-min" type="number" min="1" max="120" value="25"
+                        class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3 py-1.5 text-xs text-white font-bold outline-none transition">
+                </div>
+                <div>
+                    <label for="timer-break-min" class="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">Descanso (min)</label>
+                    <input id="timer-break-min" type="number" min="1" max="60" value="5"
+                        class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3 py-1.5 text-xs text-white font-bold outline-none transition">
+                </div>
+                <div>
+                    <label for="timer-alarm-sec" class="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">Alarma (seg)</label>
+                    <input id="timer-alarm-sec" type="number" min="5" max="300" value="30"
+                        class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3 py-1.5 text-xs text-amber-300 font-bold outline-none transition">
+                </div>
+                <div>
+                    <label for="timer-sound" class="text-[9px] font-black uppercase tracking-wider text-zinc-500 block mb-1">Sonido</label>
+                    <select id="timer-sound"
+                        class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3 py-1.5 text-xs text-white outline-none transition">
+                        <option value="double-beep">Doble bip</option>
+                        <option value="bell">Campana suave</option>
+                        <option value="studio-pulse">Pulso estudio</option>
+                        <option value="silent">Silencio</option>
+                    </select>
+                </div>
+                <div class="col-span-2 sm:col-span-1 flex items-end">
+                    <button id="btn-timer-test" type="button"
+                        class="w-full py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-sky-300 text-[10px] font-black uppercase tracking-wider transition">
+                        <i class="fas fa-volume-high mr-1"></i> Probar sonido
+                    </button>
+                </div>
+            </div>
+        </section>
+
         <!-- Formulario para agregar Pista o EP completo -->
         <section class="glass-card rounded-3xl p-5 sm:p-6">
             <form id="task-form" class="space-y-4">
+                <!-- Fila 1: EP, Cantidad, Etapa -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                     <div class="sm:col-span-5">
-                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">EP / Proyecto / Artista (Opcional)</label>
+                        <label for="task-project" class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">EP / Proyecto / Artista (Opcional)</label>
                         <input id="task-project" type="text" placeholder="Ej: EP Verano - Carlos"
-                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none transition">
                     </div>
                     <div class="sm:col-span-3">
-                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Cant. Pistas</label>
+                        <label for="task-count" class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Cant. Pistas</label>
                         <input id="task-count" type="number" min="1" max="30" value="1"
-                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-sky-300 font-bold outline-none">
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-sky-300 font-bold outline-none transition">
                     </div>
                     <div class="sm:col-span-4">
-                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Etapa Inicial</label>
+                        <label for="task-stage" class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Etapa Inicial</label>
                         <select id="task-stage"
-                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none transition">
                             <option value="Por crear">Por crear</option>
                             <option value="Por mezclar">Por mezclar</option>
                             <option value="Por analizar">Por analizar</option>
@@ -87,11 +194,12 @@
                     </div>
                 </div>
 
+                <!-- Fila 2: Nombre de la pista, Categoría, Prioridad -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                     <div class="sm:col-span-6">
-                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Nombre de la pista o tarea</label>
+                        <label for="task-text" class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Nombre de la pista o tarea</label>
                         <input id="task-text" type="text" spellcheck="true" lang="es" placeholder="Ej: Beat Trap oscuro o Mezcla voz..."
-                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none transition">
                         <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
                             <button id="btn-fix-task-accents" type="button"
                                 class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-sky-300 text-[9px] font-black uppercase transition">
@@ -101,9 +209,9 @@
                         </div>
                     </div>
                     <div class="sm:col-span-3">
-                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Categoría</label>
+                        <label for="task-cat" class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Categoría</label>
                         <select id="task-cat"
-                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none transition">
                             <option value="Pista">Pista</option>
                             <option value="Proyecto">Proyecto</option>
                             <option value="Mezcla / Master">Mezcla / Master</option>
@@ -111,9 +219,9 @@
                         </select>
                     </div>
                     <div class="sm:col-span-3">
-                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Prioridad</label>
+                        <label for="task-priority" class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Prioridad</label>
                         <select id="task-priority"
-                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none transition">
                             <option value="Alta">Alta</option>
                             <option value="Media" selected>Media</option>
                             <option value="Baja">Baja</option>
@@ -121,12 +229,12 @@
                     </div>
                 </div>
 
-                <!-- Organización del día: bloque de horario y nota rápida -->
+                <!-- Fila 3: Bloque del día y Nota rápida -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                     <div class="sm:col-span-4">
-                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Bloque del día</label>
+                        <label for="task-slot" class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Bloque del día</label>
                         <select id="task-slot"
-                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none transition">
                             <option value="Sin horario">Sin horario</option>
                             <option value="Mañana">Mañana</option>
                             <option value="Tarde">Tarde</option>
@@ -134,9 +242,9 @@
                         </select>
                     </div>
                     <div class="sm:col-span-8">
-                        <label class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Nota rápida (Opcional)</label>
+                        <label for="task-note" class="text-[9px] font-black uppercase tracking-wider text-zinc-400 block mb-1 ml-1">Nota rápida (Opcional)</label>
                         <input id="task-note" type="text" placeholder="Ej: 120 BPM, tono Cm, enviar preview antes de las 6pm..."
-                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                            class="w-full bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none transition">
                     </div>
                 </div>
 
@@ -155,15 +263,15 @@
         <!-- Progreso automático por EP / Proyecto -->
         <section id="projects-summary" class="hidden space-y-2"></section>
 
-        <!-- Filtros -->
+        <!-- Filtros y limpieza -->
         <section class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-1.5 bg-zinc-900 p-1 rounded-2xl border border-zinc-800">
-                <button type="button" data-filter="mi-dia" class="btn-filter px-3.5 py-2 rounded-xl text-[10px] font-black uppercase text-amber-300 hover:text-white flex items-center gap-1.5">
+                <button type="button" data-filter="mi-dia" class="btn-filter px-3.5 py-2 rounded-xl text-[10px] font-black uppercase text-amber-300 hover:text-white flex items-center gap-1.5 transition">
                     <i class="fas fa-sun"></i> Mi Día (<span id="today-count">0</span>)
                 </button>
-                <button type="button" data-filter="todas" class="btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase bg-sky-500 text-black">Todas</button>
-                <button type="button" data-filter="pendientes" class="btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase text-zinc-400 hover:text-white">Pendientes</button>
-                <button type="button" data-filter="listas" class="btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase text-zinc-400 hover:text-white">Listas</button>
+                <button type="button" data-filter="todas" class="btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase bg-sky-500 text-black transition">Todas</button>
+                <button type="button" data-filter="pendientes" class="btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase text-zinc-400 hover:text-white transition">Pendientes</button>
+                <button type="button" data-filter="listas" class="btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase text-zinc-400 hover:text-white transition">Listas</button>
             </div>
             <button id="btn-clear-done" type="button"
                 class="text-[10px] font-black uppercase tracking-wider text-zinc-500 hover:text-red-400 transition">
@@ -175,526 +283,839 @@
         <section id="tasks-list" class="space-y-3"></section>
     </div>
 
-    <!-- Toast -->
+    <!-- Toast de notificaciones -->
     <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-zinc-900 border border-sky-400/50 text-white text-[11px] font-bold px-5 py-2.5 rounded-full shadow-2xl z-50">
         <span id="toast-msg">Guardado</span>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    <script>
+        (function () {
+            const STORAGE_KEY = 'jaddy_tasks_preview_v1';
+            const TIMER_PREFS_KEY = 'jaddy_timer_prefs_v1';
+            const STAGES = ['Por crear', 'Por mezclar', 'Por analizar', 'Por masterizar', 'Lista'];
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyDIaAvpJZrJjQUKsh6KGD7gALJNskto8A8",
-            authDomain: "jaddy-estudio.firebaseapp.com",
-            projectId: "jaddy-estudio",
-            storageBucket: "jaddy-estudio.firebasestorage.app",
-            messagingSenderId: "968903268866",
-            appId: "1:968903268866:web:e2b6895e8acff18178e51b",
-            measurementId: "G-SBBXXDD3TV"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        const TASKS_COLLECTION = 'tareas_produccion';
-
-        const STORAGE_KEY = 'jaddy_tasks_v1';
-        let tasks = [];
-        let filter = 'todas';
-        let toastTimer = null;
-        let isCloudOnline = false;
-
-        const form = document.getElementById('task-form');
-        const projectInput = document.getElementById('task-project');
-        const countInput = document.getElementById('task-count');
-        const stageSelect = document.getElementById('task-stage');
-        const textInput = document.getElementById('task-text');
-        const catSelect = document.getElementById('task-cat');
-        const prioritySelect = document.getElementById('task-priority');
-        const slotSelect = document.getElementById('task-slot');
-        const noteInput = document.getElementById('task-note');
-        const todayCheckbox = document.getElementById('task-today');
-        const listEl = document.getElementById('tasks-list');
-        const counterEl = document.getElementById('counter-pending');
-        const todayCountEl = document.getElementById('today-count');
-        const projectsSummaryEl = document.getElementById('projects-summary');
-        const cloudStatusEl = document.getElementById('cloud-status');
-        const toastEl = document.getElementById('toast');
-        const toastMsgEl = document.getElementById('toast-msg');
-
-        function showToast(msg) {
-            toastMsgEl.textContent = msg;
-            toastEl.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2400);
-        }
-
-        function setCloudBadge(label, ok) {
-            if (!cloudStatusEl) return;
-            cloudStatusEl.textContent = label;
-            cloudStatusEl.className = ok
-                ? 'text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                : 'text-[9px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
-        }
-
-        function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        const TASK_ACCENTS = {
-            cancion: 'canción', melodia: 'melodía', mezcla: 'mezcla', grabacion: 'grabación',
-            produccion: 'producción', masterizacion: 'masterización', edicion: 'edición',
-            revision: 'revisión', artista: 'artista', acustica: 'acústica', armonia: 'armonía',
-            acustico: 'acústico', electronica: 'electrónica', dinamica: 'dinámica'
-        };
-
-        function fixTaskAccents(text) {
-            return String(text || '').replace(/\b([a-záéíóúñü]+)\b/gi, (match, word) => {
-                const lower = word.toLowerCase();
-                const rep = TASK_ACCENTS[lower];
-                if (!rep) return match;
-                return word[0] === word[0].toUpperCase() ? rep[0].toUpperCase() + rep.slice(1) : rep;
-            });
-        }
-
-        function updateTaskChips() {
-            const chipsEl = document.getElementById('task-smart-chips');
-            if (!chipsEl || !textInput) return;
-            const match = textInput.value.match(/(?:^|[\s\n])([a-záéíóúñü]*)$/i);
-            const token = (match ? match[1] : '').toLowerCase();
-            if (token && TASK_ACCENTS[token] && TASK_ACCENTS[token] !== token) {
-                const fixed = TASK_ACCENTS[token];
-                chipsEl.innerHTML = `<button type="button" id="task-chip-fix" class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-200 text-[9px] font-bold">↳ ${escapeHtml(fixed)}</button>`;
-                document.getElementById('task-chip-fix')?.addEventListener('click', () => {
-                    const start = textInput.value.length - token.length;
-                    textInput.value = textInput.value.slice(0, start) + fixed + ' ';
-                    textInput.focus();
-                    updateTaskChips();
-                });
-            } else {
-                chipsEl.innerHTML = '';
-            }
-        }
-
-        textInput?.addEventListener('input', updateTaskChips);
-        document.getElementById('btn-fix-task-accents')?.addEventListener('click', () => {
-            if (!textInput) return;
-            const fixed = fixTaskAccents(textInput.value);
-            if (fixed === textInput.value) return showToast('Sin acentos pendientes');
-            textInput.value = fixed;
-            updateTaskChips();
-            showToast('Acentos corregidos');
-        });
-
-        function loadTasks() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) tasks = parsed;
-                }
-            } catch (_) {}
-        }
-
-        function saveTasks() {
-            const json = JSON.stringify(tasks);
-            try { localStorage.setItem(STORAGE_KEY, json); } catch (_) {}
-            try { sessionStorage.setItem(STORAGE_KEY, json); } catch (_) {}
-        }
-
-        function priorityClass(priority) {
-            switch (priority) {
-                case 'Alta': return 'bg-red-500/15 text-red-300 border-red-500/30';
-                case 'Baja': return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
-                default: return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
-            }
-        }
-
-        function slotClass(slot) {
-            switch (slot) {
-                case 'Mañana': return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
-                case 'Tarde': return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
-                case 'Noche': return 'bg-violet-500/15 text-violet-300 border-violet-500/30';
-                default: return 'bg-zinc-900 text-zinc-400 border-zinc-800';
-            }
-        }
-
-        function mergeCloudTasks(cloudTasks) {
-            const byId = new Map(tasks.map(t => [t.id, t]));
-            cloudTasks.forEach(item => {
-                const prev = byId.get(item.id);
-                if (!prev || (item.createdAtMs || 0) >= (prev.createdAtMs || 0)) {
-                    byId.set(item.id, { ...prev, ...item });
-                }
-            });
-            tasks = Array.from(byId.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-            saveTasks();
-            render();
-        }
-
-        function renderProjectsSummary() {
-            const byProject = new Map();
-            tasks.forEach(t => {
-                const name = (t.project || '').trim();
-                if (!name) return;
-                const entry = byProject.get(name) || { name, total: 0, done: 0 };
-                entry.total += 1;
-                if (t.done) entry.done += 1;
-                byProject.set(name, entry);
-            });
-
-            if (byProject.size === 0) {
-                projectsSummaryEl.classList.add('hidden');
-                projectsSummaryEl.innerHTML = '';
-                return;
-            }
-
-            projectsSummaryEl.classList.remove('hidden');
-            projectsSummaryEl.innerHTML = `
-                <h2 class="text-[10px] font-black uppercase tracking-widest text-zinc-400 ml-1">Progreso por EP / Proyecto</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    ${Array.from(byProject.values()).map(p => {
-                        const pct = Math.round((p.done / Math.max(1, p.total)) * 100);
-                        return `
-                            <div class="glass-card rounded-2xl p-3.5 space-y-2">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-xs font-black text-white truncate">${escapeHtml(p.name)}</span>
-                                    <span class="text-[10px] font-black text-sky-400 shrink-0">${p.done} / ${p.total} (${pct}%)</span>
-                                </div>
-                                <div class="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden">
-                                    <div class="h-full bg-sky-400 transition-all" style="width:${pct}%"></div>
-                                </div>
-                            </div>
-                        `;
-                    }).join('')}
-                </div>
-            `;
-        }
-
-        function render() {
-            const pendingCount = tasks.filter(t => !t.done).length;
-            const todayPendingCount = tasks.filter(t => t.myDay && !t.done).length;
-            if (counterEl) {
-                counterEl.textContent = `${pendingCount} ${pendingCount === 1 ? 'pendiente' : 'pendientes'}`;
-            }
-            if (todayCountEl) {
-                todayCountEl.textContent = String(todayPendingCount);
-            }
-
-            renderProjectsSummary();
-
-            const filtered = tasks.filter(t => {
-                if (filter === 'mi-dia') return !!t.myDay;
-                if (filter === 'pendientes') return !t.done;
-                if (filter === 'listas') return !!t.done;
-                return true;
-            });
-
-            if (filtered.length === 0) {
-                listEl.innerHTML = `
-                    <div class="glass-card rounded-2xl p-10 text-center text-zinc-500 text-xs font-bold uppercase tracking-wider border-dashed border-zinc-800">
-                        ${filter === 'mi-dia' ? 'Aún no has marcado tareas para Mi Día. Toca el ícono del sol en cualquier tarea.' : 'No hay tareas en esta vista.'}
-                    </div>`;
-                return;
-            }
-
-            const stages = ['Por crear', 'Por mezclar', 'Por analizar', 'Por masterizar', 'Lista'];
-            listEl.innerHTML = filtered.map(t => {
-                const currentStage = t.stage || (t.done ? 'Lista' : 'Por crear');
-                const currentSlot = t.slot || 'Sin horario';
-                return `
-                    <article class="glass-card p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${t.done ? 'opacity-55' : ''}">
-                        <div class="flex items-start gap-3 min-w-0 flex-1">
-                            <button type="button" onclick="window.toggleTask('${t.id}')"
-                                class="mt-0.5 w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition ${
-                                    t.done ? 'bg-emerald-500 border-emerald-500 text-black' : 'border-zinc-700 text-transparent hover:border-sky-400'
-                                }">
-                                <i class="fas fa-check text-[10px]"></i>
-                            </button>
-                            <div class="min-w-0 flex-1">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    ${t.project ? `<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(t.project)}</span>` : ''}
-                                    <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border ${priorityClass(t.priority)}">${escapeHtml(t.priority || 'Media')}</span>
-                                    ${currentSlot !== 'Sin horario' ? `<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border ${slotClass(currentSlot)}">${escapeHtml(currentSlot)}</span>` : ''}
-                                    <span class="text-[9px] font-bold uppercase text-zinc-500">${escapeHtml(t.category || 'Pista')}</span>
-                                </div>
-                                <h3 class="text-sm font-bold text-white mt-1 ${t.done ? 'line-through text-zinc-400' : ''}">${escapeHtml(t.text)}</h3>
-                                ${t.note ? `<p class="text-[11px] text-zinc-400 mt-1 italic"><i class="fas fa-note-sticky text-sky-400/70 mr-1"></i>${escapeHtml(t.note)}</p>` : ''}
-                                <p class="text-[10px] text-zinc-500 mt-0.5">${escapeHtml(t.date || '')}</p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="window.toggleMyDay('${t.id}')" title="${t.myDay ? 'Quitar de Mi Día' : 'Agregar a Mi Día'}"
-                                class="w-9 h-9 rounded-xl border flex items-center justify-center transition ${
-                                    t.myDay
-                                        ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
-                                        : 'bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-amber-300'
-                                }">
-                                <i class="fas fa-sun text-xs"></i>
-                            </button>
-                            <select onchange="window.updateTaskStage('${t.id}', this.value)"
-                                class="bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-2.5 py-2 text-[10px] font-bold text-white outline-none">
-                                ${stages.map(s => `<option value="${s}" ${currentStage === s ? 'selected' : ''}>${s}</option>`).join('')}
-                            </select>
-                            <button type="button" onclick="window.deleteTask('${t.id}')" title="Eliminar"
-                                class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-red-400 flex items-center justify-center transition">
-                                <i class="fas fa-trash text-xs"></i>
-                            </button>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        window.toggleMyDay = async (id) => {
-            const t = tasks.find(x => x.id === id);
-            if (!t) return;
-            t.myDay = !t.myDay;
-            saveTasks();
-            render();
-            showToast(t.myDay ? 'Agregada a Mi Día' : 'Quitada de Mi Día');
-            if (isCloudOnline) {
-                try {
-                    await updateDoc(doc(db, TASKS_COLLECTION, id), {
-                        myDay: t.myDay,
-                        updatedAt: serverTimestamp()
-                    });
-                } catch (err) {
-                    console.error('Error actualizando Mi Día en Firestore:', err);
-                }
-            }
-        };
-
-        window.updateTaskStage = async (id, stage) => {
-            const t = tasks.find(x => x.id === id);
-            if (!t) return;
-            t.stage = stage;
-            t.done = stage === 'Lista';
-            saveTasks();
-            render();
-            if (isCloudOnline) {
-                try {
-                    await updateDoc(doc(db, TASKS_COLLECTION, id), {
-                        stage: t.stage,
-                        done: t.done,
-                        updatedAt: serverTimestamp()
-                    });
-                } catch (err) {
-                    console.error('Error actualizando etapa en Firestore:', err);
-                }
-            }
-        };
-
-        window.toggleTask = async (id) => {
-            const t = tasks.find(x => x.id === id);
-            if (!t) return;
-            t.done = !t.done;
-            t.stage = t.done ? 'Lista' : (t.stage === 'Lista' ? 'Por crear' : (t.stage || 'Por crear'));
-            saveTasks();
-            render();
-            if (isCloudOnline) {
-                try {
-                    await updateDoc(doc(db, TASKS_COLLECTION, id), {
-                        done: t.done,
-                        stage: t.stage,
-                        updatedAt: serverTimestamp()
-                    });
-                } catch (err) {
-                    console.error('Error actualizando estado en Firestore:', err);
-                }
-            }
-        };
-
-        window.deleteTask = async (id) => {
-            tasks = tasks.filter(x => x.id !== id);
-            saveTasks();
-            render();
-            showToast('Tarea eliminada');
-            if (isCloudOnline) {
-                try {
-                    await deleteDoc(doc(db, TASKS_COLLECTION, id));
-                } catch (err) {
-                    console.error('Error eliminando en Firestore:', err);
-                }
-            }
-        };
-
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const project = projectInput.value.trim();
-            const count = Math.max(1, Math.min(30, parseInt(countInput.value, 10) || 1));
-            const stage = stageSelect.value;
-            const rawText = textInput.value.trim();
-            const slot = slotSelect.value;
-            const note = noteInput.value.trim();
-            const myDay = Boolean(todayCheckbox.checked);
-
-            if (!rawText && !project) {
-                showToast('Escribe el nombre del EP o de la pista');
-                return;
-            }
-
-            const dateStr = new Date().toLocaleDateString('es-VE');
-            const nowMs = Date.now();
-            const newItems = [];
-            for (let i = 1; i <= count; i++) {
-                const label = count > 1
-                    ? `${rawText || (project ? `Pista ${i} - ${project}` : `Pista ${i}`)}${rawText ? ` #${i}` : ''}`
-                    : (rawText || `Pista 1 - ${project}`);
-                newItems.push({
-                    id: 't_' + nowMs + '_' + i,
-                    project,
-                    text: label,
-                    category: catSelect.value,
-                    stage,
-                    priority: prioritySelect.value,
-                    slot,
-                    note,
-                    myDay,
-                    done: stage === 'Lista',
-                    date: dateStr,
-                    createdAtMs: nowMs + (count - i)
-                });
-            }
-
-            tasks = [...newItems, ...tasks];
-            textInput.value = '';
-            noteInput.value = '';
-            countInput.value = '1';
-            todayCheckbox.checked = false;
-            saveTasks();
-            render();
-            showToast(count > 1 ? `${count} pistas agregadas` : 'Pendiente agregado');
-
-            if (isCloudOnline) {
-                try {
-                    await Promise.all(newItems.map(item =>
-                        setDoc(doc(db, TASKS_COLLECTION, item.id), {
-                            ...item,
-                            createdAt: serverTimestamp(),
-                            updatedAt: serverTimestamp()
-                        }, { merge: true })
-                    ));
-                } catch (err) {
-                    console.error('Error guardando en Firestore:', err);
-                    showToast('Guardado local (sin permiso en nube)');
-                }
-            }
-        });
-
-        document.querySelectorAll('.btn-filter').forEach(btn => {
-            btn.addEventListener('click', () => {
-                filter = btn.dataset.filter || 'todas';
-                document.querySelectorAll('.btn-filter').forEach(b => {
-                    const active = b === btn;
-                    if (b.dataset.filter === 'mi-dia') {
-                        b.className = active
-                            ? 'btn-filter px-3.5 py-2 rounded-xl text-[10px] font-black uppercase bg-amber-400 text-black flex items-center gap-1.5'
-                            : 'btn-filter px-3.5 py-2 rounded-xl text-[10px] font-black uppercase text-amber-300 hover:text-white flex items-center gap-1.5';
-                    } else {
-                        b.className = active
-                            ? 'btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase bg-sky-500 text-black'
-                            : 'btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase text-zinc-400 hover:text-white';
-                    }
-                });
-                render();
-            });
-        });
-
-        document.getElementById('btn-clear-done').addEventListener('click', async () => {
-            const doneIds = tasks.filter(t => t.done).map(t => t.id);
-            tasks = tasks.filter(t => !t.done);
-            saveTasks();
-            render();
-            showToast('Completadas limpiadas');
-            if (isCloudOnline && doneIds.length > 0) {
-                try {
-                    await Promise.all(doneIds.map(id => deleteDoc(doc(db, TASKS_COLLECTION, id))));
-                } catch (err) {
-                    console.error('Error limpiando completadas en Firestore:', err);
-                }
-            }
-        });
-
-        document.getElementById('btn-export-json').addEventListener('click', () => {
-            const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'respaldo-tareas-jaddy.json';
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Respaldo JSON descargado');
-        });
-
-        document.getElementById('input-import-json').addEventListener('change', (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = async () => {
-                try {
-                    const imported = JSON.parse(String(reader.result || '[]'));
-                    if (Array.isArray(imported)) {
-                        tasks = imported;
-                        saveTasks();
-                        render();
-                        showToast('Respaldo restaurado');
-                    }
-                } catch (_) {
-                    showToast('Archivo JSON inválido');
-                }
+            // Diccionario de acentos para producción musical
+            const TASK_ACCENTS = {
+                cancion: 'canción',
+                melodia: 'melodía',
+                grabacion: 'grabación',
+                produccion: 'producción',
+                masterizacion: 'masterización',
+                edicion: 'edición',
+                revision: 'revisión',
+                acustica: 'acústica',
+                armonia: 'armonía',
+                acustico: 'acústico',
+                electronica: 'electrónica',
+                dinamica: 'dinámica'
             };
-            reader.readAsText(file);
-        });
 
-        loadTasks();
-        render();
+            let tasks = [];
+            let filter = 'todas';
+            let toastTimer = null;
 
-        let unsubscribeTasks = null;
+            // Referencias DOM - Tareas
+            const form = document.getElementById('task-form');
+            const projectInput = document.getElementById('task-project');
+            const countInput = document.getElementById('task-count');
+            const stageSelect = document.getElementById('task-stage');
+            const textInput = document.getElementById('task-text');
+            const catSelect = document.getElementById('task-cat');
+            const prioritySelect = document.getElementById('task-priority');
+            const slotSelect = document.getElementById('task-slot');
+            const noteInput = document.getElementById('task-note');
+            const todayCheckbox = document.getElementById('task-today');
+            const listEl = document.getElementById('tasks-list');
+            const counterEl = document.getElementById('counter-pending');
+            const todayCountEl = document.getElementById('today-count');
+            const projectsSummaryEl = document.getElementById('projects-summary');
+            const toastEl = document.getElementById('toast');
+            const toastMsgEl = document.getElementById('toast-msg');
 
-        async function connectTasksCloud() {
-            setCloudBadge('Conectando...', false);
-            try {
-                if (!auth.currentUser) {
-                    await signInAnonymously(auth);
-                }
+            // Referencias DOM - Cronómetro
+            const timerModeBadge = document.getElementById('timer-mode-badge');
+            const timerDisplay = document.getElementById('timer-display');
+            const timerTaskLabel = document.getElementById('timer-task-label');
+            const timerToggleBtn = document.getElementById('btn-timer-toggle');
+            const timerResetBtn = document.getElementById('btn-timer-reset');
+            const timerSwitchBtn = document.getElementById('btn-timer-switch');
+            const timerQuickTestBtn = document.getElementById('btn-timer-quick-test');
+            const timerWorkInput = document.getElementById('timer-work-min');
+            const timerBreakInput = document.getElementById('timer-break-min');
+            const timerAlarmSecInput = document.getElementById('timer-alarm-sec');
+            const timerSoundSelect = document.getElementById('timer-sound');
+            const timerTestBtn = document.getElementById('btn-timer-test');
+            const timerAlarmBanner = document.getElementById('timer-alarm-banner');
+            const timerAlarmTitle = document.getElementById('timer-alarm-title');
+            const timerAlarmCountdown = document.getElementById('timer-alarm-countdown');
+            const timerStopAlarmBtn = document.getElementById('btn-timer-stop-alarm');
+            const timerStartNextBtn = document.getElementById('btn-timer-start-next');
+            const timerNextLabel = document.getElementById('timer-next-label');
 
-                const initialSnap = await getDocs(collection(db, TASKS_COLLECTION));
-                isCloudOnline = true;
-                setCloudBadge('Nube OK', true);
-                if (!initialSnap.empty) {
-                    mergeCloudTasks(initialSnap.docs.map(d => ({ id: d.id, ...d.data() })));
-                }
+            // Estado del cronómetro de sesión y alarma repetitiva
+            let audioCtx = null;
+            let alarmRepeatInterval = null;
+            let alarmTickInterval = null;
+            let timerState = {
+                mode: 'work', // 'work' | 'break'
+                workMin: 25,
+                breakMin: 5,
+                alarmSec: 30,
+                sound: 'double-beep',
+                running: false,
+                endTime: null,
+                remainingMs: 25 * 60 * 1000,
+                alarming: false,
+                alarmEndTime: null,
+                alarmFinishedMode: null,
+                focusedTaskId: null,
+                focusedTaskTitle: ''
+            };
 
-                if (unsubscribeTasks) unsubscribeTasks();
-                unsubscribeTasks = onSnapshot(collection(db, TASKS_COLLECTION), (snap) => {
-                    isCloudOnline = true;
-                    setCloudBadge('Nube OK', true);
-                    if (!snap.empty) {
-                        const cloudTasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                        mergeCloudTasks(cloudTasks);
-                    }
-                }, (err) => {
-                    console.error('Error escuchando tareas_produccion:', err);
-                    isCloudOnline = false;
-                    setCloudBadge('Sin Permiso', false);
-                });
-            } catch (err) {
-                console.error('Error auth anónima en tareas:', err);
-                isCloudOnline = false;
-                setCloudBadge('Solo Local', false);
+            function showToast(msg) {
+                toastMsgEl.textContent = msg;
+                toastEl.classList.remove('hidden');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
             }
-        }
 
-        connectTasksCloud();
+            function escapeHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            // Cargar preferencias del cronómetro desde localStorage
+            function loadTimerPrefs() {
+                try {
+                    const raw = localStorage.getItem(TIMER_PREFS_KEY);
+                    if (raw) {
+                        const p = JSON.parse(raw);
+                        timerState.workMin = Math.max(1, Math.min(120, Number(p.workMin) || 25));
+                        timerState.breakMin = Math.max(1, Math.min(60, Number(p.breakMin) || 5));
+                        timerState.alarmSec = Math.max(5, Math.min(300, Number(p.alarmSec) || 30));
+                        if (['double-beep', 'bell', 'studio-pulse', 'silent'].includes(p.sound)) {
+                            timerState.sound = p.sound;
+                        }
+                    }
+                } catch (_) {}
+                timerWorkInput.value = String(timerState.workMin);
+                timerBreakInput.value = String(timerState.breakMin);
+                timerAlarmSecInput.value = String(timerState.alarmSec);
+                timerSoundSelect.value = timerState.sound;
+                timerState.remainingMs = (timerState.mode === 'work' ? timerState.workMin : timerState.breakMin) * 60 * 1000;
+            }
+
+            function saveTimerPrefs() {
+                try {
+                    localStorage.setItem(TIMER_PREFS_KEY, JSON.stringify({
+                        workMin: timerState.workMin,
+                        breakMin: timerState.breakMin,
+                        alarmSec: timerState.alarmSec,
+                        sound: timerState.sound
+                    }));
+                } catch (_) {}
+            }
+
+            // Sintetizador de alertas con Web Audio API (sin archivos externos)
+            function playAlertSound(kind) {
+                if (timerState.sound === 'silent') return;
+                try {
+                    if (!audioCtx) {
+                        const Ctx = window.AudioContext || window.webkitAudioContext;
+                        audioCtx = new Ctx();
+                    }
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+
+                    const now = audioCtx.currentTime;
+                    const tone = (freq, start, dur, type = 'sine', gainVal = 0.16) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = type;
+                        osc.frequency.setValueAtTime(freq, start);
+                        gain.gain.setValueAtTime(0.0001, start);
+                        gain.gain.exponentialRampToValueAtTime(gainVal, start + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(start);
+                        osc.stop(start + dur + 0.03);
+                    };
+
+                    if (timerState.sound === 'bell') {
+                        tone(kind === 'break' ? 528 : 784, now, 0.7, 'sine', 0.18);
+                        tone(kind === 'break' ? 396 : 1046, now + 0.15, 0.6, 'triangle', 0.08);
+                    } else if (timerState.sound === 'studio-pulse') {
+                        const base = kind === 'break' ? 330 : 660;
+                        tone(base, now, 0.16, 'triangle', 0.18);
+                        tone(base * 1.25, now + 0.22, 0.16, 'triangle', 0.18);
+                        tone(base * 1.5, now + 0.44, 0.25, 'triangle', 0.18);
+                    } else {
+                        // double-beep
+                        const f = kind === 'break' ? 520 : 880;
+                        tone(f, now, 0.18, 'sine', 0.18);
+                        tone(f, now + 0.26, 0.18, 'sine', 0.18);
+                    }
+                } catch (_) {}
+            }
+
+            function formatMs(ms) {
+                const totalSec = Math.max(0, Math.ceil(ms / 1000));
+                const m = Math.floor(totalSec / 60);
+                const s = totalSec % 60;
+                return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+
+            function renderTimer() {
+                const ms = timerState.running && timerState.endTime
+                    ? Math.max(0, timerState.endTime - Date.now())
+                    : timerState.remainingMs;
+
+                timerDisplay.textContent = formatMs(ms);
+                const isWork = timerState.mode === 'work';
+                timerModeBadge.textContent = isWork ? 'Trabajo' : 'Descanso';
+                timerModeBadge.className = isWork
+                    ? 'px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30'
+                    : 'px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+
+                timerTaskLabel.textContent = timerState.focusedTaskTitle
+                    ? `Enfocando: ${timerState.focusedTaskTitle}`
+                    : 'Sesión general (o elige "Enfocar" en una tarea)';
+
+                timerToggleBtn.innerHTML = timerState.running
+                    ? '<i class="fas fa-pause mr-1"></i> Pausar'
+                    : '<i class="fas fa-play mr-1"></i> Iniciar';
+
+                if (timerState.alarming && timerState.alarmEndTime) {
+                    const leftSec = Math.max(0, Math.ceil((timerState.alarmEndTime - Date.now()) / 1000));
+                    const finishedWork = timerState.alarmFinishedMode === 'work';
+                    timerAlarmBanner.classList.remove('hidden');
+                    timerAlarmTitle.textContent = finishedWork
+                        ? '¡Tiempo de trabajo cumplido! Hora de descansar'
+                        : '¡Descanso terminado! Hora de volver a trabajar';
+                    timerAlarmCountdown.textContent = timerState.sound === 'silent'
+                        ? `Alarma visual activa (Silencio)... ${leftSec}s`
+                        : `Alarma sonando... ${leftSec}s`;
+                    timerNextLabel.textContent = finishedWork ? 'Iniciar descanso' : 'Volver a trabajar';
+                    document.title = `⏰ ALARMA (${leftSec}s) - Jaddy INC`;
+                } else {
+                    timerAlarmBanner.classList.add('hidden');
+                    document.title = timerState.running
+                        ? `${formatMs(ms)} (${isWork ? 'Trabajo' : 'Descanso'}) - Jaddy INC`
+                        : 'Tareas y Proyectos - Jaddy INC';
+                }
+            }
+
+            function stopAlarm(silentMsg = false) {
+                if (alarmRepeatInterval) {
+                    clearInterval(alarmRepeatInterval);
+                    alarmRepeatInterval = null;
+                }
+                if (alarmTickInterval) {
+                    clearInterval(alarmTickInterval);
+                    alarmTickInterval = null;
+                }
+                const wasAlarming = timerState.alarming;
+                timerState.alarming = false;
+                timerState.alarmEndTime = null;
+                timerState.alarmFinishedMode = null;
+                renderTimer();
+                if (wasAlarming && !silentMsg) {
+                    showToast('Alarma detenida');
+                }
+            }
+
+            function startAlarm(finishedMode) {
+                stopAlarm(true);
+                timerState.alarming = true;
+                timerState.alarmFinishedMode = finishedMode;
+                timerState.alarmEndTime = Date.now() + timerState.alarmSec * 1000;
+
+                const nextMode = finishedMode === 'work' ? 'break' : 'work';
+                playAlertSound(nextMode);
+
+                alarmRepeatInterval = setInterval(() => {
+                    if (!timerState.alarming) return;
+                    if (Date.now() >= (timerState.alarmEndTime || 0)) {
+                        stopAlarm(true);
+                        showToast('Alarma finalizada automáticamente');
+                        return;
+                    }
+                    playAlertSound(nextMode);
+                }, 1400);
+
+                alarmTickInterval = setInterval(() => {
+                    if (!timerState.alarming) return;
+                    if (Date.now() >= (timerState.alarmEndTime || 0)) {
+                        stopAlarm(true);
+                        showToast('Alarma finalizada automáticamente');
+                        return;
+                    }
+                    renderTimer();
+                }, 250);
+
+                renderTimer();
+            }
+
+            function finishTimerCycle() {
+                const finishedMode = timerState.mode;
+                timerState.running = false;
+                timerState.endTime = null;
+                timerState.mode = finishedMode === 'work' ? 'break' : 'work';
+                timerState.remainingMs = (timerState.mode === 'work' ? timerState.workMin : timerState.breakMin) * 60 * 1000;
+                startAlarm(finishedMode);
+                showToast(
+                    finishedMode === 'work'
+                        ? 'Tiempo cumplido: toca parar y descansar'
+                        : 'Descanso listo: vuelve a trabajar'
+                );
+            }
+
+            function finishTimerCycle() {
+                const finishedMode = timerState.mode;
+                timerState.running = false;
+                timerState.endTime = null;
+                timerState.mode = finishedMode === 'work' ? 'break' : 'work';
+                timerState.remainingMs = (timerState.mode === 'work' ? timerState.workMin : timerState.breakMin) * 60 * 1000;
+                playAlertSound(timerState.mode);
+                showToast(
+                    finishedMode === 'work'
+                        ? 'Tiempo cumplido: toca parar y descansar'
+                        : 'Descanso listo: vuelve a trabajar'
+                );
+                renderTimer();
+            }
+
+            function tickTimer() {
+                if (!timerState.running || !timerState.endTime) return;
+                const left = timerState.endTime - Date.now();
+                if (left <= 0) {
+                    finishTimerCycle();
+                } else {
+                    timerState.remainingMs = left;
+                    renderTimer();
+                }
+            }
+
+            // Corrección de acentos en español
+            function fixTaskAccents(text) {
+                return String(text || '').replace(/\b([a-záéíóúñü]+)\b/gi, (match, word) => {
+                    const lower = word.toLowerCase();
+                    const rep = TASK_ACCENTS[lower];
+                    if (!rep) return match;
+                    return word[0] === word[0].toUpperCase()
+                        ? rep[0].toUpperCase() + rep.slice(1)
+                        : rep;
+                });
+            }
+
+            function updateTaskChips() {
+                const chipsEl = document.getElementById('task-smart-chips');
+                if (!chipsEl || !textInput) return;
+                const match = textInput.value.match(/(?:^|[\s\n])([a-záéíóúñü]*)$/i);
+                const token = (match ? match[1] : '').toLowerCase();
+                if (token && TASK_ACCENTS[token] && TASK_ACCENTS[token] !== token) {
+                    const fixed = TASK_ACCENTS[token];
+                    chipsEl.innerHTML = `<button type="button" id="task-chip-fix" class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-200 text-[9px] font-bold">↳ ${escapeHtml(fixed)}</button>`;
+                    document.getElementById('task-chip-fix')?.addEventListener('click', () => {
+                        const start = textInput.value.length - token.length;
+                        textInput.value = textInput.value.slice(0, start) + fixed + ' ';
+                        textInput.focus();
+                        updateTaskChips();
+                    });
+                } else {
+                    chipsEl.innerHTML = '';
+                }
+            }
+
+            // Tareas de ejemplo SOLO para esta vista previa en canvas
+            function getPreviewSampleTasks() {
+                const dateStr = new Date().toLocaleDateString('es-VE');
+                const now = Date.now();
+                return [
+                    {
+                        id: 'prev_1',
+                        project: 'EP Noches - Jking',
+                        text: 'Pista 1 - Intro Nocturna',
+                        category: 'Pista',
+                        stage: 'Lista',
+                        priority: 'Media',
+                        slot: 'Mañana',
+                        note: '98 BPM, tono Dm. Master aprobado.',
+                        myDay: false,
+                        done: true,
+                        date: dateStr,
+                        createdAtMs: now - 3000
+                    },
+                    {
+                        id: 'prev_2',
+                        project: 'EP Noches - Jking',
+                        text: 'Pista 2 - Mezcla Voz Principal',
+                        category: 'Mezcla / Master',
+                        stage: 'Por mezclar',
+                        priority: 'Alta',
+                        slot: 'Tarde',
+                        note: 'Revisar sibilancia en coro y ajustar reverb.',
+                        myDay: true,
+                        done: false,
+                        date: dateStr,
+                        createdAtMs: now - 2000
+                    },
+                    {
+                        id: 'prev_3',
+                        project: '',
+                        text: 'Sin Vicio - Reggaeton',
+                        category: 'Pista',
+                        stage: 'Por masterizar',
+                        priority: 'Alta',
+                        slot: 'Noche',
+                        note: '100 BPM, verificar pegada de kick y loudness.',
+                        myDay: true,
+                        done: false,
+                        date: dateStr,
+                        createdAtMs: now - 1000
+                    }
+                ];
+            }
+
+            function loadTasks() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            tasks = parsed;
+                            return;
+                        }
+                    }
+                } catch (_) {}
+                tasks = getPreviewSampleTasks();
+                saveTasks();
+            }
+
+            function saveTasks() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+                } catch (_) {}
+            }
+
+            function priorityClass(priority) {
+                switch (priority) {
+                    case 'Alta': return 'bg-red-500/15 text-red-300 border-red-500/30';
+                    case 'Baja': return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+                    default: return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+                }
+            }
+
+            function slotClass(slot) {
+                switch (slot) {
+                    case 'Mañana': return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+                    case 'Tarde': return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+                    case 'Noche': return 'bg-violet-500/15 text-violet-300 border-violet-500/30';
+                    default: return 'bg-zinc-900 text-zinc-400 border-zinc-800';
+                }
+            }
+
+            function renderProjectsSummary() {
+                const byProject = new Map();
+                tasks.forEach(t => {
+                    const name = (t.project || '').trim();
+                    if (!name) return;
+                    const entry = byProject.get(name) || { name, total: 0, done: 0 };
+                    entry.total += 1;
+                    if (t.done) entry.done += 1;
+                    byProject.set(name, entry);
+                });
+
+                if (byProject.size === 0) {
+                    projectsSummaryEl.classList.add('hidden');
+                    projectsSummaryEl.innerHTML = '';
+                    return;
+                }
+
+                projectsSummaryEl.classList.remove('hidden');
+                projectsSummaryEl.innerHTML = `
+                    <h2 class="text-[10px] font-black uppercase tracking-widest text-zinc-400 ml-1">Progreso por EP / Proyecto</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${Array.from(byProject.values()).map(p => {
+                            const pct = Math.round((p.done / Math.max(1, p.total)) * 100);
+                            return `
+                                <div class="glass-card rounded-2xl p-3.5 space-y-2">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-black text-white truncate">${escapeHtml(p.name)}</span>
+                                        <span class="text-[10px] font-black text-sky-400 shrink-0">${p.done} / ${p.total} (${pct}%)</span>
+                                    </div>
+                                    <div class="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden">
+                                        <div class="h-full bg-sky-400 transition-all duration-300" style="width:${pct}%"></div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            function render() {
+                const pendingCount = tasks.filter(t => !t.done).length;
+                const todayPendingCount = tasks.filter(t => t.myDay && !t.done).length;
+                counterEl.textContent = `${pendingCount} ${pendingCount === 1 ? 'pendiente' : 'pendientes'}`;
+                todayCountEl.textContent = String(todayPendingCount);
+
+                renderProjectsSummary();
+
+                const filtered = tasks.filter(t => {
+                    if (filter === 'mi-dia') return !!t.myDay;
+                    if (filter === 'pendientes') return !t.done;
+                    if (filter === 'listas') return !!t.done;
+                    return true;
+                });
+
+                if (filtered.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="glass-card rounded-2xl p-10 text-center text-zinc-500 text-xs font-bold uppercase tracking-wider border-dashed border-zinc-800">
+                            ${filter === 'mi-dia' ? 'Aún no has marcado tareas para Mi Día. Toca el ícono del sol en cualquier tarea.' : 'No hay tareas en esta vista.'}
+                        </div>`;
+                    return;
+                }
+
+                listEl.innerHTML = filtered.map(t => {
+                    const currentStage = t.stage || (t.done ? 'Lista' : 'Por crear');
+                    const currentSlot = t.slot || 'Sin horario';
+                    const isFocused = timerState.focusedTaskId === t.id;
+                    return `
+                        <article data-id="${escapeHtml(t.id)}" class="glass-card p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${t.done ? 'opacity-55' : ''} ${isFocused ? '!border-sky-400/70' : ''}">
+                            <div class="flex items-start gap-3 min-w-0 flex-1">
+                                <button type="button" data-action="toggle-done"
+                                    class="mt-0.5 w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition ${
+                                        t.done ? 'bg-emerald-500 border-emerald-500 text-black' : 'border-zinc-700 text-transparent hover:border-sky-400'
+                                    }">
+                                    <i class="fas fa-check text-[10px]"></i>
+                                </button>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        ${t.project ? `<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">${escapeHtml(t.project)}</span>` : ''}
+                                        <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border ${priorityClass(t.priority)}">${escapeHtml(t.priority || 'Media')}</span>
+                                        ${currentSlot !== 'Sin horario' ? `<span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border ${slotClass(currentSlot)}">${escapeHtml(currentSlot)}</span>` : ''}
+                                        <span class="text-[9px] font-bold uppercase text-zinc-500">${escapeHtml(t.category || 'Pista')}</span>
+                                    </div>
+                                    <h3 class="text-sm font-bold text-white mt-1 ${t.done ? 'line-through text-zinc-400' : ''}">${escapeHtml(t.text)}</h3>
+                                    ${t.note ? `<p class="text-[11px] text-zinc-400 mt-1 italic"><i class="fas fa-note-sticky text-sky-400/70 mr-1"></i>${escapeHtml(t.note)}</p>` : ''}
+                                    <p class="text-[10px] text-zinc-500 mt-0.5">${escapeHtml(t.date || '')}</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" data-action="focus-timer" title="Enfocar en cronómetro"
+                                    class="w-9 h-9 rounded-xl border flex items-center justify-center transition ${
+                                        isFocused
+                                            ? 'bg-sky-500/20 border-sky-400/60 text-sky-300'
+                                            : 'bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-sky-300'
+                                    }">
+                                    <i class="fas fa-stopwatch text-xs"></i>
+                                </button>
+                                <button type="button" data-action="toggle-myday" title="${t.myDay ? 'Quitar de Mi Día' : 'Agregar a Mi Día'}"
+                                    class="w-9 h-9 rounded-xl border flex items-center justify-center transition ${
+                                        t.myDay
+                                            ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
+                                            : 'bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-amber-300'
+                                    }">
+                                    <i class="fas fa-sun text-xs"></i>
+                                </button>
+                                <select data-action="stage"
+                                    class="bg-black border border-zinc-800 focus:border-sky-400 rounded-xl px-2.5 py-2 text-[10px] font-bold text-white outline-none">
+                                    ${STAGES.map(s => `<option value="${s}" ${currentStage === s ? 'selected' : ''}>${s}</option>`).join('')}
+                                </select>
+                                <button type="button" data-action="delete" title="Eliminar"
+                                    class="w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-red-400 flex items-center justify-center transition">
+                                    <i class="fas fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            // Eventos del cronómetro
+            timerToggleBtn.addEventListener('click', () => {
+                if (timerState.alarming) stopAlarm(true);
+                if (timerState.running) {
+                    timerState.remainingMs = Math.max(0, (timerState.endTime || Date.now()) - Date.now());
+                    timerState.running = false;
+                    timerState.endTime = null;
+                } else {
+                    timerState.endTime = Date.now() + timerState.remainingMs;
+                    timerState.running = true;
+                }
+                renderTimer();
+            });
+
+            timerResetBtn.addEventListener('click', () => {
+                stopAlarm(true);
+                timerState.running = false;
+                timerState.endTime = null;
+                timerState.remainingMs = (timerState.mode === 'work' ? timerState.workMin : timerState.breakMin) * 60 * 1000;
+                renderTimer();
+            });
+
+            timerSwitchBtn.addEventListener('click', () => {
+                stopAlarm(true);
+                timerState.running = false;
+                timerState.endTime = null;
+                timerState.mode = timerState.mode === 'work' ? 'break' : 'work';
+                timerState.remainingMs = (timerState.mode === 'work' ? timerState.workMin : timerState.breakMin) * 60 * 1000;
+                renderTimer();
+            });
+
+            timerQuickTestBtn.addEventListener('click', () => {
+                stopAlarm(true);
+                timerState.remainingMs = 5000;
+                timerState.endTime = Date.now() + 5000;
+                timerState.running = true;
+                renderTimer();
+                showToast('Prueba iniciada: la alarma sonará en 5 segundos');
+            });
+
+            timerStopAlarmBtn.addEventListener('click', () => {
+                stopAlarm();
+            });
+
+            timerStartNextBtn.addEventListener('click', () => {
+                stopAlarm(true);
+                timerState.remainingMs = (timerState.mode === 'work' ? timerState.workMin : timerState.breakMin) * 60 * 1000;
+                timerState.endTime = Date.now() + timerState.remainingMs;
+                timerState.running = true;
+                renderTimer();
+                showToast(timerState.mode === 'break' ? 'Descanso iniciado' : 'Trabajo iniciado');
+            });
+
+            timerWorkInput.addEventListener('change', () => {
+                timerState.workMin = Math.max(1, Math.min(120, parseInt(timerWorkInput.value, 10) || 25));
+                timerWorkInput.value = String(timerState.workMin);
+                saveTimerPrefs();
+                if (!timerState.running && timerState.mode === 'work') {
+                    timerState.remainingMs = timerState.workMin * 60 * 1000;
+                    renderTimer();
+                }
+            });
+
+            timerBreakInput.addEventListener('change', () => {
+                timerState.breakMin = Math.max(1, Math.min(60, parseInt(timerBreakInput.value, 10) || 5));
+                timerBreakInput.value = String(timerState.breakMin);
+                saveTimerPrefs();
+                if (!timerState.running && timerState.mode === 'break') {
+                    timerState.remainingMs = timerState.breakMin * 60 * 1000;
+                    renderTimer();
+                }
+            });
+
+            timerAlarmSecInput.addEventListener('change', () => {
+                timerState.alarmSec = Math.max(5, Math.min(300, parseInt(timerAlarmSecInput.value, 10) || 30));
+                timerAlarmSecInput.value = String(timerState.alarmSec);
+                saveTimerPrefs();
+            });
+
+            timerSoundSelect.addEventListener('change', () => {
+                timerState.sound = timerSoundSelect.value;
+                saveTimerPrefs();
+            });
+
+            timerTestBtn.addEventListener('click', () => {
+                playAlertSound(timerState.mode);
+                showToast('Sonido de prueba');
+            });
+
+            // Eventos de acentos
+            textInput.addEventListener('input', updateTaskChips);
+            document.getElementById('btn-fix-task-accents').addEventListener('click', () => {
+                const fixed = fixTaskAccents(textInput.value);
+                if (fixed === textInput.value) return showToast('Sin acentos pendientes');
+                textInput.value = fixed;
+                updateTaskChips();
+                showToast('Acentos corregidos');
+            });
+
+            // Envío del formulario
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const project = projectInput.value.trim();
+                const count = Math.max(1, Math.min(30, parseInt(countInput.value, 10) || 1));
+                const stage = stageSelect.value;
+                const rawText = fixTaskAccents(textInput.value.trim());
+                const slot = slotSelect.value;
+                const note = noteInput.value.trim();
+                const myDay = Boolean(todayCheckbox.checked);
+
+                if (!rawText && !project) {
+                    showToast('Escribe el nombre del EP o de la pista');
+                    return;
+                }
+
+                const dateStr = new Date().toLocaleDateString('es-VE');
+                const nowMs = Date.now();
+                const newItems = [];
+                for (let i = 1; i <= count; i++) {
+                    const label = count > 1
+                        ? `${rawText || (project ? `Pista ${i} - ${project}` : `Pista ${i}`)}${rawText ? ` #${i}` : ''}`
+                        : (rawText || `Pista 1 - ${project}`);
+                    newItems.push({
+                        id: 't_' + nowMs + '_' + i,
+                        project,
+                        text: label,
+                        category: catSelect.value,
+                        stage,
+                        priority: prioritySelect.value,
+                        slot,
+                        note,
+                        myDay,
+                        done: stage === 'Lista',
+                        date: dateStr,
+                        createdAtMs: nowMs + (count - i)
+                    });
+                }
+
+                tasks = [...newItems, ...tasks];
+                textInput.value = '';
+                noteInput.value = '';
+                countInput.value = '1';
+                todayCheckbox.checked = false;
+                updateTaskChips();
+                saveTasks();
+                render();
+                showToast(count > 1 ? `${count} pistas agregadas` : 'Pendiente agregado');
+            });
+
+            // Acciones delegadas en la lista de tareas
+            listEl.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                const card = btn.closest('article[data-id]');
+                const id = card?.dataset.id;
+                const task = tasks.find(x => x.id === id);
+                if (!task) return;
+
+                const action = btn.dataset.action;
+                if (action === 'toggle-done') {
+                    task.done = !task.done;
+                    task.stage = task.done ? 'Lista' : (task.stage === 'Lista' ? 'Por crear' : (task.stage || 'Por crear'));
+                    saveTasks();
+                    render();
+                } else if (action === 'focus-timer') {
+                    timerState.focusedTaskId = task.id;
+                    timerState.focusedTaskTitle = task.project ? `${task.project} — ${task.text}` : task.text;
+                    renderTimer();
+                    render();
+                    showToast('Tarea enfocada en el cronómetro');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else if (action === 'toggle-myday') {
+                    task.myDay = !task.myDay;
+                    saveTasks();
+                    render();
+                    showToast(task.myDay ? 'Agregada a Mi Día' : 'Quitada de Mi Día');
+                } else if (action === 'delete') {
+                    tasks = tasks.filter(x => x.id !== id);
+                    if (timerState.focusedTaskId === id) {
+                        timerState.focusedTaskId = null;
+                        timerState.focusedTaskTitle = '';
+                        renderTimer();
+                    }
+                    saveTasks();
+                    render();
+                    showToast('Tarea eliminada');
+                }
+            });
+
+            listEl.addEventListener('change', (e) => {
+                const sel = e.target.closest('select[data-action="stage"]');
+                if (!sel) return;
+                const card = sel.closest('article[data-id]');
+                const task = tasks.find(x => x.id === card?.dataset.id);
+                if (!task) return;
+                task.stage = sel.value;
+                task.done = sel.value === 'Lista';
+                saveTasks();
+                render();
+                showToast(`Etapa: ${task.stage}`);
+            });
+
+            // Filtros
+            document.querySelectorAll('.btn-filter').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filter = btn.dataset.filter || 'todas';
+                    document.querySelectorAll('.btn-filter').forEach(b => {
+                        const active = b === btn;
+                        if (b.dataset.filter === 'mi-dia') {
+                            b.className = active
+                                ? 'btn-filter px-3.5 py-2 rounded-xl text-[10px] font-black uppercase bg-amber-400 text-black flex items-center gap-1.5 transition'
+                                : 'btn-filter px-3.5 py-2 rounded-xl text-[10px] font-black uppercase text-amber-300 hover:text-white flex items-center gap-1.5 transition';
+                        } else {
+                            b.className = active
+                                ? 'btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase bg-sky-500 text-black transition'
+                                : 'btn-filter px-4 py-2 rounded-xl text-[10px] font-black uppercase text-zinc-400 hover:text-white transition';
+                        }
+                    });
+                    render();
+                });
+            });
+
+            // Limpiar completadas
+            document.getElementById('btn-clear-done').addEventListener('click', () => {
+                const hadDone = tasks.some(t => t.done);
+                if (!hadDone) return showToast('No hay completadas');
+                tasks = tasks.filter(t => !t.done);
+                saveTasks();
+                render();
+                showToast('Completadas limpiadas');
+            });
+
+            // Exportar respaldo JSON
+            document.getElementById('btn-export-json').addEventListener('click', () => {
+                const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'respaldo-tareas-jaddy.json';
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Respaldo JSON descargado');
+            });
+
+            // Restaurar respaldo JSON
+            document.getElementById('input-import-json').addEventListener('change', (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const imported = JSON.parse(String(reader.result || '[]'));
+                        if (Array.isArray(imported)) {
+                            tasks = imported;
+                            saveTasks();
+                            render();
+                            showToast('Respaldo restaurado');
+                        } else {
+                            showToast('Archivo JSON inválido');
+                        }
+                    } catch (_) {
+                        showToast('Archivo JSON inválido');
+                    } finally {
+                        e.target.value = '';
+                    }
+                };
+                reader.readAsText(file);
+            });
+
+            // Inicialización
+            setInterval(tickTimer, 250);
+            loadTimerPrefs();
+            renderTimer();
+            loadTasks();
+            render();
+        })();
     </script>
 </body>
 </html>
